@@ -25,17 +25,20 @@ h2{font-size:22px;margin:44px 0 12px;padding-bottom:6px;border-bottom:1px solid 
 .glance span{color:var(--mute);font-size:14px}
 .note{color:var(--mute);font-size:14px}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table{width:100%;font-size:14px}
+table{border:1px solid var(--line);border-radius:8px;border-collapse:separate;border-spacing:0;overflow:hidden}
+th,td{padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th:last-child,td:last-child{border-right:0}tbody tr:last-child td{border-bottom:0}
+thead th{background:var(--soft)}.samples tbody tr:not(:has(.spk)):hover td{background:var(--hover)}
 th{font-weight:600;white-space:nowrap}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 tr.block td{background:var(--soft);font-style:italic;color:var(--mute)}
-.samples td,.samples th{padding:6px 4px}
-.samples td.txt{min-width:200px;max-width:260px;padding-right:10px}
+.samples td,.samples th{padding:8px 6px}
+.samples td.txt{min-width:190px;max-width:230px;padding:8px 10px}
 .spk{font-weight:600;background:var(--soft)}
 audio{display:none}
 .samples th:not(:first-child),.samples td:not(.txt):not(.spk){text-align:center}
-.pl{display:inline-flex;align-items:center;gap:8px}
+.pl{display:inline-flex;align-items:center;gap:6px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:8px}
 .card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
 .card h3{margin:0;font-size:17px}.card .by{color:var(--mute);font-size:13px;margin:2px 0 6px}
@@ -48,7 +51,7 @@ h3.grp{font-size:16px;margin:22px 0 10px;color:var(--mute);font-weight:600}
 .pl.on button{background:var(--acc);color:var(--bg)}
 .pl svg{width:14px;height:14px;fill:currentColor}
 .pl .pause{display:none}.pl.on .play{display:none}.pl.on .pause{display:block}
-.pl .bar{width:56px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;cursor:pointer}
+.pl .bar{width:40px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;cursor:pointer}
 .pl .bar i{display:block;height:100%;width:0;background:var(--acc)}
 .pl time{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:28px;text-align:left}
 .slider{position:relative;outline:none}
