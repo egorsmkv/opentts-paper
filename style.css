@@ -35,7 +35,7 @@ td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
 tr.block td{background:var(--soft);font-style:italic;color:var(--mute)}
 .samples td,.samples th{padding:8px 6px}
 .samples td.txt{min-width:190px;max-width:230px;padding:8px 10px}
-.spk{font-weight:600;background:var(--soft)}
+.spk{font-weight:600;background:var(--soft)}.tg{font-weight:400;font-size:13px;margin-inline-start:4px}
 .tr{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:var(--mute);font-style:italic}
 audio{display:none}
 .samples th:not(:first-child),.samples td:not(.txt):not(.spk){text-align:center}
