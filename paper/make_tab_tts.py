@@ -13,7 +13,7 @@ OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / 'tab_tts.tex'
 VOICES = ['kateryna', 'lada', 'mykyta', 'oleksa', 'tetiana']
 CLONING = [('mova', 'mova-tts'), ('omnivoice', 'OmniVoice + LoRA'), ('holos', 'HolosTTS'),
            ('higgs', 'Higgs Audio v3'), ('voxtream', 'VoXtream3')]
-DEPENDENT = [('grainspeech', 'GrainSpeech voices')]
+DEPENDENT = [('grainspeech', 'GrainSpeech voices'), ('robinhad', 'Ukrainian TTS')]
 # (key, format, better is higher)
 SPK = [('utmos', '{:.2f}', True), ('cer', '{:.1f}', False)]
 ALL = [('utmos', '{:.2f}', True), ('cer', '{:.2f}', False), ('bad', '{:.1f}', False), ('sim', '{:.3f}', True)]
@@ -76,28 +76,27 @@ def main():
          r'\midrule',
          'Recordings & ' + ' & '.join(cells(gt, {}, sim=False)) + r' \\']
 
-    def block(title, systems, ref_row=None):
-        rows = [(n, res[k]) for k, n in systems if k in res]
+    def block(title, systems, refs=None):
+        rows = [(k, n, res[k]) for k, n in systems if k in res]
         if not rows:
             return
         L.append(r'\midrule')
         L.append(f'\\multicolumn{{{ncol}}}{{l}}{{\\itshape {title}}} \\\\')
-        best = best_of([r for _, r in rows])
-        if ref_row:
-            L.append(ref_row)
-        for n, r in rows:
+        best = best_of([r for _, _, r in rows])
+        for k, n, r in rows:
+            if refs and k in refs:
+                L.append(refs[k])
             L.append(f'\\quad {n} & ' + ' & '.join(cells(r, best)) + r' \\')
 
     block('Zero-shot voice cloning from one reference recording', CLONING)
-    dep = [k for k, _ in DEPENDENT if k in res]
-    ref = None
-    if len(dep) == 1 and f'all_{dep[0]}' in gt:
-        # recordings on the same speakers, for a like-for-like All
-        sub = dict(gt, all=gt[f'all_{dep[0]}'])
-        sub = {v: (sub[v] if v in res[dep[0]] else None) for v in VOICES + ['all']}
-        sub = {k: v for k, v in sub.items() if v is not None}
-        ref = r'\quad Recordings, same sentences & ' + ' & '.join(cells(sub, {}, sim=False)) + r' \\'
-    block('Trained on these recordings; the test sentences were seen in training', DEPENDENT, ref)
+    refs = {}
+    for k, n in DEPENDENT:
+        if k in res and f'all_{k}' in gt:
+            # recordings on the speakers and sentences the system covers, for a like-for-like All
+            sub = dict(gt, all=gt[f'all_{k}'])
+            sub = {v: sub[v] for v in VOICES + ['all'] if v in res[k]}
+            refs[k] = (r'\quad Recordings, same sentences & ' + ' & '.join(cells(sub, {}, sim=False)) + r' \\')
+    block('Trained on these recordings; the test sentences were seen in training', DEPENDENT, refs)
     L += [r'\bottomrule', r'\end{tabular}', r'\end{table*}']
     OUT.write_text('\n'.join(L) + '\n')
     print('wrote', OUT)

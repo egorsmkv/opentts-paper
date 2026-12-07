@@ -60,7 +60,7 @@ Validierungs- und Test-Splits, die über die Sprecher hinweg nie einen Satz geme
 ASR-Transkript und dessen Zeichenfehlerrate bereit.
 Wir berichten über die akustischen, prosodischen und phonetischen Eigenschaften des Korpus, einschließlich einer
 Analyse der Phonempaar-Abdeckung, und erörtern seine Einschränkungen für TTS.
-Als Benchmark evaluieren wir fünf offene Modelle zum Stimmklonen und eine Reihe sprecherabhängiger Modelle auf
+Als Benchmark evaluieren wir fünf offene Modelle zum Stimmklonen und zwei Reihen sprecherabhängiger Modelle auf
 dem Test-Split: Die besten Klonmodelle erreichen einen vorhergesagten MOS (UTMOS) von 3,96 (HolosTTS) und eine CER von
 0,8\,\% (OmniVoice) und liegen beim UTMOS über den Aufnahmen.
 Das Korpus, der Verarbeitungscode und die Abbildungen sind frei auf Hugging Face verfügbar, Hörbeispiele der
@@ -101,7 +101,7 @@ Dieser Beitrag beschreibt OpenTTS-UK, die bereinigte und annotierte Fassung dies
         der Originaltext, ein ASR-Transkript und dessen Zeichenfehlerrate (CER);
   \item eine Analyse des Korpus: Dauer, Sprechgeschwindigkeit, Grundfrequenz, Text-Audio-Übereinstimmung sowie
         Phonem- und Phonempaar-Abdeckung;
-  \item ein Benchmark von fünf offenen TTS-Modellen zum Stimmklonen und einer Reihe sprecherabhängiger Modelle auf
+  \item ein Benchmark von fünf offenen TTS-Modellen zum Stimmklonen und zwei Reihen sprecherabhängiger Modelle auf
         dem Test-Split mit automatischen Metriken
         (Abschnitt~\ref{sec:experiments}).
 \end{enumerate}
@@ -537,8 +537,8 @@ und Konsonanten; graue Zellen kommen nicht vor. Phoneme aus ipa-uk auf dem beton
 
 \input{tab_tts}
 
-Der Test-Split dient als Benchmark für ukrainisches TTS. Wir evaluieren damit sechs frei veröffentlichte Systeme,
-die Ukrainisch unterstützen: fünf Zero-Shot-Modelle zum Stimmklonen und eine Reihe sprecherabhängiger Modelle,
+Der Test-Split dient als Benchmark für ukrainisches TTS. Wir evaluieren damit sieben frei veröffentlichte Systeme,
+die Ukrainisch unterstützen: fünf Zero-Shot-Modelle zum Stimmklonen und zwei Reihen sprecherabhängiger Modelle,
 die auf den Aufnahmen des Korpus trainiert wurden. Für diesen Beitrag wurde kein Modell trainiert. Hörbeispiele
 jedes Systems sind neben den Aufnahmen derselben Sätze unter \url{https://egorsmkv.github.io/opentts-paper/}
 verfügbar.
@@ -591,10 +591,18 @@ Testäußerungen der drei Sprecher fehlen in ihren Daten und werden übersprunge
 Diese kleinen Modelle laufen offline auf Geräten mit geringer Leistungsaufnahme: TalkToMe \citep{talktome}, eine
 Anwendung desselben Autors, nutzt sie als ukrainische Stimmen auf dem M5Stack Cardputer Zero, einem
 ARM64-Handheld, sowie auf Linux- und macOS-Hosts.
+\textbf{Ukrainian TTS} \citep{robinhad_uk_tts} ist ein Mehrsprecher-VITS-Modell \citep{kim2021vits}, das mit
+ESPnet \citep{watanabe2018espnet} auf den Originalaufnahmen von lada, mykyta, oleksa und tetiana (sowie einer
+fünften, nicht in diesem Korpus enthaltenen Stimme) trainiert wurde; der Sprecher wird über einen x-Vektor
+gewählt. Sein Release v6.0.0 (2023, MIT-Lizenz) ist älter als unsere Splits, sodass die Testsätze höchstwahrscheinlich
+in seinen Trainingsdaten enthalten sind. Wir geben ihm den einfachen Testtext und verwenden das Frontend seines
+Pakets mit Wörterbuchbetonung (ukrainian-word-stress), die Voreinstellung seiner Demo; es läuft auf der CPU mit
+einem Echtzeitfaktor von etwa 0,6. Es deckt die 1\,098 Testäußerungen seiner vier Sprecher ab.
 
 \subsection{Evaluation}
 Alle 1\,198 Testäußerungen werden von jedem Klonmodell synthetisiert und die 753 verfügbaren Testäußerungen
-ihrer drei Sprecher von den GrainSpeech-Stimmen; jede Synthese wird mit der echten Aufnahme desselben Satzes
+ihrer drei Sprecher von den GrainSpeech-Stimmen sowie die 1\,098 Testäußerungen seiner vier Sprecher von
+Ukrainian TTS; jede Synthese wird mit der echten Aufnahme desselben Satzes
 verglichen. Wir geben ausschließlich automatische Metriken an:
 \begin{itemize}\setlength\itemsep{0pt}
   \item \textbf{UTMOS}: vorhergesagte Natürlichkeit auf einer Skala von 1--5, der UTMOS22 strong learner
@@ -646,9 +654,13 @@ Aufnahme.
 Die GrainSpeech-Stimmen, die auf diesen Aufnahmen trainiert wurden, erreichen auf den Sätzen ihrer drei Sprecher
 einen UTMOS von 3,43 und eine CER von 2,01\,\%, gegenüber 3,86 und 1,25\,\% für die Aufnahmen derselben Sätze,
 obwohl sie 95\,\% dieser Sätze im Training gesehen haben und die Phone und Pausen der Aufnahmen erhalten. Ihre
-SIM (0,968) ist die höchste in der Tabelle, wie es für Modelle des Sprechers selbst zu erwarten ist. Solche
+SIM (0,968) liegt nahe an der Spitze der Tabelle, wie es für Modelle des Sprechers selbst zu erwarten ist. Solche
 kleinen Modelle liegen daher in Natürlichkeit und Verständlichkeit noch deutlich unter den Aufnahmen und den
 großen Zero-Shot-Modellen.
+Ukrainian TTS erreicht die höchste SIM der Tabelle (0,969) und eine CER von 1,35\,\%, nahe an den Aufnahmen
+derselben Sätze (1,30\,\%), bei einer Fehlerrate von 2,2\,\%, doch sein UTMOS (3,21 gegenüber 3,58 für die
+Aufnahmen) ist der niedrigste aller Systeme: lada erhält erneut die niedrigste Bewertung (2,83), und es spricht
+schneller als die Sprecher (Mediandauer 90\,\% der Aufnahme).
 
 Der Vergleich der Klonmodelle unterliegt drei Vorbehalten. Die Systeme erhalten unterschiedlichen Text: OmniVoice
 erhält die Betonung des Korpus (vor der Tagger-Prüfung aus Abschnitt~\ref{sec:corpus}), HolosTTS die Betonung
@@ -721,8 +733,8 @@ Jede Äußerung wird mit betontem Text, einer Schriftform, dem Originaltext, ein
 geliefert.
 Auf dem Test-Split des Korpus ist OmniVoice mit einer ukrainischen LoRA das verständlichste und robusteste der
 evaluierten Klonmodelle, HolosTTS nach UTMOS das natürlichste, und Higgs Audio v3 liegt bei jeder Metrik an
-zweiter Stelle; alle drei liegen beim UTMOS über den echten Aufnahmen, während kleine sprecherabhängige Modelle,
-die auf dem Korpus trainiert wurden, darunter bleiben; ein Hörtest mit Muttersprachlern steht noch aus.
+zweiter Stelle; alle drei liegen beim UTMOS über den echten Aufnahmen, während die sprecherabhängigen Modelle,
+die auf dem Korpus trainiert wurden, beim UTMOS darunter bleiben, die Stimmen aber am genauesten treffen; ein Hörtest mit Muttersprachlern steht noch aus.
 
 \section*{Danksagung}
 Wir danken den Sprecherinnen und Sprechern, die die Stimmen aufgenommen und veröffentlicht haben, sowie den

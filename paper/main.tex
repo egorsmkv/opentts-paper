@@ -54,7 +54,7 @@ the text with lexical stress, a written form with digits, the original text, an 
 error rate.
 We report the acoustic, prosodic and phonetic properties of the corpus, including a phoneme-pair coverage
 analysis, and discuss its limitations for TTS.
-As a benchmark, we evaluate five open voice-cloning models and a set of speaker-dependent models on the test
+As a benchmark, we evaluate five open voice-cloning models and two sets of speaker-dependent models on the test
 split: the best cloning models reach a predicted MOS (UTMOS) of 3.96 (HolosTTS) and a CER of 0.8\% (OmniVoice), above the recordings
 in UTMOS.
 The corpus, the processing code and the figures are freely available on Hugging Face, and audio samples of the
@@ -95,7 +95,7 @@ This paper describes OpenTTS-UK, the cleaned and annotated version of this colle
         the original text, an ASR transcript and its character error rate (CER);
   \item an analysis of the corpus: duration, speaking rate, fundamental frequency, text--audio agreement and
         phoneme and phoneme-pair coverage;
-  \item a benchmark of five open voice-cloning TTS models and a set of speaker-dependent models on the test
+  \item a benchmark of five open voice-cloning TTS models and two sets of speaker-dependent models on the test
         split with automatic metrics
         (Section~\ref{sec:experiments}).
 \end{enumerate}
@@ -504,8 +504,8 @@ consonants; gray cells do not occur. Phonemes from ipa-uk on the stressed text.}
 
 \input{tab_tts}
 
-The test split serves as a benchmark for Ukrainian TTS. We use it to evaluate six openly released systems
-that support Ukrainian: five zero-shot voice-cloning models and one set of speaker-dependent models trained on
+The test split serves as a benchmark for Ukrainian TTS. We use it to evaluate seven openly released systems
+that support Ukrainian: five zero-shot voice-cloning models and two sets of speaker-dependent models trained on
 the recordings of the corpus. No model was trained for this paper. Audio samples of every system, next to the
 recordings of the same sentences, are available at \url{https://egorsmkv.github.io/opentts-paper/}.
 
@@ -552,10 +552,17 @@ receives oracle phones and pause positions. 95\% of our test utterances are in t
 voices; 3 of the 756 test utterances of the three speakers are missing from their data and are skipped.
 These small models run offline on low-power devices: TalkToMe \citep{talktome}, an application by the same
 author, uses them as its Ukrainian voices on the M5Stack Cardputer Zero, an ARM64 handheld, and on Linux and macOS hosts.
+\textbf{Ukrainian TTS} \citep{robinhad_uk_tts} is a multi-speaker VITS model \citep{kim2021vits} trained with
+ESPnet \citep{watanabe2018espnet} on the original recordings of lada, mykyta, oleksa and tetiana (and of a fifth
+voice not in this corpus), with the speaker chosen by an x-vector. Its release v6.0.0 (2023, MIT licence) predates
+our splits, so the test sentences are most likely in its training data. We give it the plain test text and use
+the front end of its package with dictionary stress (ukrainian-word-stress), the default of its demo; it runs on
+CPU at a real-time factor of about 0.6. It covers the 1,098 test utterances of its four speakers.
 
 \subsection{Evaluation}
 All 1,198 test utterances are synthesised by each cloning model, and the 753 available test utterances of
-their three speakers by the GrainSpeech voices; every synthesis is compared with the real recording of the same
+their three speakers by the GrainSpeech voices and the 1,098 test utterances of its four speakers by Ukrainian
+TTS; every synthesis is compared with the real recording of the same
 sentence. We report automatic metrics only:
 \begin{itemize}\setlength\itemsep{0pt}
   \item \textbf{UTMOS}: predicted naturalness on a 1--5 scale, the UTMOS22 strong learner
@@ -602,9 +609,13 @@ its synthesis is 84\% (mykyta) and 87\% (oleksa) of the recording.
 The GrainSpeech voices, trained on these recordings, reach a UTMOS of 3.43 and a CER of 2.01\% on the
 sentences of their three speakers, against 3.86 and 1.25\% for the recordings of the same sentences, although
 they saw 95\% of these sentences in training and receive the phones and pauses of the recordings. Their SIM
-(0.968) is the highest in the table, as expected for models trained on that speaker alone. Such small models are
+(0.968) is close to the top of the table, as expected for models trained on that speaker alone. Such small models are
 therefore still clearly below the recordings and the large zero-shot models in naturalness and
 intelligibility.
+Ukrainian TTS reaches the highest SIM in the table (0.969) and a CER of 1.35\%, close to the recordings of
+the same sentences (1.30\%), with a failure rate of 2.2\%, but its UTMOS (3.21, against 3.58 for the
+recordings) is the lowest of all systems: lada again gets the lowest score (2.83), and it speaks faster than the
+speakers (median duration 90\% of the recording).
 
 The comparison of the cloning models has three caveats. The systems receive different text: OmniVoice gets
 the stress of the corpus (before the tagger check of Section~\ref{sec:corpus}), HolosTTS the stress of a
@@ -668,8 +679,8 @@ usable for multi-speaker models.
 Each utterance comes with stressed text, a written form, the original text, an ASR transcript and its CER.
 On its test split, OmniVoice with a Ukrainian LoRA is the most intelligible and robust of the evaluated
 cloning models, HolosTTS the most natural by UTMOS and Higgs Audio v3 second on every metric,
-all three above the real recordings in UTMOS, while small
-speaker-dependent models trained on the corpus stay below them; a listening test with native speakers remains
+all three above the real recordings in UTMOS, while the
+speaker-dependent models trained on the corpus stay below them in UTMOS but match the voices most closely; a listening test with native speakers remains
 future work.
 
 \section*{Acknowledgements}

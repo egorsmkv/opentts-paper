@@ -62,7 +62,7 @@ pour chaque énoncé le texte normalisé, le texte avec l'accent lexical, une fo
 d'origine, une transcription automatique et son taux d'erreur sur les caractères.
 Nous décrivons les propriétés acoustiques, prosodiques et phonétiques du corpus, y compris une analyse de la
 couverture des paires de phonèmes, et discutons de ses limites pour la TTS.
-À titre de référence, nous évaluons cinq modèles ouverts de clonage de voix et un ensemble de modèles
+À titre de référence, nous évaluons cinq modèles ouverts de clonage de voix et deux ensembles de modèles
 dépendants du locuteur sur la partition de test : les meilleurs modèles de clonage atteignent un MOS prédit
 (UTMOS) de 3,96 (HolosTTS) et un CER de 0,8\,\% (OmniVoice), au-dessus des enregistrements en UTMOS.
 Le corpus, le code de traitement et les figures sont librement accessibles sur Hugging Face, et des exemples
@@ -107,7 +107,7 @@ suivantes :
         texte d'origine, transcription automatique et son taux d'erreur sur les caractères (CER) ;
   \item une analyse du corpus : durée, débit de parole, fréquence fondamentale, concordance entre texte et
         audio, et couverture des phonèmes et des paires de phonèmes ;
-  \item une évaluation comparative de cinq modèles de TTS ouverts à clonage de voix et d'un ensemble de
+  \item une évaluation comparative de cinq modèles de TTS ouverts à clonage de voix et de deux ensembles de
         modèles dépendants du locuteur sur la partition de test, à l'aide de métriques automatiques
         (section~\ref{sec:experiments}).
 \end{enumerate}
@@ -550,9 +550,9 @@ ipa-uk sur le texte accentué.}
 
 \input{tab_tts}
 
-La partition de test sert de banc d'essai pour la TTS ukrainienne. Nous l'utilisons pour évaluer six systèmes
+La partition de test sert de banc d'essai pour la TTS ukrainienne. Nous l'utilisons pour évaluer sept systèmes
 diffusés sous licence ouverte qui prennent en charge l'ukrainien : cinq modèles de clonage de voix
-\emph{zero-shot} et un ensemble de modèles dépendants du locuteur entraînés sur les enregistrements du corpus.
+\emph{zero-shot} et deux ensembles de modèles dépendants du locuteur entraînés sur les enregistrements du corpus.
 Aucun modèle n'a été entraîné pour cet article. Des exemples audio de chaque système, accompagnés des
 enregistrements des mêmes phrases, sont disponibles à l'adresse
 \url{https://egorsmkv.github.io/opentts-paper/}.
@@ -609,10 +609,19 @@ ces voix ; 3 des 756~énoncés de test des trois locuteurs sont absents de leurs
 Ces petits modèles fonctionnent hors ligne sur des appareils à faible consommation : TalkToMe \citep{talktome},
 une application du même auteur, les utilise comme voix ukrainiennes sur le M5Stack Cardputer Zero, un appareil
 portatif ARM64, ainsi que sur des hôtes Linux et macOS.
+\textbf{Ukrainian TTS} \citep{robinhad_uk_tts} est un modèle VITS multilocuteur \citep{kim2021vits} entraîné avec
+ESPnet \citep{watanabe2018espnet} sur les enregistrements originaux de lada, mykyta, oleksa et tetiana (ainsi que
+d'une cinquième voix absente de ce corpus), le locuteur étant choisi par un x-vecteur. Sa version v6.0.0 (2023,
+licence MIT) est antérieure à nos partitions, de sorte que les phrases de test figurent très probablement dans ses
+données d'entraînement. Nous lui donnons le texte de test brut et utilisons le module de prétraitement de son
+paquet avec l'accentuation par dictionnaire (ukrainian-word-stress), réglage par défaut de sa démonstration ; il
+fonctionne sur CPU avec un facteur temps réel d'environ 0,6. Il couvre les 1\,098~énoncés de test de ses quatre
+locuteurs.
 
 \subsection{Évaluation}
 Les 1\,198~énoncés de test sont tous synthétisés par chaque modèle de clonage, et les 753~énoncés de test
-disponibles de leurs trois locuteurs par les voix GrainSpeech ; chaque synthèse est comparée à l'enregistrement
+disponibles de leurs trois locuteurs par les voix GrainSpeech et les 1\,098~énoncés de test de ses quatre
+locuteurs par Ukrainian TTS ; chaque synthèse est comparée à l'enregistrement
 réel de la même phrase. Nous ne présentons que des métriques automatiques :
 \begin{itemize}\setlength\itemsep{0pt}
   \item \textbf{UTMOS} : naturel prédit sur une échelle de 1 à 5, par le \emph{strong learner} UTMOS22
@@ -663,9 +672,13 @@ celle de l'enregistrement.
 Les voix GrainSpeech, entraînées sur ces enregistrements, atteignent un UTMOS de 3,43 et un CER de 2,01\,\% sur
 les phrases de leurs trois locuteurs, contre 3,86 et 1,25\,\% pour les enregistrements des mêmes phrases, bien
 qu'elles aient vu 95\,\% de ces phrases à l'entraînement et qu'elles reçoivent les phones et les pauses des
-enregistrements. Leur SIM (0,968) est la plus élevée du tableau, comme on peut s'y attendre pour des modèles
+enregistrements. Leur SIM (0,968) est proche du sommet du tableau, comme on peut s'y attendre pour des modèles
 du locuteur lui-même. De tels petits modèles restent donc nettement en deçà des enregistrements et des grands
 modèles \emph{zero-shot} en matière de naturel et d'intelligibilité.
+Ukrainian TTS atteint la SIM la plus élevée du tableau (0,969) et un CER de 1,35\,\%, proche de celui des
+enregistrements des mêmes phrases (1,30\,\%), avec un taux d'échec de 2,2\,\%, mais son UTMOS (3,21, contre 3,58
+pour les enregistrements) est le plus bas de tous les systèmes : lada obtient de nouveau le score le plus bas
+(2,83), et il parle plus vite que les locuteurs (durée médiane de 90\,\% de celle de l'enregistrement).
 
 La comparaison des modèles de clonage appelle trois réserves. Les systèmes ne reçoivent pas le même texte :
 OmniVoice reçoit l'accentuation du corpus (antérieure à la vérification par l'étiqueteur décrite à la
@@ -743,8 +756,8 @@ Chaque énoncé est accompagné du texte accentué, d'une forme écrite, du text
 automatique et de son CER.
 Sur sa partition de test, OmniVoice avec un LoRA ukrainien est le plus intelligible et le plus robuste des
 modèles de clonage évalués, HolosTTS le plus naturel selon UTMOS, et Higgs Audio v3 deuxième sur
-toutes les métriques ; tous trois dépassent les enregistrements réels en UTMOS, tandis que de petits modèles
-dépendants du locuteur entraînés sur le corpus restent en deçà ; un test d'écoute avec des locuteurs natifs
+toutes les métriques ; tous trois dépassent les enregistrements réels en UTMOS, tandis que les modèles
+dépendants du locuteur entraînés sur le corpus restent en deçà en UTMOS mais reproduisent le plus fidèlement les voix ; un test d'écoute avec des locuteurs natifs
 reste à mener.
 
 \section*{Remerciements}

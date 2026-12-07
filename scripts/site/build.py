@@ -18,7 +18,8 @@ EVAL = ROOT / 'work/eval_mova/out'
 VOICES = ['kateryna', 'lada', 'mykyta', 'oleksa', 'tetiana']
 SYSTEMS = [('gt', 'Recording', 'Запис'), ('omnivoice', 'OmniVoice + LoRA', 'OmniVoice + LoRA'),
            ('holos', 'HolosTTS', 'HolosTTS'), ('higgs', 'Higgs Audio v3', 'Higgs Audio v3'),
-           ('mova', 'mova-tts', 'mova-tts'), ('voxtream', 'VoXtream3', 'VoXtream3'), ('grainspeech', 'GrainSpeech*', 'GrainSpeech*')]
+           ('mova', 'mova-tts', 'mova-tts'), ('voxtream', 'VoXtream3', 'VoXtream3'), ('grainspeech', 'GrainSpeech*', 'GrainSpeech*'),
+           ('robinhad', 'Ukrainian TTS*', 'Ukrainian TTS*')]
 PV = 'https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/'
 # (name, author, en, uk, [(link text, url)]); group 'eval' = evaluated in the paper, 'built' = trained on these voices
 LANG_LABEL = {'en': 'Language', 'uk': 'Мова', 'de': 'Sprache', 'fr': 'Langue', 'ar': 'اللغة', 'zh': '语言', 'hi': 'भाषा',
@@ -222,8 +223,9 @@ voice-cloning models and speaker-dependent models on the test split.""",
                    ('1,198', 'test utterances, sentence-disjoint')],
         'h_samples': 'Audio samples',
         'samples_note': """Two test sentences per speaker (with an English translation), chosen at random among those of 3–7 s (not by quality).
-The cloning models copy the voice from one recording of the training split. *GrainSpeech voices were trained on
-these recordings and saw the test sentences; they exist for mykyta, oleksa and tetiana only.""",
+The cloning models copy the voice from one recording of the training split. *GrainSpeech voices and Ukrainian TTS were
+trained on these recordings and saw the test sentences; GrainSpeech exists for mykyta, oleksa and tetiana only,
+Ukrainian TTS for all speakers except kateryna.""",
         'text': 'Text', 'na': '—', 'pending': 'in progress', 'play': 'Play', 'theme': 'Toggle dark theme', 'h_models': 'Models', 'by': 'by',
         'g_eval': 'Evaluated in the paper', 'g_built': 'Built on these voices',
         'h_results': 'Benchmark results',
@@ -269,8 +271,9 @@ train, validation і test, які не мають спільних речень 
                    ('1 198', 'тестових фраз без спільних речень')],
         'h_samples': 'Аудіоприклади',
         'samples_note': """По два тестові речення на диктора (з перекладом англійською), вибрані випадково серед речень тривалістю 3–7 с (не за
-якістю). Моделі клонування копіюють голос з одного запису навчальної вибірки. *Голоси GrainSpeech навчено на цих
-записах, тож тестові речення вони вже бачили; вони є лише для mykyta, oleksa і tetiana.""",
+якістю). Моделі клонування копіюють голос з одного запису навчальної вибірки. *Голоси GrainSpeech і Ukrainian TTS
+навчено на цих записах, тож тестові речення вони вже бачили; GrainSpeech є лише для mykyta, oleksa і tetiana,
+Ukrainian TTS — для всіх дикторів, крім kateryna.""",
         'text': 'Текст', 'na': '—', 'pending': 'синтезується', 'play': 'Слухати', 'theme': 'Перемкнути темну тему', 'h_models': 'Моделі', 'by': 'автор:',
         'g_eval': 'Оцінені в статті', 'g_built': 'Створені на цих голосах',
         'h_results': 'Результати бенчмарку',
@@ -317,8 +320,8 @@ Stimmklon-Modelle und sprecherabhängige Modelle auf dem Test-Split.""",
         'h_samples': 'Hörbeispiele',
         'samples_note': """Zwei Testsätze pro Sprecher (mit deutscher Übersetzung), zufällig aus den Sätzen von 3–7 s
 gewählt (nicht nach Qualität). Die Klonmodelle übernehmen die Stimme aus einer Aufnahme des Trainingssplits.
-*Die GrainSpeech-Stimmen wurden auf diesen Aufnahmen trainiert und haben die Testsätze gesehen; es gibt sie nur für
-mykyta, oleksa und tetiana.""",
+*Die GrainSpeech-Stimmen und Ukrainian TTS wurden auf diesen Aufnahmen trainiert und haben die Testsätze gesehen;
+GrainSpeech gibt es nur für mykyta, oleksa und tetiana, Ukrainian TTS für alle Sprecher außer kateryna.""",
         'text': 'Text', 'na': '—', 'pending': 'in Arbeit', 'play': 'Abspielen', 'theme': 'Dunkles Design umschalten',
         'h_models': 'Modelle', 'by': 'von', 'g_eval': 'Im Artikel evaluiert', 'g_built': 'Auf diesen Stimmen aufgebaut',
         'h_results': 'Benchmark-Ergebnisse',
@@ -364,8 +367,8 @@ test des modèles ouverts de clonage de voix et des modèles dépendants du locu
         'h_samples': 'Échantillons audio',
         'samples_note': """Deux phrases de test par locuteur (avec traduction française), tirées au hasard parmi celles de
 3 à 7 s (pas selon la qualité). Les modèles de clonage copient la voix d’un enregistrement de la partition
-d’entraînement. *Les voix GrainSpeech ont été entraînées sur ces enregistrements et ont vu les phrases de test ;
-elles n’existent que pour mykyta, oleksa et tetiana.""",
+d’entraînement. *Les voix GrainSpeech et Ukrainian TTS ont été entraînées sur ces enregistrements et ont vu les phrases de
+test ; GrainSpeech n’existe que pour mykyta, oleksa et tetiana, Ukrainian TTS pour tous les locuteurs sauf kateryna.""",
         'text': 'Texte', 'na': '—', 'pending': 'en cours', 'play': 'Écouter', 'theme': 'Basculer le thème sombre',
         'h_models': 'Modèles', 'by': 'par', 'g_eval': 'Évalués dans l’article', 'g_built': 'Construits sur ces voix',
         'h_results': 'Résultats du benchmark',
@@ -410,8 +413,9 @@ licences de ces modèles.""",
                    ('1198', 'مقطع اختبار، دون جمل مشتركة')],
         'h_samples': 'عينات صوتية',
         'samples_note': """جملتا اختبار لكل متحدث (مع ترجمة عربية)، اختيرتا عشوائيًّا من بين الجمل التي تدوم 3–7 ثوانٍ
-(لا بحسب الجودة). تنسخ نماذج الاستنساخ الصوت من تسجيل واحد من قسم التدريب. *دُرّبت أصوات GrainSpeech على هذه
-التسجيلات ورأت جمل الاختبار؛ وهي متوفرة لـmykyta وoleksa وtetiana فقط.""",
+(لا بحسب الجودة). تنسخ نماذج الاستنساخ الصوت من تسجيل واحد من قسم التدريب. *دُرّبت أصوات GrainSpeech ونموذج
+Ukrainian TTS على هذه التسجيلات ورأت جمل الاختبار؛ وGrainSpeech متوفرة لـmykyta وoleksa وtetiana فقط،
+وUkrainian TTS لجميع المتحدثين عدا kateryna.""",
         'text': 'النص', 'na': '—', 'pending': 'قيد التنفيذ', 'play': 'تشغيل', 'theme': 'تبديل الوضع الداكن',
         'h_models': 'النماذج', 'by': 'إعداد:', 'g_eval': 'نماذج قُيّمت في الورقة', 'g_built': 'نماذج بُنيت على هذه الأصوات',
         'h_results': 'نتائج المعيار',
@@ -451,8 +455,8 @@ w2v-bert-v6. Fail: نسبة الجمل التي يتجاوز فيها CER ‏10%
                    ('1,198', '条测试语句，句子不重叠')],
         'h_samples': '音频样例',
         'samples_note': """每位说话人两句测试句（附中文翻译），从时长 3–7 秒的句子中随机选取（并非按质量挑选）。
-声音克隆模型从训练集的一条录音中复制声音。*GrainSpeech 声音是在这些录音上训练的，见过测试句；仅有 mykyta、
-oleksa 和 tetiana 三个声音。""",
+声音克隆模型从训练集的一条录音中复制声音。*GrainSpeech 声音和 Ukrainian TTS 是在这些录音上训练的，见过测试句；
+GrainSpeech 仅有 mykyta、oleksa 和 tetiana，Ukrainian TTS 覆盖除 kateryna 以外的所有说话人。""",
         'text': '文本', 'na': '—', 'pending': '生成中', 'play': '播放', 'theme': '切换深色主题',
         'h_models': '模型', 'by': '作者：', 'g_eval': '论文中评测的模型', 'g_built': '基于这些声音构建的模型',
         'h_results': '基准结果',
@@ -496,8 +500,8 @@ Fail：CER 超过 10% 的句子比例。SIM：与同一句录音的说话人相�
         'h_samples': 'ऑडियो नमूने',
         'samples_note': """हर वक्ता के दो टेस्ट वाक्य (हिन्दी अनुवाद के साथ), 3–7 सेकंड के वाक्यों में से यादृच्छिक रूप से
 चुने गए (गुणवत्ता के आधार पर नहीं)। क्लोनिंग मॉडल ट्रेनिंग विभाजन की एक रिकॉर्डिंग से आवाज़ की नकल करते हैं।
-*GrainSpeech आवाज़ें इन्हीं रिकॉर्डिंग पर प्रशिक्षित हैं और टेस्ट वाक्य देख चुकी हैं; ये केवल mykyta, oleksa और
-tetiana के लिए उपलब्ध हैं।""",
+*GrainSpeech आवाज़ें और Ukrainian TTS इन्हीं रिकॉर्डिंग पर प्रशिक्षित हैं और टेस्ट वाक्य देख चुके हैं; GrainSpeech
+केवल mykyta, oleksa और tetiana के लिए उपलब्ध है, Ukrainian TTS kateryna को छोड़कर सभी वक्ताओं के लिए।""",
         'text': 'पाठ', 'na': '—', 'pending': 'प्रगति पर', 'play': 'चलाएँ', 'theme': 'डार्क थीम बदलें',
         'h_models': 'मॉडल', 'by': 'लेखक:', 'g_eval': 'शोधपत्र में मूल्यांकित', 'g_built': 'इन आवाज़ों पर बने मॉडल',
         'h_results': 'बेंचमार्क परिणाम',
@@ -538,8 +542,9 @@ tetiana के लिए उपलब्ध हैं।""",
                    ('1,198', 'テスト発話、文の重複なし')],
         'h_samples': '音声サンプル',
         'samples_note': """話者ごとに 2 つのテスト文（日本語訳付き）。長さ 3〜7 秒の文から無作為に選んだもので、品質で
-選んではいない。音声クローンモデルは学習分割の録音 1 つから声を複製する。*GrainSpeech の声はこれらの録音で学習され
-ており、テスト文を学習時に見ている。mykyta、oleksa、tetiana のみ。""",
+選んではいない。音声クローンモデルは学習分割の録音 1 つから声を複製する。*GrainSpeech の声と Ukrainian TTS はこれらの
+録音で学習されており、テスト文を学習時に見ている。GrainSpeech は mykyta、oleksa、tetiana のみ、Ukrainian TTS は
+kateryna 以外の全話者。""",
         'text': 'テキスト', 'na': '—', 'pending': '生成中', 'play': '再生', 'theme': 'ダークテーマの切り替え',
         'h_models': 'モデル', 'by': '作者：', 'g_eval': '論文で評価したモデル', 'g_built': 'これらの声で作られたモデル',
         'h_results': 'ベンチマーク結果',
@@ -750,10 +755,12 @@ def results_table(t, res):
     for k in CLONING:
         if k in res:
             L.append(row(names[k], res[k]['all']))
-    if 'grainspeech' in res:
+    dep = [k for k in ('grainspeech', 'robinhad') if k in res]
+    if dep:
         L.append(f'<tr class="block"><td colspan="6">{t["b_dep"]}</td></tr>')
-        L.append(row(t['rec_same'], res['gt']['all_grainspeech'], sim=False))
-        L.append(row(names['grainspeech'].rstrip('*'), res['grainspeech']['all']))
+    for k in dep:
+        L.append(row(t['rec_same'], res['gt'][f'all_{k}'], sim=False))
+        L.append(row(names[k].rstrip('*'), res[k]['all']))
     L.append('</tbody></table></div>')
     return '\n'.join(L)
 
