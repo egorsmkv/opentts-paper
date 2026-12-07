@@ -21,6 +21,8 @@ SYSTEMS = [('gt', 'Recording', 'Запис'), ('omnivoice', 'OmniVoice + LoRA', 
            ('mova', 'mova-tts', 'mova-tts'), ('voxtream', 'VoXtream3', 'VoXtream3'), ('grainspeech', 'GrainSpeech*', 'GrainSpeech*')]
 PV = 'https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/'
 # (name, author, en, uk, [(link text, url)]); group 'eval' = evaluated in the paper, 'built' = trained on these voices
+LANG_LABEL = {'en': 'Language', 'uk': 'Мова', 'de': 'Sprache', 'fr': 'Langue', 'ar': 'اللغة', 'zh': '语言', 'hi': 'भाषा',
+              'ja': '言語'}
 LANGS = [('en', 'English', ''), ('uk', 'Українська', 'uk/'), ('de', 'Deutsch', 'de/'), ('fr', 'Français', 'fr/'), ('ar', 'العربية', 'ar/'), ('zh', '中文', 'zh/'), ('hi', 'हिन्दी', 'hi/'), ('ja', '日本語', 'ja/')]
 LOCALE = {'en': 'en_US', 'uk': 'uk_UA', 'de': 'de_DE', 'fr': 'fr_FR', 'ar': 'ar_AR', 'zh': 'zh_CN', 'hi': 'hi_IN', 'ja': 'ja_JP'}
 DIR = {'ar': 'rtl'}
@@ -569,6 +571,13 @@ nav{display:flex;justify-content:flex-end;align-items:center;gap:14px;font-size:
 .theme:hover{background:var(--hover)}.theme svg{width:16px;height:16px;fill:currentColor}
 .theme .sun{display:none}[data-theme=dark] .theme .sun{display:block}[data-theme=dark] .theme .moon{display:none}
 [data-theme=dark] figure img{filter:brightness(.92)}
+.langsel{position:relative;display:inline-flex;align-items:center}
+.langsel svg{position:absolute;inset-inline-start:10px;width:15px;height:15px;fill:var(--mute);pointer-events:none}
+.langsel select{appearance:none;-webkit-appearance:none;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:17px;height:34px;field-sizing:content;padding-block:0;padding-inline:31px 30px;cursor:pointer;
+background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-size:5px 5px;background-repeat:no-repeat;background-position:right 14px top 15px,right 9px top 15px}
+[dir=rtl] .langsel select{background-position:left 9px top 15px,left 14px top 15px}
+.langsel select:hover{background-color:var(--hover)}.langsel select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
 h1{font-size:30px;line-height:1.25;margin:28px 0 12px;text-align:center}
 h2{font-size:22px;margin:44px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
@@ -977,8 +986,13 @@ def page(t, res, ids, meta, have):
            '<nav><button type="button" class="theme" id="theme" aria-label="' + t['theme'] + '" title="' + t['theme']
            + '"><svg class="moon" viewBox="0 0 16 16"><path d="M6 1a7 7 0 1 0 9 9A6 6 0 0 1 6 1z"/></svg>'
            '<svg class="sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2"/><path d="M7.3 0h1.4v2.6H7.3zM7.3 13.4h1.4V16H7.3zM0 7.3h2.6v1.4H0zM13.4 7.3H16v1.4h-2.6zM2.1 3.1l1-1 1.8 1.8-1 1zM11.1 12.1l1-1 1.8 1.8-1 1zM2.1 12.9l1.8-1.8 1 1-1.8 1.8zM11.1 3.9l1.8-1.8 1 1-1.8 1.8z"/></svg></button>'
-           + ''.join(f'<a href="{p}{path}" hreflang="{code}" lang="{code}">{name}</a>' for code, name, path in LANGS
-                     if code != t['lang']) + '</nav>',
+           + f'<label class="langsel"><span class="vh">{LANG_LABEL[t["lang"]]}</span>'
+           '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm4.9 6.3h-2.2a11 11 0 0 0-.9-4 5.6 5.6 0 0 1 3.1 4zM8 2.5c.6.8 1.2 2.4 1.3 4.8H6.7C6.8 4.9 7.4 3.3 8 2.5zM6.2 3.3a11 11 0 0 0-.9 4H3.1a5.6 5.6 0 0 1 3.1-4zM3.1 8.7h2.2a11 11 0 0 0 .9 4 5.6 5.6 0 0 1-3.1-4zM8 13.5c-.6-.8-1.2-2.4-1.3-4.8h2.6c-.1 2.4-.7 4-1.3 4.8zm1.8-.8a11 11 0 0 0 .9-4h2.2a5.6 5.6 0 0 1-3.1 4z"/></svg>'
+           f'<select onchange="location.href=this.value" aria-label="{LANG_LABEL[t["lang"]]}">'
+           + ''.join(f'<option value="{p}{path}" lang="{code}"' + (' selected' if code == t['lang'] else '') + f'>{name}</option>'
+                     for code, name, path in LANGS) + '</select></label>'
+           + '<noscript>' + ' '.join(f'<a href="{p}{path}" hreflang="{code}" lang="{code}">{name}</a>' for code, name, path in LANGS
+                                    if code != t['lang']) + '</noscript></nav>',
            f'<h1>{e(t["title"])}</h1>',
            '<p class="authors"><b><a href="https://orcid.org/0000-0002-8272-2095">Yehor Smoliakov</a></b><br>'
            f'<a href="https://iits.org.ua/">{e(t["aff"])}</a></p>',
