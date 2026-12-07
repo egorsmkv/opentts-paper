@@ -35,6 +35,7 @@ MODEL_DESC = {
         'GrainSpeech voices': 'デバイス上で動く超小型モデル（26.7 万パラメータの音響モデル + HiFi-GAN）、声ごとに 1 つ。',
         'TalkToMe': 'M5Stack Cardputer Zero と Linux/macOS 向けのオフライン音声合成アプリ。GrainSpeech の声を使用。',
         'Piper voices': '高速なローカル VITS 音声：lada、mykyta、oleksa、tetiana と多話者モデル。',
+        'Ukrainian TTS': 'lada、mykyta、oleksa、tetiana（と dmytro）の多話者 VITS（ESPnet）。自動アクセント付与、オフライン Python パッケージ、Telegram ボット。',
         'Balacoon TTS': 'lada、mykyta、tetiana の多話者 JETS モデル（パッケージは現在無音しか出力しない）。',
     },
     'zh': {
@@ -46,6 +47,7 @@ MODEL_DESC = {
         'GrainSpeech voices': '可在设备端运行的微型模型（26.7 万参数声学模型 + HiFi-GAN），每个声音一个。',
         'TalkToMe': '面向 M5Stack Cardputer Zero 及 Linux/macOS 的离线语音合成应用，使用 GrainSpeech 声音。',
         'Piper voices': '快速的本地 VITS 声音：lada、mykyta、oleksa、tetiana 以及一个多说话人模型。',
+        'Ukrainian TTS': 'lada、mykyta、oleksa、tetiana（以及 dmytro）的多说话人 VITS（ESPnet）模型；自动重音，离线 Python 包和 Telegram 机器人。',
         'Balacoon TTS': 'lada、mykyta 和 tetiana 的多说话人 JETS 模型（该软件包目前只输出静音）。',
     },
     'hi': {
@@ -57,6 +59,7 @@ MODEL_DESC = {
         'GrainSpeech voices': 'डिवाइस पर चलने वाले बहुत छोटे मॉडल (2.67 लाख पैरामीटर का ध्वनिक मॉडल + HiFi-GAN), हर आवाज़ के लिए एक।',
         'TalkToMe': 'M5Stack Cardputer Zero और Linux/macOS के लिए ऑफ़लाइन TTS ऐप, GrainSpeech आवाज़ों के साथ।',
         'Piper voices': 'तेज़ स्थानीय VITS आवाज़ें: lada, mykyta, oleksa, tetiana और एक बहु-वक्ता मॉडल।',
+        'Ukrainian TTS': 'lada, mykyta, oleksa, tetiana (और dmytro) के लिए बहु-वक्ता VITS (ESPnet) मॉडल; स्वचालित बलाघात, ऑफ़लाइन Python पैकेज और Telegram बॉट।',
         'Balacoon TTS': 'lada, mykyta और tetiana के लिए बहु-वक्ता JETS मॉडल (पैकेज अभी केवल मौन देता है)।',
     },
     'ar': {
@@ -68,6 +71,7 @@ MODEL_DESC = {
         'GrainSpeech voices': 'نماذج صغيرة جدًّا تعمل على الجهاز (نموذج صوتي بـ267 ألف معامل + HiFi-GAN)، نموذج لكل صوت.',
         'TalkToMe': 'تطبيق تركيب كلام دون اتصال لجهاز M5Stack Cardputer Zero ولأنظمة Linux وmacOS، بأصوات GrainSpeech.',
         'Piper voices': 'أصوات VITS محلية سريعة: lada وmykyta وoleksa وtetiana ونموذج متعدد المتحدثين.',
+        'Ukrainian TTS': 'نموذج VITS ‏(ESPnet) متعدد المتحدثين لـlada وmykyta وoleksa وtetiana (وdmytro)، مع نبر تلقائي، وحزمة Python تعمل دون اتصال، وبوت Telegram.',
         'Balacoon TTS': 'نموذج JETS متعدد المتحدثين لـlada وmykyta وtetiana (الحزمة تُخرج صمتًا حاليًّا).',
     },
     'de': {
@@ -79,6 +83,7 @@ MODEL_DESC = {
         'GrainSpeech voices': 'Winzige On-Device-Modelle (akustisches Modell mit 267k Parametern + HiFi-GAN), eines pro Stimme.',
         'TalkToMe': 'Offline-TTS-App für den M5Stack Cardputer Zero und Linux/macOS mit den GrainSpeech-Stimmen.',
         'Piper voices': 'Schnelle lokale VITS-Stimmen: lada, mykyta, oleksa, tetiana und ein Mehrsprechermodell.',
+        'Ukrainian TTS': 'Mehrsprecher-VITS-Modell (ESPnet) für lada, mykyta, oleksa und tetiana (sowie dmytro), mit automatischer Betonung; Offline-Python-Paket und Telegram-Bot.',
         'Balacoon TTS': 'Mehrsprecher-JETS-Modell für lada, mykyta und tetiana (das Paket gibt derzeit Stille aus).',
     },
     'fr': {
@@ -90,6 +95,7 @@ MODEL_DESC = {
         'GrainSpeech voices': 'Modèles minuscules embarqués (modèle acoustique de 267k paramètres + HiFi-GAN), un par voix.',
         'TalkToMe': 'Application TTS hors ligne pour le M5Stack Cardputer Zero et Linux/macOS, avec les voix GrainSpeech.',
         'Piper voices': 'Voix VITS locales rapides : lada, mykyta, oleksa, tetiana et un modèle multi-locuteurs.',
+        'Ukrainian TTS': 'Modèle VITS (ESPnet) multi-locuteurs pour lada, mykyta, oleksa et tetiana (ainsi que dmytro), avec accentuation automatique ; paquet Python hors ligne et bot Telegram.',
         'Balacoon TTS': 'Modèle JETS multi-locuteurs pour lada, mykyta et tetiana (le paquet produit actuellement du silence).',
     },
 }
@@ -121,6 +127,7 @@ AUTHOR_URL = {
     'Serhiy Stetskovych': 'https://huggingface.co/patriotyk', 'Boson AI': 'https://www.boson.ai/', 'Nikita Torgashov': 'https://huggingface.co/herimor',
     'Dmytro Makovieiev': 'https://huggingface.co/dmytro-m', 'Rhasspy': 'https://github.com/rhasspy',
     'Clement Ruhm': 'https://huggingface.co/clementruhm',
+    'Yurii Paniv': 'https://huggingface.co/robinhad',
 }
 MODELS = {
     'eval': [
@@ -154,6 +161,10 @@ MODELS = {
          'Швидкі локальні голоси VITS: lada, mykyta, oleksa, tetiana і багатодикторська модель.',
          [('lada', PV + 'lada'), ('mykyta', PV + 'mykyta'), ('oleksa', PV + 'oleksa'), ('tetiana', PV + 'tetiana'),
           ('multi-speaker', PV + 'ukrainian_tts'), ('Piper', 'https://github.com/rhasspy/piper')]),
+        ('Ukrainian TTS', 'Yurii Paniv', 'Multi-speaker VITS (ESPnet) of lada, mykyta, oleksa and tetiana (plus dmytro), with automatic stress; offline Python package and Telegram bot.',
+         'Багатодикторська VITS (ESPnet) для lada, mykyta, oleksa і tetiana (а також dmytro) з автоматичним наголошуванням; офлайн-пакет Python і Telegram-бот.',
+         [('Demo', 'https://huggingface.co/spaces/robinhad/ukrainian-tts'), ('GitHub', 'https://github.com/robinhad/ukrainian-tts'),
+          ('Telegram', 'https://t.me/uk_tts_bot')]),
         ('Balacoon TTS', 'Clement Ruhm', 'Multi-speaker JETS model of lada, mykyta and tetiana (the package currently outputs silence).',
          'Багатодикторська модель JETS для lada, mykyta і tetiana (пакет зараз видає тишу).',
          [('Hugging Face', 'https://huggingface.co/balacoon/tts')]),
