@@ -564,7 +564,7 @@ CSS = """
 :root{--ink:#1d1d1f;--mute:#5f6368;--line:#e3e3e3;--bg:#fff;--soft:#f6f7f9;--acc:#1b64be;--hover:#eaf2fc;color-scheme:light}
 [data-theme=dark]{--ink:#e8eaed;--mute:#a0a6ad;--line:#33373d;--bg:#141619;--soft:#1f2227;--acc:#7cb3f5;--hover:#1c2837;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.6 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;color:var(--ink);background:var(--bg)}
+body{margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;font:16px/1.6 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;color:var(--ink);background:var(--bg)}
 main{max-width:1080px;margin:0 auto;padding:24px 20px 64px}
 nav{display:flex;justify-content:flex-end;align-items:center;gap:14px;font-size:14px}
 .theme{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
@@ -671,7 +671,23 @@ dialog#lightbox::backdrop{background:rgba(0,0,0,.6)}
 .lb-view{position:absolute;inset:56px 0 0;overflow:auto;display:flex}
 .lb-view img{margin:auto;max-width:96vw;max-height:calc(100vh - 72px);background:#fff;cursor:zoom-in}
 .lb-view.big img{max-width:none;max-height:none;cursor:zoom-out}
-@media (max-width:700px){.zoomer img{height:300px}.slider .nav{top:150px}}
+@media (max-width:700px){.zoomer img{height:auto;max-height:420px}.slider .nav{top:50%}
+main{padding:16px max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font-size:25px;margin-top:20px}h2{font-size:20px;margin-top:36px}
+.langsel select{font-size:16px}
+.glance{grid-template-columns:1fr 1fr;gap:10px}.glance div{padding:12px}.glance b{font-size:21px}.glance span{font-size:13px}
+.wide{width:auto;left:0;transform:none}
+.samples,.samples tbody,.samples tr{display:block}.samples{border:0;overflow:visible}.samples thead{display:none}
+.samples tr{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.samples tr:has(.spk){border:0;margin:18px 0 6px;display:block}
+.samples td{display:block;border:0!important;padding:8px 10px}
+.samples td.spk{background:none;padding:0;font-size:17px}
+.samples td.txt{grid-column:1/-1;max-width:none;min-width:0;background:var(--soft);border-bottom:1px solid var(--line)!important}
+.samples td[data-l]::before{content:attr(data-l);display:block;text-align:start;font-size:12px;color:var(--mute);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.samples td.na{display:none}[dir=rtl] .samples td[data-l]::before{unicode-bidi:plaintext;text-align:right}
+.samples tbody tr:not(:has(.spk)):hover td{background:none}.samples tbody tr:not(:has(.spk)):hover td.txt{background:var(--soft)}
+.ci{display:none}table{font-size:13px}th,td{padding:6px 5px}
+.recvid{gap:14px}.cards{grid-template-columns:1fr}.samples .pl{display:flex}.samples .pl .bar{flex:1;width:auto}}
 pre{background:var(--soft);padding:14px;border-radius:8px;overflow-x:auto;font-size:13px}
 footer{margin-top:48px;color:var(--mute);font-size:13px;text-align:center}
 """
@@ -721,7 +737,7 @@ def results_table(t, res):
     cols = ['UTMOS', 'CER, %', 'Fail, %', 'SIM']
 
     def row(name, r, sim=True):
-        cells = [f'{r["utmos"]:.2f} ± {r["utmos_ci"]:.2f}', f'{100 * r["cer"]:.2f}', f'{100 * r["bad"]:.1f}',
+        cells = [f'{r["utmos"]:.2f}<span class="ci"> ± {r["utmos_ci"]:.2f}</span>', f'{100 * r["cer"]:.2f}', f'{100 * r["bad"]:.1f}',
                  f'{r["sim"]:.3f}' if sim else '—']
         return (f'<tr><td>{e(name)}</td><td class="num">{r["n"]}</td>'
                 + ''.join(f'<td class="num">{c}</td>' for c in cells) + '</tr>')
@@ -973,7 +989,7 @@ def page(t, res, ids, meta, have):
     p = t['prefix']
     names = [(k, REC[t['lang']] if k == 'gt' else en) for k, en, uk in SYSTEMS]
     out = [f'<!DOCTYPE html><html lang="{t["lang"]}" dir="{DIR.get(t["lang"], "ltr")}"><head><meta charset="utf-8">',
-           '<meta name="viewport" content="width=device-width,initial-scale=1">',
+           '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
            f'<title>{e(t["title"])}</title>',
            *head_tags(t),
            '<script>(()=>{const t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches'
@@ -1027,14 +1043,14 @@ def page(t, res, ids, meta, have):
             if (k, i) in have:
                 dur = sample_dur(k, i, meta)
                 label = e(f'{t["play"]}: {dict(names)[k]}, {meta[i]["text"]}')
-                cells.append(f'<td><span class="pl" data-src="{p}{have[(k, i)]}"><button type="button" '
+                cells.append(f'<td data-l="{e(dict(names)[k])}"><span class="pl" data-src="{p}{have[(k, i)]}"><button type="button" '
                              f'aria-label="{label}"><svg class="play" viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/>'
                              f'</svg><svg class="pause" viewBox="0 0 14 14"><path d="M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z"/>'
                              f'</svg></button><span class="bar"><i></i></span><time>{dur}</time></span></td>')
             elif k == 'higgs':
-                cells.append(f'<td class="note">{t["pending"]}</td>')
+                cells.append(f'<td class="note" data-l="{e(dict(names)[k])}">{t["pending"]}</td>')
             else:
-                cells.append(f'<td class="note">{t["na"]}</td>')
+                cells.append(f'<td class="note na" data-l="{e(dict(names)[k])}">{t["na"]}</td>')
         tl = t['lang'] if t['lang'] in ('de', 'fr', 'ar', 'zh', 'hi', 'ja') else 'en'
         out.append(f'<tr><td class="txt"><span lang="uk" dir="ltr" class="src">{e(meta[i]["text"])}</span><span class="tr" lang="{tl}" dir="{DIR.get(tl, "ltr")}">{e(TR[i][tl])}</span></td>'
                    + ''.join(cells) + '</tr>')
