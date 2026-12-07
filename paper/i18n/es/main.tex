@@ -176,7 +176,7 @@ Otra línea de trabajo recurre al habla sintética, por ejemplo 2,3~horas genera
 TTS \citep{elevenlabs_uk}.
 Las cinco voces utilizadas en este trabajo se publicaron por separado \citep{uk_tts_datasets,lada_zenodo} con
 textos procedentes de obras de ficción de dominio público y de traducciones \citep{uk_tts_text}.
-Un catálogo mantenido por la comunidad de recursos de reconocimiento y síntesis de voz para el ucraniano
+Un catálogo de recursos de reconocimiento y síntesis de voz para el ucraniano mantenido por la comunidad
 \citep{speech_recognition_uk} enumera los sistemas de TTS construidos con ellas, entre ellos modelos RAD-TTS de
 lada, tetiana y mykyta, las voces de Balacoon \citep{balacoon_uk}, modelos StyleTTS~2 y P-Flow y la voz de
 lada para Piper \citep{piper}, así como modelos entrenados con otros datos, por ejemplo MMS-TTS
@@ -535,7 +535,7 @@ frecuente al menos frecuente, en escala logarítmica.}
 \caption{Pares de fonemas adyacentes dentro de las palabras, todos los locutores: aparecen 1486 de los
 7055~pares posibles.
 Filas: fonema; columnas: fonema siguiente; \# marca un límite de palabra; las líneas separan el límite de
-palabra, las vocales y las consonantes; las celdas grises no aparecen. Fonemas obtenidos con ipa-uk sobre el
+palabra, las vocales y las consonantes; las celdas grises corresponden a pares que no aparecen. Fonemas obtenidos con ipa-uk sobre el
 texto acentuado.}
 \label{fig:matrix}
 \end{figure*}
@@ -582,7 +582,7 @@ predeterminada (temperatura de 0,9, top-k de 50, top-p de 0,9), en una GPU, a pa
 que genera las representaciones latentes continuas de su autocodificador RedAE con una red troncal Qwen3 y un
 transformer de difusión, y clona la voz a partir de un audio de referencia y su transcripción. Usamos el modelo
 Base (Apache~2.0) con el código de inferencia y la configuración de una demostración pública (guía sin
-clasificador de 2,0, 10~pasos de emparejamiento de flujo), la etiqueta de idioma Ukrainian y el texto sin
+clasificador de 2,0; 10~pasos de emparejamiento de flujo), la etiqueta de idioma Ukrainian y el texto sin
 acentuar, que su módulo de preprocesamiento transmite sin cambios en el caso del ucraniano; los pesos de la red
 troncal Qwen3, que el código de referencia ejecuta con \emph{autocast} en bf16, se cargan en bf16 para que
 quepan en una GPU compartida.
@@ -628,7 +628,7 @@ prueba disponibles de sus tres locutores, y Ukrainian TTS, los 1098~enunciados d
 locutores. Cada síntesis se compara con la grabación real de la misma oración. Solo presentamos métricas
 automáticas:
 \begin{itemize}\setlength\itemsep{0pt}
-  \item \textbf{UTMOS}: naturalidad predicha en una escala de 1 a~5, con el \emph{strong learner} de UTMOS22
+  \item \textbf{UTMOS}: naturalidad predicha en una escala de 1 a~5, según el \emph{strong learner} de UTMOS22
         \citep{saeki2022utmos}, con intervalos de confianza al 95\,\%;
   \item \textbf{CER}: la transcripción de w2v-bert-v6 frente al texto, normalizados como en la
         sección~\ref{sec:corpus} y agregado sobre los enunciados, así como la proporción de enunciados con un
@@ -669,12 +669,12 @@ conserva el locutor, no qué sistema se acerca más a él.
 
 lada obtiene el UTMOS más bajo con todos los modelos de clonación, como ocurre también entre las grabaciones
 reales (2,98); es además la voz más rápida y más aguda (sección~\ref{sec:stats}). VoXtream3, FireRedTTS3 y
-mova-tts se quedan por debajo de sus grabaciones (2,91, 2,91 y 2,52), y mova-tts falla con más frecuencia en
+mova-tts se quedan por debajo de sus grabaciones (2,91; 2,91 y 2,52), y mova-tts falla con más frecuencia en
 oleksa (7,7\,\% de las oraciones), al igual que VoXtream3 (5,4\,\%).
 kateryna, la locutora con menos datos, no se ve perjudicada por ello con OmniVoice, Higgs Audio v3, VoXtream3 y
 mova-tts, pero HolosTTS falla en el 8\,\% de sus oraciones, y FireRedTTS3 le da un UTMOS inferior al de sus
 grabaciones (3,44 frente a 3,66) y la hace hablar despacio (duración mediana del 126\,\% respecto a la
-grabación). HolosTTS también hace hablar a las voces masculinas más rápido que a los propios locutores: la
+grabación). HolosTTS también hace hablar a las voces masculinas más rápido que los propios locutores: la
 duración mediana de su síntesis es el 84\,\% (mykyta) y el 87\,\% (oleksa) de la duración de la grabación.
 
 Las voces GrainSpeech, entrenadas con estas grabaciones, alcanzan un UTMOS de 3,43 y un CER del 2,01\,\% en
@@ -765,7 +765,7 @@ locutor entrenados con el corpus se quedan por debajo de ellas en UTMOS, pero so
 con mayor fidelidad. Queda pendiente una prueba de escucha con hablantes nativos.
 
 \section*{Agradecimientos}
-Agradecemos a los locutores que grabaron y publicaron las voces, así como a los autores de ipa-uk,
+Damos las gracias a los locutores que grabaron y publicaron las voces, así como a los autores de ipa-uk,
 ukrainian-itn, w2v-bert-v6 y naholos.
 
 {\small\raggedright
