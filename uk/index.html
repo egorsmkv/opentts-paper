@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenTTS-UK: очищений і анотований багатодикторський корпус для синтезу українського мовлення</title>
+<meta name="description" content="Ми представляємо OpenTTS-UK — багатодикторський корпус для синтезу українського мовлення, створений
+з п&#x27;яти відкрито опублікованих голосів (три жіночі й два чоловічі), які читають українську художню літературу.
+Оригінальні записи (37,4 години, 23 983 фрази) були опубліковані з текстом у книжковому вигляді, довгою тишею на
+краях, нерівною гучністю й без поділу на вибірки для оцінювання.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<nav><a href="../" hreflang="en">English</a></nav>
+<h1>OpenTTS-UK: очищений і анотований багатодикторський корпус для синтезу українського мовлення</h1>
+<p class="authors"><b><a href="https://orcid.org/0000-0002-8272-2095">Yehor Smoliakov</a></b><br><a href="https://iits.org.ua/">Інститут інформаційних технологій і систем НАН України</a></p>
+<div class="buttons"><a href="../opentts-uk.pdf">Стаття (PDF, англ.)</a><a href="https://huggingface.co/datasets/Yehor/opentts-uk">Датасет на Hugging Face</a></div>
+<h2>Анотація</h2><p>Ми представляємо OpenTTS-UK — багатодикторський корпус для синтезу українського мовлення, створений з п&#x27;яти відкрито опублікованих голосів (три жіночі й два чоловічі), які читають українську художню літературу. Оригінальні записи (37,4 години, 23 983 фрази) були опубліковані з текстом у книжковому вигляді, довгою тишею на краях, нерівною гучністю й без поділу на вибірки для оцінювання. Ми описуємо відтворюваний процес очищення: нормалізацію тексту правилами зі збереженням наголосів, обрізання тиші та нормалізацію гучності, відсіювання невідповідностей тексту й аудіо за допомогою моделі розпізнавання мовлення та перевірку наголосів моделлю наголошування. Опублікований корпус містить 24,45 години мовлення в 23 738 фразах із частотою 48 кГц, вибірки train, validation і test, які не мають спільних речень між дикторами, а для кожної фрази — нормалізований текст, текст із наголосами, запис із цифрами, оригінальний текст, транскрипт ASR і його CER. Як бенчмарк ми оцінюємо на тестовій вибірці відкриті моделі клонування голосу й моделі, навчені на окремих дикторах.</p>
+<h2>Корпус коротко</h2><div class="glance"><div><b>24,45 год</b><span>мовлення, 48 кГц</span></div><div><b>23 738</b><span>фраз</span></div><div><b>5</b><span>дикторів (3 жінки, 2 чоловіки)</span></div><div><b>1 198</b><span>тестових фраз без спільних речень</span></div></div>
+<h2>Аудіоприклади</h2><p class="note">По два тестові речення на диктора, вибрані випадково серед речень тривалістю 3–7 с (не за якістю). Моделі клонування копіюють голос з одного запису навчальної вибірки. *Голоси GrainSpeech навчено на цих записах, тож тестові речення вони вже бачили; вони є лише для mykyta, oleksa і tetiana.</p>
+<div class="scroll"><table class="samples"><thead><tr><th>Текст</th><th>Запис</th><th>OmniVoice + LoRA</th><th>HolosTTS</th><th>Higgs Audio v3</th><th>mova-tts</th><th>GrainSpeech*</th></tr></thead><tbody>
+<tr><td class="spk" colspan="7">kateryna</td></tr>
+<tr><td class="txt">Ну, що ж! Потішмось! сказав Араміс, з кротким і байдужим видом.</td><td><audio controls preload="none" src="../samples/gt/kateryna_72154.mp3"></audio></td><td><audio controls preload="none" src="../samples/omnivoice/kateryna_72154.mp3"></audio></td><td><audio controls preload="none" src="../samples/holos/kateryna_72154.mp3"></audio></td><td><audio controls preload="none" src="../samples/higgs/kateryna_72154.mp3"></audio></td><td><audio controls preload="none" src="../samples/mova/kateryna_72154.mp3"></audio></td><td class="note">—</td></tr>
+<tr><td class="txt">Б&#x27;юкенгем стояв наче приголомшений.</td><td><audio controls preload="none" src="../samples/gt/kateryna_72219.mp3"></audio></td><td><audio controls preload="none" src="../samples/omnivoice/kateryna_72219.mp3"></audio></td><td><audio controls preload="none" src="../samples/holos/kateryna_72219.mp3"></audio></td><td><audio controls preload="none" src="../samples/higgs/kateryna_72219.mp3"></audio></td><td><audio controls preload="none" src="../samples/mova/kateryna_72219.mp3"></audio></td><td class="note">—</td></tr>
+<tr><td class="spk" colspan="7">lada</td></tr>
+<tr><td class="txt">Невже ти оце візьмешся за таке діло? питає Брюховецький.</td><td><audio controls preload="none" src="../samples/gt/lada_25674.mp3"></audio></td><td><audio controls preload="none" src="../samples/omnivoice/lada_25674.mp3"></audio></td><td><audio controls preload="none" src="../samples/holos/lada_25674.mp3"></audio></td><td><audio controls preload="none" src="../samples/higgs/lada_25674.mp3"></audio></td><td><audio controls preload="none" src="../samples/mova/lada_25674.mp3"></audio></td><td class="note">—</td></tr>
+<tr><td class="txt">І я приїхала, Рошфоре, дуже доречі, бо знаєте, що тут діється?</td><td><audio controls preload="none" src="../samples/gt/lada_32669.mp3"></audio></td><td><audio controls preload="none" src="../samples/omnivoice/lada_32669.mp3"></audio></td><td><audio controls preload="none" src="../samples/holos/lada_32669.mp3"></audio></td><td><audio controls preload="none" src="../samples/higgs/lada_32669.mp3"></audio></td><td><audio controls preload="none" src="../samples/mova/lada_32669.mp3"></audio></td><td class="note">—</td></tr>
+<tr><td class="spk" colspan="7">mykyta</td></tr>
+<tr><td class="txt">Ура! Чарівна дамо! згукнув капітан.</td><td><audio controls preload="none" src="../samples/gt/mykyta_58920.mp3"></audio></td><td><audio controls preload="none" src="../samples/omnivoice/mykyta_58920.mp3"></audio></td><td><audio controls preload="none" src="../samples/holos/mykyta_58920.mp3"></audio></td><td><audio controls preload="none" src="../samples/higgs/mykyta_58920.mp3"></audio></td><td><audio controls preload="none" src="../samples/mova/mykyta_58920.mp3"></audio></td><td><audio controls preload="none" src="../samples/grainspeech/mykyta_58920.mp3"></audio></td></tr>
+<tr><td class="txt">Можете порядкувати мною, як другом.</td><td><audio controls preload="none" src="../samples/gt/mykyta_58713.mp3"></audio></td><td><audio controls preload="none" src="../samples/omnivoice/mykyta_58713.mp3"></audio></td><td><audio controls preload="none" src="../samples/holos/mykyta_58713.mp3"></audio></td><td><audio controls preload="none" src="../samples/higgs/mykyta_58713.mp3"></audio></td><td><audio controls preload="none" src="../samples/mova/mykyta_58713.mp3"></audio></td><td><audio controls preload="none" src="../samples/grainspeech/mykyta_58713.mp3"></audio></td></tr>
+<tr><td class="spk" colspan="7">oleksa</td></tr>
+<tr><td class="txt">Каюся, що це мене дуже заспокоїло б.</td><td><audio controls preload="none" src="../samples/gt/oleksa_75840.mp3"></audio></td><td><audio controls preload="none" src="../samples/omnivoice/oleksa_75840.mp3"></audio></td><td><audio controls preload="none" src="../samples/holos/oleksa_75840.mp3"></audio></td><td class="note">синтезується</td><td><audio controls preload="none" src="../samples/mova/oleksa_75840.mp3"></audio></td><td><audio controls preload="none" src="../samples/grainspeech/oleksa_75840.mp3"></audio></td></tr>
+<tr><td class="txt">Миль з десять проїхали вниз до Бонанци, заким наздогнали передніх.</td><td><audio controls preload="none" src="../samples/gt/oleksa_77044.mp3"></audio></td><td><audio controls preload="none" src="../samples/omnivoice/oleksa_77044.mp3"></audio></td><td><audio controls preload="none" src="../samples/holos/oleksa_77044.mp3"></audio></td><td class="note">синтезується</td><td><audio controls preload="none" src="../samples/mova/oleksa_77044.mp3"></audio></td><td><audio controls preload="none" src="../samples/grainspeech/oleksa_77044.mp3"></audio></td></tr>
+<tr><td class="spk" colspan="7">tetiana</td></tr>
+<tr><td class="txt">Глянувши в обличчя Атосове, міледі зрозуміла, що зараз трімне постріл.</td><td><audio controls preload="none" src="../samples/gt/tetiana_63645.mp3"></audio></td><td><audio controls preload="none" src="../samples/omnivoice/tetiana_63645.mp3"></audio></td><td><audio controls preload="none" src="../samples/holos/tetiana_63645.mp3"></audio></td><td class="note">синтезується</td><td><audio controls preload="none" src="../samples/mova/tetiana_63645.mp3"></audio></td><td><audio controls preload="none" src="../samples/grainspeech/tetiana_63645.mp3"></audio></td></tr>
+<tr><td class="txt">Спіймавши блискучий погляд допитливих, огнистих очей, вона здригнулася.</td><td><audio controls preload="none" src="../samples/gt/tetiana_65963.mp3"></audio></td><td><audio controls preload="none" src="../samples/omnivoice/tetiana_65963.mp3"></audio></td><td><audio controls preload="none" src="../samples/holos/tetiana_65963.mp3"></audio></td><td class="note">синтезується</td><td><audio controls preload="none" src="../samples/mova/tetiana_65963.mp3"></audio></td><td><audio controls preload="none" src="../samples/grainspeech/tetiana_65963.mp3"></audio></td></tr>
+</tbody></table></div>
+<h2>Результати бенчмарку</h2><p class="note">Автоматичні метрики на тестовій вибірці. UTMOS: передбачена природність (1–5). CER: частка помилок символів у транскрипті w2v-bert-v6. Fail: частка речень із CER понад 10%. SIM: схожість голосу із записом того самого речення (два записи одного диктора: 0.944; різних дикторів: 0.657).</p>
+<div class="scroll"><table><thead><tr><th>Система</th><th class="num">Фраз</th><th class="num">UTMOS</th><th class="num">CER, %</th><th class="num">Fail, %</th><th class="num">SIM</th></tr></thead><tbody>
+<tr><td>Запис</td><td class="num">1198</td><td class="num">3.59 ± 0.03</td><td class="num">1.33</td><td class="num">1.6</td><td class="num">—</td></tr>
+<tr class="block"><td colspan="6">Zero-shot клонування голосу</td></tr>
+<tr><td>mova-tts</td><td class="num">1198</td><td class="num">3.33 ± 0.04</td><td class="num">2.28</td><td class="num">5.1</td><td class="num">0.948</td></tr>
+<tr><td>OmniVoice + LoRA</td><td class="num">1198</td><td class="num">3.77 ± 0.02</td><td class="num">0.83</td><td class="num">0.4</td><td class="num">0.959</td></tr>
+<tr><td>HolosTTS</td><td class="num">1198</td><td class="num">3.96 ± 0.02</td><td class="num">1.22</td><td class="num">2.3</td><td class="num">0.933</td></tr>
+<tr class="block"><td colspan="6">Навчені на цих записах (тестові речення бачили)</td></tr>
+<tr><td>Записи, ті самі речення</td><td class="num">753</td><td class="num">3.86 ± 0.02</td><td class="num">1.25</td><td class="num">1.1</td><td class="num">—</td></tr>
+<tr><td>GrainSpeech</td><td class="num">753</td><td class="num">3.43 ± 0.02</td><td class="num">2.01</td><td class="num">4.0</td><td class="num">0.968</td></tr>
+</tbody></table></div>
+<h2>Статистика</h2><div class="figs">
+<figure><img src="../figures/hours.png" alt="Години за дикторами й вибірками" loading="lazy"><figcaption>Години за дикторами й вибірками</figcaption></figure>
+<figure><img src="../figures/duration.png" alt="Тривалість фраз" loading="lazy"><figcaption>Тривалість фраз</figcaption></figure>
+<figure><img src="../figures/speaking_rate.png" alt="Темп мовлення" loading="lazy"><figcaption>Темп мовлення</figcaption></figure>
+<figure><img src="../figures/f0.png" alt="Частота основного тону" loading="lazy"><figcaption>Частота основного тону</figcaption></figure>
+<figure><img src="../figures/cer.png" alt="Відповідність тексту й аудіо (CER)" loading="lazy"><figcaption>Відповідність тексту й аудіо (CER)</figcaption></figure>
+<figure><img src="../figures/phonemes.png" alt="Частоти фонем" loading="lazy"><figcaption>Частоти фонем</figcaption></figure>
+</div>
+<h2>Використання</h2><pre><code>from datasets import load_dataset
+
+ds = load_dataset(&quot;Yehor/opentts-uk&quot;, &quot;lada&quot;, split=&quot;train&quot;)
+row = ds[0]
+print(row[&quot;text&quot;], row[&quot;text_stressed&quot;])
+audio = row[&quot;audio&quot;]  # Opus, 48 kHz</code></pre>
+<h2>Цитування</h2><pre><code>@misc{smoliakov2026opentts,
+  author    = {Yehor Smoliakov},
+  title     = {{OpenTTS-UK}: A Cleaned and Annotated Multi-Speaker {U}krainian Text-to-Speech Corpus},
+  year      = {2026},
+  publisher = {Hugging Face},
+  url       = {https://huggingface.co/datasets/Yehor/opentts-uk}
+}</code></pre>
+<h2>Ліцензія</h2><p>lada, mykyta, oleksa і tetiana — Apache 2.0; kateryna — CC BY-NC (комерційне використання — за згодою дикторки). Аудіоприклади інших систем наведено для дослідницького порівняння на умовах ліцензій цих моделей.</p>
+<footer>© 2026 Yehor Smoliakov · <a href="https://huggingface.co/datasets/Yehor/opentts-uk">https://huggingface.co/datasets/Yehor/opentts-uk</a></footer></main></body></html>
