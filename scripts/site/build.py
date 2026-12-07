@@ -1,4 +1,4 @@
-"""Build the OpenTTS-UK paper site (en at /; uk, de, fr, es, ar (RTL), he (RTL), zh, hi, ja, ko under /<lang>/) into the opentts-paper repo.
+"""Build the OpenTTS-UK paper site (en at /; uk, de, fr, es, pt, it, el, ar (RTL), he (RTL), zh, hi, ja, ko under /<lang>/) into the opentts-paper repo.
 
 Usage: python build.py <repo dir>
 Reads ../paper/main.pdf, ../up/assets/figures/*.png, ../up/assets/phoneme_matrix.png,
@@ -23,12 +23,13 @@ SYSTEMS = [('gt', 'Recording', 'Запис'), ('omnivoice', 'OmniVoice + LoRA', 
            ('robinhad', 'Ukrainian TTS*', 'Ukrainian TTS*')]
 PV = 'https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/'
 # (name, author, en, uk, [(link text, url)]); group 'eval' = evaluated in the paper, 'built' = trained on these voices
-LANG_LABEL = {'en': 'Language', 'uk': 'Мова', 'de': 'Sprache', 'fr': 'Langue', 'es': 'Idioma', 'ar': 'اللغة', 'he': 'שפה', 'zh': '语言', 'hi': 'भाषा',
+LANG_LABEL = {'en': 'Language', 'uk': 'Мова', 'de': 'Sprache', 'fr': 'Langue', 'es': 'Idioma', 'pt': 'Idioma', 'it': 'Lingua', 'el': 'Γλώσσα', 'ar': 'اللغة', 'he': 'שפה', 'zh': '语言', 'hi': 'भाषा',
               'ja': '言語', 'ko': '언어'}
-LANGS = [('en', 'English', ''), ('uk', 'Українська', 'uk/'), ('de', 'Deutsch', 'de/'), ('fr', 'Français', 'fr/'), ('es', 'Español', 'es/'), ('ar', 'العربية', 'ar/'), ('he', 'עברית', 'he/'), ('zh', '中文', 'zh/'), ('hi', 'हिन्दी', 'hi/'), ('ja', '日本語', 'ja/'), ('ko', '한국어', 'ko/')]
-LOCALE = {'en': 'en_US', 'uk': 'uk_UA', 'de': 'de_DE', 'fr': 'fr_FR', 'es': 'es_ES', 'ar': 'ar_AR', 'he': 'he_IL', 'zh': 'zh_CN', 'hi': 'hi_IN', 'ja': 'ja_JP', 'ko': 'ko_KR'}
+LANGS = [('en', 'English', ''), ('uk', 'Українська', 'uk/'), ('de', 'Deutsch', 'de/'), ('fr', 'Français', 'fr/'), ('es', 'Español', 'es/'), ('pt', 'Português', 'pt/'), ('it', 'Italiano', 'it/'),
+         ('el', 'Ελληνικά', 'el/'), ('ar', 'العربية', 'ar/'), ('he', 'עברית', 'he/'), ('zh', '中文', 'zh/'), ('hi', 'हिन्दी', 'hi/'), ('ja', '日本語', 'ja/'), ('ko', '한국어', 'ko/')]
+LOCALE = {'en': 'en_US', 'uk': 'uk_UA', 'de': 'de_DE', 'fr': 'fr_FR', 'es': 'es_ES', 'pt': 'pt_PT', 'it': 'it_IT', 'el': 'el_GR', 'ar': 'ar_AR', 'he': 'he_IL', 'zh': 'zh_CN', 'hi': 'hi_IN', 'ja': 'ja_JP', 'ko': 'ko_KR'}
 DIR = {'ar': 'rtl', 'he': 'rtl'}
-REC = {'en': 'Recording', 'uk': 'Запис', 'de': 'Aufnahme', 'fr': 'Enregistrement', 'es': 'Grabación', 'ar': 'التسجيل', 'he': 'הקלטה', 'zh': '原始录音', 'hi': 'रिकॉर्डिंग', 'ja': '元の録音', 'ko': '원본 녹음'}
+REC = {'en': 'Recording', 'uk': 'Запис', 'de': 'Aufnahme', 'fr': 'Enregistrement', 'es': 'Grabación', 'pt': 'Gravação', 'it': 'Registrazione', 'el': 'Ηχογράφηση', 'ar': 'التسجيل', 'he': 'הקלטה', 'zh': '原始录音', 'hi': 'रिकॉर्डिंग', 'ja': '元の録音', 'ko': '원본 녹음'}
 MODEL_DESC = {
     'ko': {
         'VoXtream3': '80개 언어를 지원하는 스트리밍 제로샷 음성 합성. CPU 코어 하나로 실시간 동작(비상업용 라이선스).',
@@ -147,6 +148,45 @@ MODEL_DESC = {
         'Ukrainian TTS': 'Modelo VITS (ESPnet) multilocutor de lada, mykyta, oleksa y tetiana (además de dmytro), con acentuación automática; paquete de Python sin conexión y bot de Telegram.',
         'Balacoon TTS': 'Modelo JETS multilocutor de lada, mykyta y tetiana (por ahora el paquete solo produce silencio).',
     },
+    'pt': {
+        'VoXtream3': 'TTS zero-shot em streaming em 80 línguas, em tempo real num único núcleo de CPU (licença não comercial).',
+        'FireRedTTS3': 'TTS zero-shot multilingue em 24 línguas: Qwen3 + transformer de difusão sobre os latentes do RedAE; também design de voz e edição de fala.',
+        'mova-tts': 'NeuTTS Air afinado com cerca de 1460 h de ucraniano; clonagem de voz e predefinições destas vozes.',
+        'OmniVoice + LoRA': 'LoRA ucraniana para o modelo zero-shot OmniVoice; lê texto com marcas de acento.',
+        'HolosTTS': 'Síntese rápida do ucraniano a partir de fonemas do AFI, com clonagem de voz; PyTorch, ONNX, MLX, Android.',
+        'Higgs Audio v3': 'Modelo de linguagem multilingue de 4B baseado em codec, com clonagem de voz zero-shot (licença não comercial).',
+        'GrainSpeech voices': 'Modelos minúsculos que correm no próprio dispositivo (modelo acústico de 267 000 parâmetros + HiFi-GAN), um por voz.',
+        'TalkToMe': 'Aplicação de TTS offline para o M5Stack Cardputer Zero e Linux/macOS, com as vozes do GrainSpeech.',
+        'Piper voices': 'Vozes VITS locais e rápidas: lada, mykyta, oleksa, tetiana e um modelo multilocutor.',
+        'Ukrainian TTS': 'Modelo VITS (ESPnet) multilocutor de lada, mykyta, oleksa e tetiana (e ainda dmytro), com acentuação automática; pacote Python offline e bot do Telegram.',
+        'Balacoon TTS': 'Modelo JETS multilocutor de lada, mykyta e tetiana (de momento, o pacote só produz silêncio).',
+    },
+    'it': {
+        'VoXtream3': 'TTS zero-shot in streaming in 80 lingue, in tempo reale su un solo core della CPU (licenza non commerciale).',
+        'FireRedTTS3': 'TTS zero-shot multilingue in 24 lingue: Qwen3 + transformer di diffusione sui latenti di RedAE; anche progettazione della voce ed editing del parlato.',
+        'mova-tts': 'NeuTTS Air ottimizzato con circa 1460 h di ucraino; clonazione della voce e preset di queste voci.',
+        'OmniVoice + LoRA': 'LoRA ucraina per il modello zero-shot OmniVoice; legge testo con i segni d’accento.',
+        'HolosTTS': 'Sintesi rapida dell’ucraino a partire da fonemi IPA, con clonazione della voce; PyTorch, ONNX, MLX, Android.',
+        'Higgs Audio v3': 'Modello linguistico multilingue da 4B basato su codec, con clonazione della voce zero-shot (licenza non commerciale).',
+        'GrainSpeech voices': 'Modelli minuscoli che girano direttamente sul dispositivo (modello acustico da 267.000 parametri + HiFi-GAN), uno per voce.',
+        'TalkToMe': 'App di TTS offline per M5Stack Cardputer Zero e Linux/macOS, con le voci di GrainSpeech.',
+        'Piper voices': 'Voci VITS locali e veloci: lada, mykyta, oleksa, tetiana e un modello multi-speaker.',
+        'Ukrainian TTS': 'Modello VITS (ESPnet) multi-speaker di lada, mykyta, oleksa e tetiana (oltre a dmytro), con accentazione automatica; pacchetto Python offline e bot di Telegram.',
+        'Balacoon TTS': 'Modello JETS multi-speaker di lada, mykyta e tetiana (per ora il pacchetto produce solo silenzio).',
+    },
+    'el': {
+        'VoXtream3': 'Zero-shot TTS με ροή (streaming) σε 80 γλώσσες, σε πραγματικό χρόνο σε έναν μόνο πυρήνα CPU (μη εμπορική άδεια).',
+        'FireRedTTS3': 'Πολύγλωσσο zero-shot TTS σε 24 γλώσσες: Qwen3 + transformer διάχυσης πάνω στις λανθάνουσες αναπαραστάσεις του RedAE· επίσης σχεδίαση φωνής και επεξεργασία ομιλίας.',
+        'mova-tts': 'NeuTTS Air, προσαρμοσμένο σε περίπου 1.460 ώρες ουκρανικών· κλωνοποίηση φωνής και έτοιμες ρυθμίσεις για αυτές τις φωνές.',
+        'OmniVoice + LoRA': 'Ουκρανικό LoRA για το zero-shot μοντέλο OmniVoice· διαβάζει κείμενο με σημάδια τονισμού.',
+        'HolosTTS': 'Γρήγορη σύνθεση ουκρανικής ομιλίας από φωνήματα IPA, με κλωνοποίηση φωνής· PyTorch, ONNX, MLX, Android.',
+        'Higgs Audio v3': 'Πολύγλωσσο γλωσσικό μοντέλο 4B βασισμένο σε codec, με zero-shot κλωνοποίηση φωνής (μη εμπορική άδεια).',
+        'GrainSpeech voices': 'Μικροσκοπικά μοντέλα που τρέχουν στην ίδια τη συσκευή (ακουστικό μοντέλο 267.000 παραμέτρων + HiFi-GAN), ένα για κάθε φωνή.',
+        'TalkToMe': 'Εφαρμογή TTS εκτός σύνδεσης για το M5Stack Cardputer Zero και Linux/macOS, με τις φωνές του GrainSpeech.',
+        'Piper voices': 'Γρήγορες τοπικές φωνές VITS: lada, mykyta, oleksa, tetiana και ένα μοντέλο πολλών ομιλητών.',
+        'Ukrainian TTS': 'Μοντέλο VITS (ESPnet) πολλών ομιλητών για lada, mykyta, oleksa και tetiana (καθώς και dmytro), με αυτόματο τονισμό· πακέτο Python εκτός σύνδεσης και bot στο Telegram.',
+        'Balacoon TTS': 'Μοντέλο JETS πολλών ομιλητών για lada, mykyta και tetiana (προς το παρόν το πακέτο βγάζει μόνο σιωπή).',
+    },
 }
 
 TG_LINK = ('<a href="https://t.me/shalenamotion" rel="noopener" target="_blank" dir="ltr">'
@@ -158,6 +198,9 @@ RECV = {
     'de': ('Hinter den Aufnahmen', 'lada, eine Stimme des Korpus, beim Einlesen im Studio (aus ihrer Instagram-Story, 15 s).'),
     'fr': ('Les coulisses des enregistrements', 'lada, voix du corpus, en train de lire en studio (extrait de sa story Instagram, 15 s).'),
     'es': ('Detrás de las grabaciones', 'lada, una de las voces del corpus, leyendo en el estudio (de su historia de Instagram, 15\u00a0s).'),
+    'pt': ('Nos bastidores das gravações', 'lada, uma das vozes do corpus, a ler no estúdio (da sua história no Instagram, 15\u00a0s).'),
+    'it': ('Dietro le registrazioni', 'lada, una delle voci del corpus, mentre legge in studio (dalla sua storia su Instagram, 15\u00a0s).'),
+    'el': ('Πίσω από τις ηχογραφήσεις', 'Η lada, μία από τις φωνές του σώματος ομιλίας, διαβάζει στο στούντιο (από το story της στο Instagram, 15\u00a0δευτ.).'),
     'ar': ('خلف التسجيلات', 'لادا، إحدى أصوات المدوَّنة، تقرأ في الاستوديو (من قصتها على Instagram، ‏15 ثانية).'),
     'zh': ('录音幕后', '语料库的声音之一 lada 在录音室朗读（摘自她的 Instagram 快拍，15 秒）。'),
     'ja': ('録音の舞台裏', 'コーパスの声のひとり lada がスタジオで朗読している様子（本人の Instagram ストーリーより、15 秒）。'),
@@ -165,15 +208,17 @@ RECV = {
     'ko': ('녹음 현장', '코퍼스의 목소리 중 한 명인 lada가 스튜디오에서 낭독하는 모습(본인의 Instagram 스토리 중에서, 15초).'),
     'hi': ('रिकॉर्डिंग के पीछे', 'कॉर्पस की एक आवाज़ lada स्टूडियो में पढ़ते हुए (उनकी Instagram स्टोरी से, 15 सेकंड)।'),
 }
-# Web fonts per page language (Google Fonts, served with unicode-range subsets); Inter covers Latin and Cyrillic
+# Web fonts per page language (Google Fonts, served with unicode-range subsets); Inter covers Latin, Cyrillic and Greek
 FONTS = {'ar': 'family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&', 'he': 'family=Noto+Sans+Hebrew:wght@400;500;600;700&',
          'zh': 'family=Noto+Sans+SC:wght@400;500;700&',
          'ja': 'family=Noto+Sans+JP:wght@400;500;700&', 'ko': 'family=Noto+Sans+KR:wght@400;500;700&',
          'hi': 'family=Noto+Sans+Devanagari:wght@400;500;600;700&'}
 # translations of the paper (paper/i18n/<lang>/main.pdf) and the labels of their links
-TRANSLATED = ['uk', 'de', 'fr', 'ar', 'zh', 'hi', 'ja', 'he', 'ko', 'es']
+TRANSLATED = ['uk', 'de', 'fr', 'ar', 'zh', 'hi', 'ja', 'he', 'ko', 'es', 'pt', 'it', 'el']
 PAPER_TR = {'uk': ('Стаття (PDF)', 'Англійський оригінал (PDF)'), 'de': ('Artikel (PDF)', 'Englisches Original (PDF)'),
             'fr': ('Article (PDF)', 'Original anglais (PDF)'), 'es': ('Artículo (PDF)', 'Original en inglés (PDF)'),
+            'pt': ('Artigo (PDF)', 'Original em inglês (PDF)'), 'it': ('Articolo (PDF)', 'Originale in inglese (PDF)'),
+            'el': ('Άρθρο (PDF)', 'Αγγλικό πρωτότυπο (PDF)'),
             'ar': ('الورقة (PDF)', 'الأصل الإنجليزي (PDF)'),
             'he': ('מאמר (PDF)', 'המקור באנגלית (PDF)'),
             'zh': ('论文（PDF）', '英文原文（PDF）'), 'hi': ('शोधपत्र (PDF)', 'अंग्रेज़ी मूल (PDF)'),
@@ -496,6 +541,156 @@ de locutores distintos: {other:.3f}).""",
         'lic': """lada, mykyta, oleksa y tetiana: Apache 2.0; kateryna: CC BY-NC (el uso comercial debe acordarse con la
 locutora, {TG}). Las muestras de audio de otros sistemas se muestran con fines de comparación científica, bajo las
 licencias de esos modelos.""",
+    },
+    'pt': {
+        'lang': 'pt', 'prefix': '../',
+        'title': 'OpenTTS-UK: um corpus ucraniano multilocutor depurado e anotado para síntese de fala',
+        'desc': ('OpenTTS-UK: 24,45 horas de fala ucraniana de cinco locutores a 48 kHz, com marcas de acento, '
+                 'partições sem frases partilhadas e um benchmark de TTS. Artigo, amostras de áudio e resultados.'),
+        'url': SITE + 'pt/',
+        'aff': 'Instituto de Tecnologias e Sistemas de Informação da Academia Nacional de Ciências da Ucrânia',
+        'links': [('Artigo (PDF, em inglês)', '../opentts-uk.pdf'), ('Conjunto de dados no Hugging Face', HF)],
+        'h_abs': 'Resumo',
+        'abs': """Apresentamos o OpenTTS-UK, um corpus ucraniano multilocutor para síntese de fala (TTS) construído a partir
+de cinco vozes publicadas em acesso aberto (três femininas e duas masculinas) que leem ficção ucraniana. As gravações
+originais, 37,4 horas em 23 983 enunciados, foram publicadas com o texto tal como aparece nos livros, longos silêncios
+nas extremidades, volume irregular e sem partições de avaliação. Descrevemos um processo de depuração reprodutível:
+normalização do texto baseada em regras que mantém as marcas de acento alinhadas, corte de silêncios e normalização
+da intensidade sonora, filtragem de discrepâncias entre texto e áudio com um modelo de reconhecimento automático de
+fala (ASR) e verificação das marcas de acento com um etiquetador de acento. O corpus publicado contém 24,45 horas de
+fala em 23 738 enunciados a 48 kHz, com partições de treino, validação e teste que nunca partilham uma frase entre
+locutores, e disponibiliza para cada enunciado o texto normalizado, o texto com o acento lexical, uma forma escrita
+com algarismos, o texto original, uma transcrição automática e a respetiva taxa de erro de caracteres. Como
+benchmark, avaliamos na partição de teste modelos abertos de clonagem de voz e modelos dependentes do locutor.""",
+        'h_glance': 'O corpus num relance',
+        'glance': [('24,45 h', 'de fala a 48 kHz'), ('23 738', 'enunciados'), ('5', 'locutores (3 mulheres, 2 homens)'),
+                   ('1198', 'enunciados de teste, sem frases partilhadas')],
+        'h_samples': 'Amostras de áudio',
+        'samples_note': """Duas frases de teste por locutor (com tradução para português), escolhidas ao acaso entre as de
+3 a 7 s (não pela qualidade). Os modelos de clonagem copiam a voz a partir de uma gravação da partição de treino.
+*As vozes do GrainSpeech e o Ukrainian TTS foram treinados com estas gravações e já tinham visto as frases de teste;
+o GrainSpeech só existe para mykyta, oleksa e tetiana, e o Ukrainian TTS, para todos os locutores exceto kateryna.""",
+        'text': 'Texto', 'na': '—', 'pending': 'em curso', 'play': 'Reproduzir', 'theme': 'Ativar ou desativar o tema escuro',
+        'h_models': 'Modelos', 'by': 'por', 'g_eval': 'Avaliados no artigo', 'g_built': 'Criados com estas vozes',
+        'h_results': 'Resultados do benchmark',
+        'results_note': """Métricas automáticas na partição de teste. UTMOS: naturalidade prevista (1–5). CER: taxa de
+erro de caracteres da transcrição do w2v-bert-v6. Fail: proporção de frases com CER superior a 10 %. SIM: semelhança
+do locutor com a gravação da mesma frase (duas gravações do mesmo locutor: {same:.3f}; de locutores diferentes:
+{other:.3f}).""",
+        'sys': 'Sistema', 'b_clone': 'Clonagem de voz zero-shot',
+        'b_dep': 'Treinados com estas gravações (frases de teste já vistas)',
+        'rec_same': 'Gravações, mesmas frases', 'n': 'Enunciados',
+        'h_figs': 'Estatísticas',
+        'figs': {'hours': 'Horas por locutor e partição', 'duration': 'Duração dos enunciados',
+                 'speaking_rate': 'Velocidade de fala', 'f0': 'Frequência fundamental', 'cer': 'Concordância texto–áudio (CER)',
+                 'phonemes': 'Frequências dos fonemas', 'phoneme_matrix': 'Pares de fonemas adjacentes'},
+        'prev': 'Figura anterior', 'next': 'Figura seguinte', 'zoom': 'Abrir ampliada', 'close': 'Fechar',
+        'zhint': 'Clique na imagem para a ampliar e desloque para a mover; Esc para fechar.',
+        'h_use': 'Utilização', 'h_cite': 'Citação', 'h_lic': 'Licença',
+        'lic': """lada, mykyta, oleksa e tetiana: Apache 2.0; kateryna: CC BY-NC (a utilização comercial deve ser acordada
+com a locutora, {TG}). As amostras de áudio de outros sistemas são apresentadas para fins de comparação científica,
+ao abrigo das licenças desses modelos.""",
+    },
+    'it': {
+        'lang': 'it', 'prefix': '../',
+        'title': 'OpenTTS-UK: un corpus ucraino multi‑speaker, ripulito e annotato, per la sintesi vocale',
+        'desc': ('OpenTTS-UK: 24,45 ore di parlato ucraino di cinque speaker a 48 kHz con segni d’accento, '
+                 'partizioni senza frasi in comune e un benchmark di TTS. Articolo, campioni audio e risultati.'),
+        'url': SITE + 'it/',
+        'aff': 'Istituto di Tecnologie e Sistemi Informativi dell’Accademia Nazionale delle Scienze dell’Ucraina',
+        'links': [('Articolo (PDF, in inglese)', '../opentts-uk.pdf'), ('Dataset su Hugging Face', HF)],
+        'h_abs': 'Sommario',
+        'abs': """Presentiamo OpenTTS-UK, un corpus ucraino multi-speaker per la sintesi vocale (TTS) costruito a partire da
+cinque voci pubblicate con licenza aperta (tre femminili e due maschili) che leggono narrativa ucraina. Le
+registrazioni originali, 37,4 ore in 23.983 enunciati, erano state pubblicate con il testo così come appare nei libri,
+lunghi silenzi alle estremità, volume disomogeneo e nessuna partizione per la valutazione. Descriviamo una pipeline di
+pulizia riproducibile: normalizzazione del testo basata su regole che mantiene allineati i segni d’accento, rimozione
+dei silenzi e normalizzazione della loudness, filtraggio delle discrepanze tra testo e audio con un modello di
+riconoscimento automatico del parlato (ASR) e verifica dei segni d’accento con un tagger dell’accento. Il corpus
+pubblicato contiene 24,45 ore di parlato in 23.738 enunciati a 48 kHz, con partizioni di addestramento, validazione e
+test che non condividono mai una frase tra speaker diversi, e fornisce per ogni enunciato il testo normalizzato, il
+testo con l’accento lessicale, una forma scritta con le cifre, il testo originale, una trascrizione automatica e il
+relativo tasso di errore sui caratteri. Come benchmark, valutiamo sulla partizione di test modelli aperti di
+clonazione della voce e modelli dipendenti dallo speaker.""",
+        'h_glance': 'Il corpus in breve',
+        'glance': [('24,45 h', 'di parlato a 48 kHz'), ('23.738', 'enunciati'), ('5', 'speaker (3 donne, 2 uomini)'),
+                   ('1198', 'enunciati di test, senza frasi in comune')],
+        'h_samples': 'Campioni audio',
+        'samples_note': """Due frasi di test per speaker (con traduzione italiana), scelte a caso tra quelle di 3–7 s (non
+in base alla qualità). I modelli di clonazione copiano la voce da una registrazione della partizione di addestramento.
+*Le voci GrainSpeech e Ukrainian TTS sono state addestrate su queste registrazioni e avevano già visto le frasi di
+test; GrainSpeech esiste solo per mykyta, oleksa e tetiana, Ukrainian TTS per tutti gli speaker tranne kateryna.""",
+        'text': 'Testo', 'na': '—', 'pending': 'in corso', 'play': 'Riproduci', 'theme': 'Attiva o disattiva il tema scuro',
+        'h_models': 'Modelli', 'by': 'di', 'g_eval': 'Valutati nell’articolo', 'g_built': 'Basati su queste voci',
+        'h_results': 'Risultati del benchmark',
+        'results_note': """Metriche automatiche sulla partizione di test. UTMOS: naturalezza stimata (1–5). CER: tasso di
+errore sui caratteri della trascrizione di w2v-bert-v6. Fail: quota di frasi con CER superiore al 10%. SIM: somiglianza
+dello speaker con la registrazione della stessa frase (due registrazioni dello stesso speaker: {same:.3f}; di speaker
+diversi: {other:.3f}).""",
+        'sys': 'Sistema', 'b_clone': 'Clonazione della voce zero-shot',
+        'b_dep': 'Addestrati su queste registrazioni (frasi di test già viste)',
+        'rec_same': 'Registrazioni, stesse frasi', 'n': 'Enunciati',
+        'h_figs': 'Statistiche',
+        'figs': {'hours': 'Ore per speaker e partizione', 'duration': 'Durata degli enunciati',
+                 'speaking_rate': 'Velocità di eloquio', 'f0': 'Frequenza fondamentale', 'cer': 'Concordanza testo–audio (CER)',
+                 'phonemes': 'Frequenze dei fonemi', 'phoneme_matrix': 'Coppie di fonemi adiacenti'},
+        'prev': 'Figura precedente', 'next': 'Figura successiva', 'zoom': 'Apri ingrandita', 'close': 'Chiudi',
+        'zhint': 'Fai clic sull’immagine per ingrandirla e scorri per spostarti; Esc per chiudere.',
+        'h_use': 'Utilizzo', 'h_cite': 'Citazione', 'h_lic': 'Licenza',
+        'lic': """lada, mykyta, oleksa e tetiana: Apache 2.0; kateryna: CC BY-NC (l’uso commerciale va concordato con la
+speaker, {TG}). I campioni audio degli altri sistemi sono mostrati a scopo di confronto scientifico, secondo le licenze
+dei rispettivi modelli.""",
+    },
+    'el': {
+        'lang': 'el', 'prefix': '../',
+        'title': 'OpenTTS-UK: ένα καθαρισμένο και επισημειωμένο ουκρανικό σώμα ομιλίας πολλών ομιλητών για σύνθεση φωνής',
+        'desc': ('OpenTTS-UK: 24,45 ώρες ουκρανικής ομιλίας από πέντε ομιλητές στα 48 kHz, με σημάδια τονισμού, '
+                 'υποσύνολα χωρίς κοινές προτάσεις και ένα benchmark σύνθεσης φωνής. Άρθρο, δείγματα ήχου και αποτελέσματα.'),
+        'url': SITE + 'el/',
+        'aff': 'Ινστιτούτο Τεχνολογιών και Συστημάτων Πληροφορικής της Εθνικής Ακαδημίας Επιστημών της Ουκρανίας',
+        'links': [('Άρθρο (PDF, στα αγγλικά)', '../opentts-uk.pdf'), ('Σύνολο δεδομένων στο Hugging Face', HF)],
+        'h_abs': 'Περίληψη',
+        'abs': """Παρουσιάζουμε το OpenTTS-UK, ένα ουκρανικό σώμα ομιλίας πολλών ομιλητών για σύνθεση φωνής από κείμενο
+(TTS), που κατασκευάστηκε από πέντε ανοιχτά δημοσιευμένες φωνές (τρεις γυναικείες και δύο ανδρικές) οι οποίες
+διαβάζουν ουκρανική πεζογραφία. Οι αρχικές ηχογραφήσεις, 37,4 ώρες σε 23.983 εκφωνήματα, δημοσιεύθηκαν με το
+κείμενο όπως εμφανίζεται στα βιβλία, μεγάλες σιωπές στα άκρα, ανομοιόμορφη ένταση και χωρίς υποσύνολα αξιολόγησης.
+Περιγράφουμε μια αναπαραγώγιμη διαδικασία καθαρισμού: κανονικοποίηση του κειμένου βάσει κανόνων που διατηρεί
+ευθυγραμμισμένα τα σημάδια τονισμού, αποκοπή της σιωπής και κανονικοποίηση της ακουστότητας, φιλτράρισμα των
+αναντιστοιχιών κειμένου και ήχου με μοντέλο αυτόματης αναγνώρισης ομιλίας (ASR) και έλεγχο των σημαδιών τονισμού με
+επισημειωτή τονισμού. Το δημοσιευμένο σώμα περιέχει 24,45 ώρες ομιλίας σε 23.738 εκφωνήματα στα 48 kHz, με
+υποσύνολα εκπαίδευσης, επικύρωσης και ελέγχου που δεν μοιράζονται ποτέ καμία πρόταση μεταξύ ομιλητών, και παρέχει
+για κάθε εκφώνημα το κανονικοποιημένο κείμενο, το κείμενο με τον λεξικό τόνο, μια γραπτή μορφή με ψηφία, το αρχικό
+κείμενο, μια αυτόματη μεταγραφή και το ποσοστό σφάλματος χαρακτήρων της. Ως benchmark, αξιολογούμε στο υποσύνολο
+ελέγχου ανοιχτά μοντέλα κλωνοποίησης φωνής και μοντέλα εξαρτώμενα από τον ομιλητή.""",
+        'h_glance': 'Το σώμα ομιλίας με μια ματιά',
+        'glance': [('24,45 ώρες', 'ομιλίας στα 48 kHz'), ('23.738', 'εκφωνήματα'), ('5', 'ομιλητές (3 γυναίκες, 2 άνδρες)'),
+                   ('1.198', 'εκφωνήματα ελέγχου, χωρίς κοινές προτάσεις')],
+        'h_samples': 'Δείγματα ήχου',
+        'samples_note': """Δύο προτάσεις ελέγχου ανά ομιλητή (με ελληνική μετάφραση), επιλεγμένες τυχαία ανάμεσα σε όσες
+διαρκούν 3–7 δευτ. (όχι με βάση την ποιότητα). Τα μοντέλα κλωνοποίησης αντιγράφουν τη φωνή από μία ηχογράφηση του
+υποσυνόλου εκπαίδευσης. *Οι φωνές GrainSpeech και το Ukrainian TTS εκπαιδεύτηκαν σε αυτές τις ηχογραφήσεις και
+είχαν ήδη δει τις προτάσεις ελέγχου· το GrainSpeech υπάρχει μόνο για mykyta, oleksa και tetiana, και το Ukrainian TTS
+για όλους τους ομιλητές εκτός από την kateryna.""",
+        'text': 'Κείμενο', 'na': '—', 'pending': 'σε εξέλιξη', 'play': 'Αναπαραγωγή', 'theme': 'Εναλλαγή σκοτεινού θέματος',
+        'h_models': 'Μοντέλα', 'by': 'από', 'g_eval': 'Αξιολογήθηκαν στο άρθρο', 'g_built': 'Βασισμένα σε αυτές τις φωνές',
+        'h_results': 'Αποτελέσματα του benchmark',
+        'results_note': """Αυτόματες μετρικές στο υποσύνολο ελέγχου. UTMOS: προβλεπόμενη φυσικότητα (1–5). CER: ποσοστό
+σφάλματος χαρακτήρων της μεταγραφής του w2v-bert-v6. Fail: ποσοστό προτάσεων με CER πάνω από 10%. SIM: ομοιότητα
+ομιλητή με την ηχογράφηση της ίδιας πρότασης (δύο ηχογραφήσεις του ίδιου ομιλητή: {same:.3f}· διαφορετικών
+ομιλητών: {other:.3f}).""",
+        'sys': 'Σύστημα', 'b_clone': 'Κλωνοποίηση φωνής zero-shot',
+        'b_dep': 'Εκπαιδευμένα σε αυτές τις ηχογραφήσεις (έχουν δει τις προτάσεις ελέγχου)',
+        'rec_same': 'Ηχογραφήσεις, ίδιες προτάσεις', 'n': 'Εκφωνήματα',
+        'h_figs': 'Στατιστικά',
+        'figs': {'hours': 'Ώρες ανά ομιλητή και υποσύνολο', 'duration': 'Διάρκεια εκφωνημάτων',
+                 'speaking_rate': 'Ρυθμός ομιλίας', 'f0': 'Θεμελιώδης συχνότητα', 'cer': 'Συμφωνία κειμένου–ήχου (CER)',
+                 'phonemes': 'Συχνότητες φωνημάτων', 'phoneme_matrix': 'Ζεύγη διαδοχικών φωνημάτων'},
+        'prev': 'Προηγούμενο γράφημα', 'next': 'Επόμενο γράφημα', 'zoom': 'Άνοιγμα σε μεγέθυνση', 'close': 'Κλείσιμο',
+        'zhint': 'Κάντε κλικ στην εικόνα για μεγέθυνση και κύλιση για μετακίνηση· Esc για κλείσιμο.',
+        'h_use': 'Χρήση', 'h_cite': 'Παραπομπή', 'h_lic': 'Άδεια χρήσης',
+        'lic': """lada, mykyta, oleksa και tetiana: Apache 2.0· kateryna: CC BY-NC (η εμπορική χρήση απαιτεί συμφωνία με
+την ομιλήτρια, {TG}). Τα δείγματα ήχου των άλλων συστημάτων παρουσιάζονται για επιστημονική σύγκριση, σύμφωνα με τις
+άδειες των αντίστοιχων μοντέλων.""",
     },
     'ar': {
         'lang': 'ar', 'prefix': '../',
@@ -1260,7 +1455,7 @@ def page(t, res, ids, meta, have):
                 cells.append(f'<td class="note" data-l="{e(dict(names)[k])}">{t["pending"]}</td>')
             else:
                 cells.append(f'<td class="note na" data-l="{e(dict(names)[k])}">{t["na"]}</td>')
-        tl = t['lang'] if t['lang'] in ('de', 'fr', 'es', 'ar', 'he', 'zh', 'hi', 'ja', 'ko') else 'en'
+        tl = t['lang'] if t['lang'] in ('de', 'fr', 'es', 'pt', 'it', 'el', 'ar', 'he', 'zh', 'hi', 'ja', 'ko') else 'en'
         out.append(f'<tr><td class="txt"><span lang="uk" dir="ltr" class="src">{e(meta[i]["text"])}</span><span class="tr" lang="{tl}" dir="{DIR.get(tl, "ltr")}">{e(TR[i][tl])}</span></td>'
                    + ''.join(cells) + '</tr>')
     out.append('</tbody></table></div>')

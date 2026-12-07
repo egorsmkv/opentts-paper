@@ -1,0 +1,18 @@
+{
+  "_note": "Portuguese needs no script switch, so the tabular wrappers are bare comment lines and labels are inserted as is. Data cells (decimal point) are left identical to the English. In the caption the two SIM values are passed through \\decimalcomma{...} (defined in main.tex), which turns 0.944 into 0,944 so that the caption follows the decimal comma of the running text. Speaker names, system names and metric abbreviations (MOS, CER, SIM, UTMOS) are not translated. 'Recordings, same sentences' is abbreviated to keep the first column narrow, as in es.",
+  "_wrappers": {
+    "tabular_begin": "%",
+    "tabular_end": "%",
+    "label": "%s"
+  },
+  "All": "Todos",
+  "System": "Sistema",
+  "Fail": "Falha",
+  "Recordings": "Gravações",
+  "\\itshape Zero-shot voice cloning from one reference recording": "\\itshape Clonagem de voz zero-shot a partir de uma única gravação de referência",
+  "\\itshape Trained on these recordings; the test sentences were seen in training": "\\itshape Treinados com estas gravações; as frases de teste foram vistas no treino",
+  "Recordings, same sentences": "Grav., mesmas frases",
+  "GrainSpeech voices": "Vozes GrainSpeech",
+  "Automatic evaluation on the test split. Per speaker: UTMOS (mean) and CER (\\%); All: UTMOS, pooled CER (\\%), Fail = sentences with CER $>$ 10\\% (\\%), and SIM = speaker similarity to the real recording of the same sentence. CER is measured with w2v-bert-v6. The 95\\% confidence interval of UTMOS is at most $\\pm$0.07 per speaker and $\\pm$0.04 for All. Bold: best system of each block. ": "Avaliação automática na partição de teste. Por locutor: UTMOS (média) e CER (\\%); Todos: UTMOS, CER agregado (\\%), Falha = frases com CER superior a 10\\,\\% (\\%) e SIM = semelhança de locutor com a gravação real da mesma frase. O CER é medido com o w2v-bert-v6. O intervalo de confiança a 95\\,\\% do UTMOS é, no máximo, de $\\pm$0,07 por locutor e de $\\pm$0,04 para Todos. Em negrito: o melhor sistema de cada bloco. ",
+  "SIM of two recordings of the same speaker is {sim_same:.3f} on average, of two different speakers {sim_other:.3f}.": "A SIM entre duas gravações do mesmo locutor é, em média, de \\decimalcomma{{sim_same:.3f}} e, entre dois locutores diferentes, de \\decimalcomma{{sim_other:.3f}}."
+}

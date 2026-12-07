@@ -1,0 +1,18 @@
+{
+  "_note": "Italian needs no script switch, so the tabular wrappers are bare comment lines and labels are inserted as is. Data cells (decimal point) are left identical to the English. In the caption the two SIM values are passed through \\decimalcomma{...} (defined in main.tex), which turns 0.944 into 0,944 so that the caption follows the decimal comma of the running text. Speaker names, system names and metric abbreviations (MOS, CER, SIM, UTMOS) are not translated.",
+  "_wrappers": {
+    "tabular_begin": "%",
+    "tabular_end": "%",
+    "label": "%s"
+  },
+  "All": "Tutti",
+  "System": "Sistema",
+  "Fail": "Falliti",
+  "Recordings": "Registrazioni",
+  "\\itshape Zero-shot voice cloning from one reference recording": "\\itshape Clonazione della voce zero-shot da una sola registrazione di riferimento",
+  "\\itshape Trained on these recordings; the test sentences were seen in training": "\\itshape Addestrati su queste registrazioni; le frasi di test sono state viste in addestramento",
+  "Recordings, same sentences": "Registr., stesse frasi",
+  "GrainSpeech voices": "Voci GrainSpeech",
+  "Automatic evaluation on the test split. Per speaker: UTMOS (mean) and CER (\\%); All: UTMOS, pooled CER (\\%), Fail = sentences with CER $>$ 10\\% (\\%), and SIM = speaker similarity to the real recording of the same sentence. CER is measured with w2v-bert-v6. The 95\\% confidence interval of UTMOS is at most $\\pm$0.07 per speaker and $\\pm$0.04 for All. Bold: best system of each block. ": "Valutazione automatica sulla partizione di test. Per parlante: UTMOS (media) e CER (\\%); Tutti: UTMOS, CER aggregato (\\%), Falliti = frasi con CER superiore al 10\\,\\% (\\%) e SIM = somiglianza del parlante con la registrazione reale della stessa frase. Il CER è misurato con w2v-bert-v6. L’intervallo di confidenza al 95\\,\\% dell’UTMOS è al massimo di $\\pm$0,07 per parlante e di $\\pm$0,04 per Tutti. In grassetto: il miglior sistema di ciascun blocco. ",
+  "SIM of two recordings of the same speaker is {sim_same:.3f} on average, of two different speakers {sim_other:.3f}.": "La SIM tra due registrazioni dello stesso parlante è in media \\decimalcomma{{sim_same:.3f}}, tra due parlanti diversi \\decimalcomma{{sim_other:.3f}}."
+}

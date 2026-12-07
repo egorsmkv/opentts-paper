@@ -1,0 +1,766 @@
+% OpenTTS-UK paper draft (tradução para português). Compile: xelatex main && bibtex main && xelatex main && xelatex main
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+\usepackage[margin=2cm,columnsep=0.7cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont[Scale=0.85]{DejaVu Sans Mono}
+\usepackage{polyglossia}
+\setdefaultlanguage[variant=portuguese,splithyphens=false]{portuguese}
+\setotherlanguages{english,ukrainian}
+\addto\captionsportuguese{\def\figurename{Figura}\def\tablename{Tabela}}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
+\raggedbottom
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\captionsetup{skip=4pt}
+
+% placeholders the authors must fill in before submission
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\uk}[1]{\foreignlanguage{ukrainian}{\textit{#1}}}          % Ukrainian example
+\newcommand{\ipa}[1]{/#1/}                % IPA
+% 0.944 -> 0,944 (used by tab_tts.tex, generated from tab_labels.json)
+\makeatletter
+\newcommand*{\decimalcomma}[1]{\decimalcomma@aux#1\relax}
+\def\decimalcomma@aux#1.#2\relax{#1,#2}
+\makeatother
+
+\title{\textbf{OpenTTS-UK: um corpus ucraniano multilocutor\\limpo e anotado para síntese de fala}}
+\author{Yehor Smoliakov\\[2pt]
+{\small Instituto de Tecnologias e Sistemas de Informação da Academia Nacional de Ciências da Ucrânia}\\
+{\small Avenida Akademika Glushkova, 40, Kyiv, 03187, Ucrânia}\\
+{\small\texttt{egorsmkv@gmail.com}}\\
+{\small ORCID: \href{https://orcid.org/0000-0002-8272-2095}{0000-0002-8272-2095}}\\[4pt]
+{\footnotesize\itshape Traduzido do original em inglês; em caso de divergência, prevalece o texto em inglês.}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Apresentamos o OpenTTS-UK, um corpus multilocutor de texto para fala (TTS) em ucraniano, construído a partir de
+cinco vozes publicadas com licença aberta (três femininas e duas masculinas) que leem obras de ficção ucranianas.
+As gravações originais, 37,4~horas em 23\,983~enunciados, foram publicadas com o texto tal como aparece nos
+livros (travessões de diálogo, ortografia antiga), longos silêncios nas extremidades, intensidade sonora
+irregular e sem partições de avaliação.
+Descrevemos um processo de limpeza reprodutível: normalização do texto baseada em regras que mantém as marcas de
+acento alinhadas, corte de silêncios e normalização da intensidade sonora, e filtragem das discrepâncias entre
+texto e áudio com um modelo de reconhecimento automático de fala (ASR).
+O corpus publicado contém 24,45~horas de fala em 23\,738~enunciados a 48~kHz, com partições de treino,
+validação e teste que nunca partilham uma frase entre locutores, e fornece, para cada enunciado, o texto
+normalizado, o texto com acento lexical, uma forma escrita com algarismos, o texto original, uma transcrição
+automática e a respetiva taxa de erro de caracteres.
+Descrevemos as propriedades acústicas, prosódicas e fonéticas do corpus, incluindo uma análise da cobertura de
+pares de fonemas, e discutimos as suas limitações para TTS.
+Como referência comparativa, avaliamos na partição de teste seis modelos abertos de clonagem de voz e dois
+conjuntos de modelos dependentes do locutor: os melhores modelos de clonagem atingem um MOS previsto (UTMOS) de
+3,96 (HolosTTS) e um CER de 0,8\,\% (OmniVoice), acima das gravações em UTMOS.
+O corpus, o código de processamento e as figuras estão disponíveis gratuitamente no Hugging Face, e as amostras
+de áudio dos sistemas avaliados em \url{https://egorsmkv.github.io/opentts-paper/}.
+\end{abstract}
+
+\section{Introdução}
+
+Sistemas neuronais de TTS como o Tacotron~2 \citep{shen2018tacotron2}, o FastSpeech~2
+\citep{ren2021fastspeech2} e o VITS \citep{kim2021vits} produzem fala natural quando são treinados com algumas
+horas a algumas dezenas de horas de fala limpa de um único locutor, gravada de forma consistente e com
+uma transcrição exata.
+Existem corpora deste tipo para o inglês, por exemplo o LJ Speech \citep{ito2017lj}, e para um número crescente
+de outras línguas \citep{park2019css10,mussakhojayeva2021kazakhtts,mussakhojayeva2022kazakhtts2}, mas os recursos
+para o ucraniano continuam a ser escassos.
+
+A comunidade ucraniana de código aberto publicou cinco vozes de um só locutor, gravadas por locutores
+profissionais que leem obras de ficção \citep{uk_tts_datasets}.
+Estas vozes são usadas em sistemas de TTS abertos (lada no Piper \citep{piper}; lada, mykyta e tetiana no
+Balacoon \citep{balacoon_uk})
+e foram mais tarde reunidas num único conjunto de dados no Hugging Face \citep{opentts_uk}.
+Contudo, esta coleção não estava pronta a ser usada como corpus de treino e de avaliação:
+\begin{itemize}\setlength\itemsep{0pt}
+  \item os textos seguem a tipografia dos livros: 45\,\% começam com um travessão de diálogo, e as intervenções
+        do narrador são delimitadas por travessões que não são lidos;
+  \item 32 a 45\,\% do áudio de quatro das vozes é silêncio nas extremidades dos ficheiros;
+  \item a intensidade sonora mediana das vozes varia entre $-37$ e $-20$~LUFS;
+  \item algumas gravações estão cortadas ou não correspondem ao respetivo texto;
+  \item não havia partições de validação nem de teste, e as mesmas frases são lidas por vários locutores.
+\end{itemize}
+
+Este artigo descreve o OpenTTS-UK, a versão limpa e anotada desta coleção. As nossas contribuições são as
+seguintes:
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item um corpus de TTS ucraniano de 24,45~horas e cinco locutores a 48~kHz, com partições de treino,
+        validação e teste disjuntas ao nível da frase e comuns a todos os locutores;
+  \item um processo de limpeza reprodutível (normalização do texto, corte de silêncios, normalização da
+        intensidade sonora e filtragem baseada em ASR), publicado juntamente com o corpus;
+  \item anotações por enunciado: texto normalizado, texto com acento lexical, uma forma escrita com algarismos,
+        o texto original, uma transcrição automática e a respetiva taxa de erro de caracteres (CER);
+  \item uma análise do corpus: duração, velocidade de elocução, frequência fundamental, concordância entre texto
+        e áudio e cobertura de fonemas e de pares de fonemas;
+  \item uma avaliação comparativa, com métricas automáticas, de seis modelos abertos de TTS com clonagem de voz
+        e de dois conjuntos de modelos dependentes do locutor na partição de teste
+        (secção~\ref{sec:experiments}).
+\end{enumerate}
+
+O resto do artigo está organizado da seguinte forma. A secção~\ref{sec:related} apresenta os recursos
+relacionados.
+A secção~\ref{sec:corpus} descreve as gravações de origem e o processo de limpeza, e a
+secção~\ref{sec:stats}, o corpus resultante.
+A secção~\ref{sec:phonetic} analisa a sua cobertura fonética.
+A secção~\ref{sec:experiments} apresenta as experiências de TTS, a secção~\ref{sec:limitations}, as
+limitações, e a secção~\ref{sec:conclusion} apresenta as conclusões.
+
+\section{Trabalho relacionado}
+\label{sec:related}
+
+\paragraph{Corpora de TTS de um só locutor.}
+O LJ Speech \citep{ito2017lj}, cerca de 24~horas de um locutor de inglês a ler obras de não ficção, definiu o
+formato seguido pela maioria dos corpora abertos de TTS: enunciados curtos, um único locutor e uma transcrição
+exata.
+O CSS10 \citep{park2019css10} e o conjunto de dados M-AILABS \citep{mailabs2019} alargaram este formato a outras
+línguas a partir de gravações de audiolivros.
+O KazakhTTS \citep{mussakhojayeva2021kazakhtts} e o KazakhTTS2 \citep{mussakhojayeva2022kazakhtts2} mostram como
+se constrói e documenta um corpus dedicado a uma língua com menos recursos; seguimos a estrutura do segundo.
+
+\paragraph{Arquiteturas de TTS e necessidades de dados.}
+Os sistemas de TTS recentes seguem três linhas.
+Os modelos de linguagem de codec representam a fala como tokens de um codec de áudio neuronal
+\citep{defossez2023encodec} e geram-nos de forma autorregressiva com um transformer, muitas vezes inicializado
+a partir de um grande modelo de linguagem textual \citep{wang2023valle,ye2025llasa}; clonam uma voz a partir de
+poucos segundos de áudio de referência.
+Os modelos não autorregressivos geram o enunciado completo por correspondência de fluxo (\emph{flow matching})
+ou difusão \citep{le2023voicebox,mehta2024matcha,eskimez2024e2tts,chen2024f5tts}, ou por previsão de tokens
+mascarados \citep{wang2025maskgct}; o F5-TTS, por exemplo, lê diretamente caracteres, sem fonemas nem
+alinhador externo.
+Os sistemas híbridos combinam um modelo autorregressivo de tokens semânticos com um descodificador acústico
+baseado em correspondência de fluxo \citep{anastassiou2024seedtts,du2024cosyvoice2}.
+Estes modelos são pré-treinados com milhares a centenas de milhares de horas de fala multilocutor, que não estão
+disponíveis para a maioria das línguas; para o ucraniano, obteve-se um modelo aberto deste tipo por ajuste fino
+do NeuTTS Air \citep{neutts_air} com cerca de 1460~horas \citep{mova_tts}.
+Modelos pequenos, de um só locutor ou multilocutor, como o VITS \citep{kim2021vits} e o StyleTTS~2
+\citep{li2023styletts2}, continuam a ser treinados de raiz com corpora da dimensão do OpenTTS-UK.
+Em ambos os casos, gravações limpas com transcrições exatas e locutores conhecidos importam mais do que a
+dimensão: servem como dados de ajuste fino, como áudios de referência (\emph{prompts}) de voz e como conjuntos
+de referência para a avaliação.
+
+\paragraph{Recursos de fala para o ucraniano.}
+Corpora multilingues como o Common Voice \citep{ardila2020common}, o FLEURS \citep{conneau2023fleurs} e o
+EuroSpeech \citep{pfisterer2025eurospeech} contêm ucraniano, tal como corpora ucranianos de ASR com fala de
+radiodifusão \citep{voa_uk} e gravações dialetais \citep{ukr_dialects}. São gravados por muitos falantes em
+condições não controladas e não são adequados para treinar sistemas de TTS.
+Grandes coleções de audiolivros \citep{audiobooks_xxl} foram segmentadas, melhoradas e transcritas
+automaticamente para TTS \citep{audiobooks_24khz}; oferecem milhares de horas, mas com transcrições
+automáticas e sem anotação do acento.
+
+Os corpora de TTS ucranianos publicados com licença aberta e com locutores humanos são poucos e quase todos de
+um só locutor (tabela~\ref{tab:related}).
+O maior é um corpus a 24~kHz de um locutor masculino \citep{filatov24000}, publicado numa nova versão com
+acento lexical revisto, transcrições em AFI e uma verificação de cada transcrição por ASR
+\citep{serhiy_stressed}; o mesmo tratamento foi mais tarde aplicado a três das vozes aqui utilizadas
+\citep{opentts_stressed}.
+Outros corpora são segmentados a partir de narrações de audiolivros, com transcrições do Whisper, a 16~kHz
+\citep{pani_nina}, ou contêm fala expressiva, em estilo de animação, de um só locutor, para uso não comercial
+\citep{expressive_uk}.
+Outra linha de trabalho recorre a fala sintética, por exemplo 2,3~horas geradas com um serviço comercial de
+TTS \citep{elevenlabs_uk}.
+As cinco vozes utilizadas neste trabalho foram publicadas separadamente \citep{uk_tts_datasets,lada_zenodo},
+com textos de obras de ficção em domínio público e de traduções \citep{uk_tts_text}.
+Um catálogo de recursos de reconhecimento e síntese de fala para o ucraniano mantido pela comunidade
+\citep{speech_recognition_uk} enumera os sistemas de TTS construídos com elas, entre os quais modelos RAD-TTS de
+lada, tetiana e mykyta, as vozes do Balacoon \citep{balacoon_uk}, modelos StyleTTS~2 e P-Flow e a voz de lada
+para o Piper \citep{piper}, bem como modelos treinados com outros dados, por exemplo o MMS-TTS
+\citep{mms_tts_ukr}; reúne também os modelos de acentuação, os conversores de grafema para fonema e os
+normalizadores de texto ucranianos usados nesses sistemas.
+O OpenTTS-UK distingue-se dos corpora acima por combinar vários locutores de ambos os sexos a 48~kHz com
+acentuação verificada manualmente, uma partição comum disjunta ao nível da frase e anotações de qualidade por
+enunciado.
+
+\begin{table}[t]
+\centering\small
+\caption{Corpora abertos de TTS ucraniano com locutores humanos. Dimensões indicadas pelos autores.}
+\label{tab:related}
+\setlength\tabcolsep{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrl}
+\toprule
+Corpus & Loc. & Enunc. & Freq. & Acento \\
+\midrule
+filatov\_24000 \citep{filatov24000} & 1 & 48.6k & 24k & -- \\
+Serhiy \citep{serhiy_stressed} & 1 & 47.8k & 22k & revisto \\
+Pani Nina \citep{pani_nina} & 1 & -- & 16k & -- \\
+Expressive \citep{expressive_uk} & 1 & 5.5k & -- & -- \\
+OpenTTS-UK (este trabalho) & 5 & 23.7k & 48k & revisto \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Construção do corpus}
+\label{sec:corpus}
+
+\subsection{Gravações de origem}
+
+O corpus é construído a partir das cinco vozes dos Open Source Ukrainian TTS datasets \citep{uk_tts_datasets},
+tal como reunidas na versão~1 do conjunto de dados do Hugging Face \citep{opentts_uk}.
+A tabela~\ref{tab:speakers} apresenta os locutores.
+Cada locutor leu frases de obras de ficção ucranianas (clássicos ucranianos originais e traduções, por exemplo
+de A.~Dumas), uma frase por ficheiro.
+Todos os locutores gravaram com microfones de estúdio e todos deram o seu consentimento para a publicação das
+gravações.
+As gravações foram publicadas como ficheiros Opus a 48~kHz, com uma transcrição e uma versão da transcrição com
+marcas de acento lexical.
+As marcas de acento foram primeiro colocadas por um modelo automático de acentuação e depois verificadas e
+corrigidas por uma professora de língua ucraniana.
+
+\begin{table}[t]
+\centering\small
+\caption{Locutores do OpenTTS-UK. Horas e enunciados da publicação original, antes da limpeza.}
+\label{tab:speakers}
+\begin{tabular}{llrrl}
+\toprule
+Locutor & Sexo & Enunc. & Horas & Licença \\
+\midrule
+kateryna & feminino & 1\,803 & 2.84 & CC BY-NC \\
+lada     & feminino & 6\,962 & 10.62 & Apache 2.0 \\
+mykyta   & masculino & 6\,436 & 9.15 & Apache 2.0 \\
+oleksa   & masculino & 3\,555 & 6.22 & Apache 2.0 \\
+tetiana  & feminino & 5\,227 & 8.57 & Apache 2.0 \\
+\midrule
+Total    &        & 23\,983 & 37.40 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Normalização do texto}
+
+Os textos são mantidos tal como foram lidos, incluindo a ortografia antiga ou regional de alguns livros, mas
+são removidas as convenções tipográficas que não se pronunciam.
+As regras aplicam-se de forma idêntica ao texto simples e ao texto acentuado: o texto acentuado é normalizado
+sem as marcas de acento, e as marcas são reinseridas a seguir às mesmas letras, uma vez que nenhuma regra
+acrescenta ou remove letras.
+\begin{itemize}\setlength\itemsep{0pt}
+  \item \textbf{Travessões de diálogo}: são removidos, tanto no início (10\,867~enunciados) como em torno das
+        intervenções do narrador: \uk{— Так, — відповів Атос, — він…} passa a \uk{Так, відповів Атос, він…}.
+        O travessão entre duas palavras (\uk{шабля — чоловіча сила}) é mantido; 582~enunciados conservam um.
+  \item \textbf{Espaçamento e pontuação}: os espaços antes da pontuação são removidos e os espaços em falta
+        depois das vírgulas são acrescentados, \uk{,.} passa a \uk{.} e \uk{!?} passa a \uk{?!}; acrescenta-se a
+        pontuação final quando falta e a primeira letra passa a maiúscula (47~enunciados são fragmentos que
+        começam com minúscula).
+  \item \textbf{Palavras}: as partículas que a ortografia antiga escrevia unidas são separadas (\uk{Невжеж}
+        $\rightarrow$ \uk{Невже ж}, \uk{Алеж} $\rightarrow$ \uk{Але ж}), e os hífenes perdidos nos textos de
+        origem são repostos nas palavras de uma lista fechada (\uk{все таки} $\rightarrow$ \uk{все-таки},
+        \uk{зпоміж} $\rightarrow$ \uk{з-поміж}).
+  \item \textbf{Marcas de acento}: são removidas as marcas colocadas sobre consoantes e as marcas repetidas. As
+        palavras com mais de uma marca (variantes acentuais e homógrafos, por exemplo \uk{ма́бу́ть}) perdem as
+        marcas, uma vez que a leitura não pode ser determinada a partir do texto; 9,6\,\% das palavras
+        polissilábicas ficam sem marca.
+  \item \textbf{Verificação do acento}: as marcas são depois verificadas com o etiquetador naholos
+        \citep{naholos}, um codificador ByT5 que atribui uma pontuação a cada vogal de uma frase; uma função
+        softmax sobre as vogais de uma palavra dá a probabilidade de cada posição do acento. O etiquetador
+        concorda com 98,0\,\% das marcas. Só são aplicadas alterações quase certas (probabilidade de pelo menos
+        0,99): 273~marcas são deslocadas quando o dicionário ukrainian-word-stress também admite apenas o acento
+        proposto pelo etiquetador (\uk{засто́гнав} $\rightarrow$ \uk{застогна́в}), e 6673~marcas são acrescentadas
+        a palavras sem marca, sobretudo nomes próprios e pronomes (\uk{д'Артанья́н}, \uk{її́}). O etiquetador
+        erra com grande confiança em \uk{йому} (\uk{йо́му}); esta palavra, \uk{його} e o homógrafo \uk{тому}
+        ficam inalterados. 3,2\,\% das palavras polissilábicas continuam sem marca, e cerca de 1650~marcas que
+        o etiquetador contesta, sobretudo homógrafos, nomes próprios e formas dialetais, ficam para revisão
+        manual.
+\end{itemize}
+No total, 11\,172 dos 23\,738~textos publicados (47\,\%) diferem do original; o original é mantido num campo
+separado.
+
+\paragraph{Forma escrita.}
+Os textos não contêm algarismos: números, horas e unidades estão escritos por extenso, tal como são lidos.
+Para modelos que devam aprender a ler texto escrito, acrescentamos uma forma escrita produzida por normalização
+inversa do texto com as gramáticas WFST do ukrainian-itn \citep{ukrainian_itn}
+(\uk{О десятій} $\rightarrow$ \uk{О 10-й}, \uk{п'ять хвилин} $\rightarrow$ \uk{5 хв}).
+Ao resultado das gramáticas aplicam-se duas correções: as alterações de maiúsculas e minúsculas em palavras que a
+gramática não reescreve são desfeitas, e as expressões que a gramática interpreta mal ou representa de forma
+invulgar são mantidas por extenso (\uk{другого дня} «no dia seguinte», interpretada como \uk{14:00};
+\uk{півгодини} $\rightarrow$ \uk{0.5 год}; numerais coletivos como \uk{десятьох}).
+283~enunciados têm uma forma escrita diferente do texto.
+
+\subsection{Processamento do áudio}
+
+Cada ficheiro é descodificado para 48~kHz mono e processado da seguinte forma.
+\begin{itemize}\setlength\itemsep{0pt}
+  \item \textbf{Corte de silêncios.} A fala é detetada como tramas de 10~ms cuja energia está a menos de
+        40~dB da trama mais intensa do ficheiro. Tudo o que precede a primeira trama de fala e segue a última é
+        cortado, exceto 0,15~s. Antes do corte, o silêncio inicial mediano por voz era de 0,35 a 1,57~s, e o
+        silêncio final mediano, de 0,60 a 2,00~s.
+  \item \textbf{Pausas longas.} As pausas com mais de 2~s dentro de um enunciado são encurtadas para 0,75~s,
+        com transições graduais (\emph{fades}) de 5~ms (95~ficheiros, sobretudo de kateryna).
+  \item \textbf{Intensidade sonora.} A intensidade sonora integrada \citep{itu1770}, medida com o pyloudnorm
+        \citep{steinmetz2021pyloudnorm}, é normalizada para $-20$~LUFS, com o pico de amostra limitado a
+        $-1$~dBFS. 1492~ficheiros com nível baixo atingem o limite de pico e ficam abaixo do alvo.
+  \item \textbf{Codificação.} Os ficheiros são recodificados em Opus \citep{valin2012opus} a 64~kbit/s (os
+        originais usavam 40 a 130~kbit/s, consoante a voz). Foram removidos dois ficheiros estéreo.
+\end{itemize}
+Numa amostra de 100~ficheiros (20 por voz), o espetro estende-se até cerca de 20~kHz, o limite de banda
+completa do Opus, pelo que a frequência de amostragem de 48~kHz é genuína e não resulta de sobreamostragem a partir de uma
+frequência inferior.
+
+\subsection{Filtragem baseada em ASR}
+
+Cada ficheiro foi transcrito antes e depois do processamento com o w2v-bert-v6 \citep{w2vbert_v6}, um modelo
+Wav2Vec2-BERT \citep{chung2021w2vbert} treinado com CTC \citep{graves2006ctc} para ucraniano, russo e inglês,
+com descodificação gulosa.
+O texto e a transcrição são comparados depois de passados a minúsculas e de removidos a pontuação e os
+apóstrofos; os algarismos da transcrição são escritos por extenso.
+Calculamos o CER, isto é, a distância de Levenshtein \citep{levenshtein1966} entre ambos dividida pelo
+comprimento do texto, e, a partir do alinhamento, o número de letras do texto em falta no início e no fim da
+transcrição.
+
+Um enunciado é removido se o seu CER exceder 0,25 em ambas as transcrições, ou se faltarem cinco ou mais letras
+numa extremidade de qualquer uma delas.
+A primeira regra remove as gravações que não correspondem ao respetivo texto (191~enunciados; por exemplo, o
+riso em \uk{Ха, ха, ха! — засміялася вона} não está no áudio); exigir que ambas as transcrições falhem permite
+manter enunciados em que um único erro de transcrição inflaciona o CER.
+A segunda regra remove as gravações cortadas na publicação original (52~enunciados); nestes casos, a transcrição
+automática termina tipicamente a meio de uma palavra.
+O processamento não degradou o reconhecimento: sobre os 23\,983~enunciados, o CER médio é de 0,0194 antes e de
+0,0188 depois. Em 12~enunciados faltavam letras numa extremidade apenas depois do processamento; na maioria
+deles a gravação original já estava cortada, e aqueles a que faltam cinco ou mais letras são removidos pela
+segunda regra.
+A tabela~\ref{tab:cleaning} e a figura~\ref{fig:cleaning} resumem o efeito da limpeza.
+A lista dos enunciados removidos, com o respetivo motivo, é publicada juntamente com o corpus.
+
+\begin{table}[t]
+\centering\small
+\caption{Enunciados removidos por locutor e por motivo.}
+\label{tab:cleaning}
+\begin{tabular}{lrrrr}
+\toprule
+Locutor & Discrepância & Cortado & Estéreo & Total \\
+\midrule
+kateryna & 47 & 2 & -- & 49 \\
+lada     & 29 & 3 & -- & 32 \\
+mykyta   & 31 & 31 & 2 & 64 \\
+oleksa   & 67 & 11 & -- & 78 \\
+tetiana  & 17 & 5 & -- & 22 \\
+\midrule
+Total    & 191 & 52 & 2 & 245 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cleaning.pdf}
+\caption{Horas por locutor na publicação original (37,4~h no total), após o corte de silêncios (24,6~h) e após
+a filtragem baseada em ASR (24,5~h).}
+\label{fig:cleaning}
+\end{figure}
+
+\subsection{Partições}
+
+Os cinco locutores leem em grande parte as mesmas frases: o corpus contém 9413~frases distintas, das quais 1633
+são lidas por um só locutor, 3322 por dois, 3117 por três, 1183 por quatro e 158 pelos cinco; 565~frases são
+lidas mais de uma vez pelo mesmo locutor.
+Particionar cada locutor de forma independente colocaria, portanto, frases do conjunto de teste de um locutor
+no conjunto de treino de outro.
+Atribuímos cada frase, identificada pelas suas letras em minúsculas, a uma partição através de uma função de
+\emph{hash}: 5\,\% para teste, 5\,\% para validação e 90\,\% para treino.
+A atribuição é a mesma para todos os locutores, pelo que nenhuma frase de um conjunto de teste ou de validação
+ocorre em qualquer conjunto de treino, e cada locutor recebe 4,8 a 5,7\,\% dos seus enunciados em cada um dos
+dois conjuntos reservados.
+A sobreposição torna também o corpus parcialmente paralelo, o que permite comparar locutores sobre texto
+idêntico.
+
+\subsection{Formato}
+
+O corpus é distribuído em ficheiros Parquet, um por locutor e partição, com o áudio incorporado, e pode ser
+carregado com a biblioteca \texttt{datasets} do Hugging Face.
+Cada enunciado tem os campos \texttt{audio} (bytes Opus e nome do ficheiro original), \texttt{text},
+\texttt{text\_stressed}, \texttt{text\_itn}, \texttt{text\_original}, \texttt{duration}, \texttt{asr\_text} e
+\texttt{cer}.
+
+\section{Estatísticas do corpus}
+\label{sec:stats}
+
+A tabela~\ref{tab:stats} apresenta a dimensão do corpus por locutor, e a figura~\ref{fig:hours}, a sua divisão
+pelas partições.
+Os enunciados são curtos: 3,7~s e 7~palavras em média, no máximo 10,6~s e 18~palavras
+(figura~\ref{fig:duration}).
+O vocabulário tem 14\,811~formas de palavra distintas em 167\,440~palavras.
+
+\begin{table*}[t]
+\centering\small
+\caption{O OpenTTS-UK após a limpeza. Durações em segundos; as palavras são contadas sobre o texto
+normalizado.}
+\label{tab:stats}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+\multirow{2}{*}{Locutor} & \multicolumn{3}{c}{Enunciados} & \multirow{2}{*}{Horas} & \multicolumn{3}{c}{Duração, s} & \multicolumn{3}{c}{Palavras} \\
+\cmidrule(lr){2-4}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+ & treino & valid. & teste & & média & mín. & máx. & total & média & únicas \\
+\midrule
+kateryna & 1\,554 & 100 & 100 & 1.88 & 3.85 & 0.98 & 8.45 & 12\,488 & 7.1 & 4\,555 \\
+lada     & 6\,205 & 383 & 342 & 5.88 & 3.05 & 0.93 & 6.30 & 48\,247 & 7.0 & 11\,175 \\
+mykyta   & 5\,717 & 330 & 325 & 7.69 & 4.35 & 1.14 & 10.64 & 44\,404 & 7.0 & 10\,755 \\
+oleksa   & 3\,126 & 183 & 168 & 3.90 & 4.04 & 1.04 & 9.47 & 24\,885 & 7.2 & 7\,478 \\
+tetiana  & 4\,664 & 278 & 263 & 5.11 & 3.53 & 0.98 & 8.22 & 37\,416 & 7.2 & 9\,932 \\
+\midrule
+Total    & 21\,266 & 1\,274 & 1\,198 & 24.45 & 3.71 & 0.93 & 10.64 & 167\,440 & 7.1 & 14\,811 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/hours.pdf}
+\caption{Horas de fala por locutor e partição; o comprimento total de cada barra é indicado na sua extremidade.}
+\label{fig:hours}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/duration.pdf}
+\caption{Distribuição da duração dos enunciados por locutor (intervalos de 0,25~s), após o corte; mantêm-se
+0,15~s de silêncio em cada extremidade. Linha vertical: mediana.}
+\label{fig:duration}
+\end{figure}
+
+\paragraph{Velocidade de elocução.}
+Medimos a velocidade como o número de fonemas (secção~\ref{sec:phonetic}) dividido pela duração
+(figura~\ref{fig:rate}). As medianas vão de 7,7~fonemas/s (mykyta) a 10,7~fonemas/s (lada).
+Como as durações incluem 0,15~s de silêncio em cada extremidade, a velocidade dos enunciados curtos é
+ligeiramente subestimada.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/speaking_rate.pdf}
+\caption{Velocidade de elocução por locutor: fonemas do ipa-uk divididos pela duração do enunciado. Caixa:
+quartis; linha e etiqueta: mediana; bigodes: 1,5~IQR; valores atípicos não representados.}
+\label{fig:rate}
+\end{figure}
+
+\paragraph{Frequência fundamental.}
+A F0 foi extraída para cada enunciado com os algoritmos DIO e StoneMask do WORLD \citep{morise2016world}
+(tramas de 10~ms, intervalo de pesquisa de 60 a 500~Hz).
+A figura~\ref{fig:f0} mostra a sua distribuição sobre as tramas vozeadas; as medianas são 188~Hz (kateryna),
+289~Hz (lada), 114~Hz (mykyta), 121~Hz (oleksa) e 189~Hz (tetiana).
+A cauda inferior de kateryna, em torno de metade da sua mediana, deve-se em parte a voz crepitante
+(\emph{creaky voice}) no fim dos grupos prosódicos e em parte a erros de oitava; o algoritmo Harvest do WORLD
+deu as mesmas medianas e uma cauda semelhante numa amostra de enunciados.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/f0.pdf}
+\caption{Distribuição da F0 sobre as tramas vozeadas de 10~ms por locutor (WORLD DIO + StoneMask, escala
+logarítmica). Linha vertical: mediana.}
+\label{fig:f0}
+\end{figure}
+
+\paragraph{Concordância entre texto e áudio.}
+A figura~\ref{fig:cer} mostra o CER da transcrição automática do áudio publicado.
+Em 60 a 75\,\% dos enunciados a transcrição é igual ao texto, e em 89 a 94\,\% o CER é no máximo 0,05.
+Nos enunciados examinados manualmente, as diferenças restantes vinham sobretudo do modelo de ASR (ortografia
+antiga, nomes estrangeiros como \uk{Д'Артаньян}, exclamações curtas) e não das gravações.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cer.pdf}
+\caption{CER da transcrição do w2v-bert-v6 face ao texto (ignorando maiúsculas, pontuação e apóstrofos),
+proporção de enunciados por locutor; a etiqueta indica a proporção com CER~=~0.}
+\label{fig:cer}
+\end{figure}
+
+\section{Cobertura fonética}
+\label{sec:phonetic}
+
+As transcrições fonémicas foram obtidas a partir do texto acentuado com o ipa-uk \citep{ipa_uk}, uma adaptação
+do módulo de pronúncia do Wikcionário ucraniano.
+Este modela a assimilação regressiva (por exemplo, \uk{щастя} \ipa{ʃt͡ʃɐsʲtʲɐ}), a redução das vogais átonas,
+os alofones de \uk{в} (\ipa{ʋ}, \ipa{w}, \ipa{ʍ}), as semivogais \ipa{i̯} e \ipa{u̯} e as consoantes longas.
+O corpus contém 797\,498~fonemas de 83~tipos (figura~\ref{fig:phonemes}).
+
+Todas as vogais e consoantes simples ocorrem milhares de vezes.
+Os sons mais raros são as africadas \ipa{d͡ʒʲ} (17), \ipa{d͡zʲ} (158) e \ipa{d͡z} (259), \ipa{fʲ} (167) e a maioria
+das consoantes longas.
+Os sete tipos mais raros (2 a 4~ocorrências) são consoantes longas e um fonema espúrio; alguns provêm de grafias
+invulgares nos textos de origem (a gralha \uk{троьх} dá \ipa{ɔʲ}, e a forma dialetal \uk{куппанія} dá
+\ipa{pː}).
+
+A figura~\ref{fig:matrix} mostra quais os pares de fonemas adjacentes que ocorrem dentro das palavras.
+Ocorrem 1486 dos 7055~pares possíveis; muitos dos restantes não podem ocorrer em ucraniano, por exemplo duas
+consoantes longas seguidas.
+A cobertura difere muito entre locutores (tabela~\ref{tab:coverage}): dos pares que ocorrem dez ou mais vezes no
+corpus completo, 238 ocorrem menos de três vezes em kateryna e 112 em oleksa, contra 17 em lada.
+
+\begin{table}[t]
+\centering\small
+\caption{Cobertura de pares de fonemas por locutor. «Raros»: pares vistos $\geq$10~vezes no corpus, mas
+$<$3~vezes no locutor.}
+\label{tab:coverage}
+\begin{tabular}{lrrr}
+\toprule
+Locutor & Pares vistos & Pares vistos $\geq$10 & Raros \\
+\midrule
+kateryna & 1\,208 & 660 & 238 \\
+lada     & 1\,415 & 920 & 17 \\
+mykyta   & 1\,404 & 908 & 35 \\
+oleksa   & 1\,319 & 808 & 112 \\
+tetiana  & 1\,404 & 877 & 49 \\
+\midrule
+Todos    & 1\,486 & 1\,174 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth,height=0.4\textheight,keepaspectratio]{figures/phonemes.pdf}
+\caption{Frequências dos 83~fonemas do corpus (797\,498~fonemas; ipa-uk sobre o texto acentuado), do mais
+frequente ao menos frequente, em escala logarítmica.}
+\label{fig:phonemes}
+\end{figure*}
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/phoneme_matrix.pdf}
+\caption{Pares de fonemas adjacentes dentro das palavras, todos os locutores: ocorrem 1486 dos 7055~pares
+possíveis.
+Linhas: fonema; colunas: fonema seguinte; \# marca uma fronteira de palavra; os traços separam a fronteira de
+palavra, as vogais e as consoantes; as células cinzentas correspondem a pares que não ocorrem. Fonemas obtidos
+com o ipa-uk sobre o texto acentuado.}
+\label{fig:matrix}
+\end{figure*}
+
+\section{Experiências de síntese de fala}
+\label{sec:experiments}
+
+\input{tab_tts}
+
+A partição de teste serve como referência comparativa para TTS em ucraniano. Usamo-la para avaliar oito
+sistemas publicados com licença aberta que suportam o ucraniano: seis modelos de clonagem de voz zero-shot e
+dois conjuntos de modelos dependentes do locutor treinados com as gravações do corpus. Nenhum modelo foi
+treinado para este artigo. As amostras de áudio de cada sistema, ao lado das gravações das mesmas frases, estão
+disponíveis em \url{https://egorsmkv.github.io/opentts-paper/}.
+
+\subsection{Sistemas}
+O \textbf{mova-tts} \citep{mova_tts} é o NeuTTS Air \citep{neutts_air}, um modelo de linguagem de codec de
+700~milhões de parâmetros baseado no Qwen, com ajuste fino completo com cerca de 1460~horas de fala
+ucraniana. Gera de forma autorregressiva tokens NeuCodec a partir do AFI produzido pelo seu próprio módulo de
+pré-processamento (verbalização de números, um modelo automático de acentuação e o ipa-uk). Usamos os pesos
+GGUF Q8\_0 através do pacote mova-tts (versão~0.2.3).
+O \textbf{OmniVoice + LoRA ucraniano} \citep{omnivoice,omnivoice_lora_uk} é o modelo OmniVoice, um modelo não
+autorregressivo com uma rede de base (\emph{backbone}) Qwen3-0.6B que gera tokens de áudio por previsão
+mascarada iterativa (32~passos), com um adaptador LoRA \citep{hu2022lora} treinado com cerca de 350~horas de
+fala ucraniana com marcas de acento. Recebe o texto acentuado do corpus.
+O \textbf{HolosTTS} \citep{holos_tts} é um modelo ucraniano pequeno e não autorregressivo a 24~kHz que lê
+fonemas do AFI e representa uma voz por um vetor de 256~dimensões calculado pelo seu codificador de voz a
+partir de uma gravação. Usamos o módulo de pré-processamento da sua demonstração: acento pelo
+ukrainian-word-stress e fonemas pelo ipa-uk \citep{ipa_uk}, a partir do texto simples do corpus (pacote
+holos-tts~0.3, PyTorch).
+O \textbf{Higgs Audio v3} \citep{higgs_audio_v3} é um modelo de linguagem de codec multilingue de 4~mil milhões
+de parâmetros sobre uma rede de base Qwen3, que gera 8~livros de códigos de tokens de áudio a 25~tramas por
+segundo; o ucraniano está entre as suas 102~línguas. Usamos os pesos inalterados através de uma adaptação para
+transformers \citep{higgs_transformers}, em bfloat16, com temperatura de 0,7 e top-p de 0,95, a partir do texto
+simples.
+O \textbf{VoXtream3} \citep{voxtream3} é um modelo multilingue totalmente em fluxo contínuo
+(\emph{full-stream}) para 80~línguas que prevê tramas do codec Mimi a partir de fonemas, começa a falar após as
+primeiras palavras do texto e funciona em tempo real num único núcleo de CPU; o texto ucraniano é convertido em
+fonemas pelo espeak-ng, e a voz é dada por uma representação vetorial (\emph{embedding}) do locutor e pelas
+tramas de codec do áudio de referência. Usamos o pacote voxtream~0.3.0 com a sua configuração de geração
+predefinida (temperatura de 0,9, top-k de 50, top-p de 0,9), numa GPU, a partir do texto simples.
+O \textbf{FireRedTTS3} \citep{fireredtts3} é um modelo multilingue para 24~línguas, entre as quais o ucraniano,
+que gera as representações latentes contínuas do seu autocodificador RedAE com uma rede de base Qwen3 e um
+transformer de difusão, e clona a voz a partir de um áudio de referência e da respetiva transcrição. Usamos o
+modelo Base (Apache~2.0) com o código de inferência e a configuração de uma demonstração pública (orientação sem
+classificador de 2,0; 10~passos de correspondência de fluxo), a etiqueta de língua Ukrainian e o texto simples,
+que o seu módulo de pré-processamento passa sem alterações no caso do ucraniano; os pesos da rede de base Qwen3,
+que o código de referência executa com \emph{autocast} em bf16, são carregados em bf16 para caberem numa GPU
+partilhada.
+
+Os seis modelos clonam a voz a partir de uma única gravação de referência, fornecida com a respetiva
+transcrição a todos exceto ao HolosTTS e ao VoXtream3, que precisam apenas do áudio. Para lada, mykyta, oleksa e
+tetiana usamos as gravações de referência das predefinições incluídas no mova-tts, que provêm das partições de
+treino e de validação do corpus; para kateryna, que não tem predefinição, o primeiro enunciado de treino de 4 a
+8~s com CER de~0. Todos os sistemas recebem a mesma referência por locutor. Cada frase de teste é sintetizada
+uma única vez com uma semente fixa, com a marca de água do mova-tts desativada.
+
+\paragraph{Modelos dependentes do locutor.}
+Alguns sistemas foram treinados com as próprias gravações do corpus, antes de existirem as partições deste
+artigo, pelo que os seus dados de treino contêm as frases de teste. As suas pontuações são, portanto, uma
+referência para a síntese dependente do locutor de frases já vistas, e não uma avaliação sobre dados
+reservados.
+As \textbf{vozes GrainSpeech} \citep{grainspeech_uk} são um modelo por locutor para mykyta, oleksa e tetiana: um
+modelo acústico GrainSpeech de 267\,000~parâmetros \citep{liang2026grainspeech}, derivado do EfficientSpeech
+\citep{atienza2023efficientspeech}, ajustado a partir de um modelo do corpus Serhiy \citep{serhiy_stressed}, com
+um vocoder HiFi-GAN \citep{kong2020hifigan} ajustado ao locutor, a 22,05~kHz. Os modelos leem fones com acento;
+como não foi publicado nenhum módulo de pré-processamento, tomamos os fones dos seus dados de treino
+\citep{opentts_stressed}, que foram obtidos por alinhamento forçado das gravações e incluem as pausas aí
+encontradas. O modelo recebe, assim, os fones e as posições das pausas reais (oráculo). 95\,\% dos nossos
+enunciados de teste estão na partição de treino destas vozes; 3 dos 756~enunciados de teste dos três locutores
+não constam dos seus dados e são omitidos.
+Estes modelos pequenos funcionam sem ligação à rede em dispositivos de baixo consumo: o TalkToMe
+\citep{talktome}, uma aplicação do mesmo autor, usa-os como vozes ucranianas no M5Stack Cardputer Zero, um
+dispositivo portátil ARM64, e em computadores com Linux e macOS.
+O \textbf{Ukrainian TTS} \citep{robinhad_uk_tts} é um modelo VITS multilocutor \citep{kim2021vits} treinado com
+o ESPnet \citep{watanabe2018espnet} sobre as gravações originais de lada, mykyta, oleksa e tetiana (e de uma
+quinta voz que não faz parte deste corpus), em que o locutor é escolhido por um x-vector. A sua versão v6.0.0
+(2023, licença MIT) é anterior às nossas partições, pelo que as frases de teste estão muito provavelmente nos
+seus dados de treino. Damos-lhe o texto de teste simples e usamos o módulo de pré-processamento do seu pacote
+com acentuação por dicionário (ukrainian-word-stress), a opção predefinida da sua demonstração; funciona em CPU
+com um fator de tempo real de cerca de 0,6. Abrange os 1098~enunciados de teste dos seus quatro locutores.
+
+\subsection{Avaliação}
+Cada modelo de clonagem sintetiza os 1198~enunciados de teste, as vozes GrainSpeech os 753~enunciados de teste
+disponíveis dos seus três locutores, e o Ukrainian TTS os 1098~enunciados de teste dos seus quatro locutores;
+cada síntese é comparada com a gravação real da mesma frase. Apresentamos apenas métricas automáticas:
+\begin{itemize}\setlength\itemsep{0pt}
+  \item \textbf{UTMOS}: naturalidade prevista numa escala de 1 a~5, segundo o \emph{strong learner} do UTMOS22
+        \citep{saeki2022utmos}, com intervalos de confiança a 95\,\%;
+  \item \textbf{CER}: o CER da transcrição do w2v-bert-v6 face ao texto, ambos normalizados como na
+        secção~\ref{sec:corpus}, agregado sobre os enunciados, e a proporção de enunciados com CER superior a
+        10\,\%, que contabiliza as leituras falhadas (palavras omitidas, repetidas ou deturpadas);
+  \item \textbf{SIM}: semelhança do cosseno entre x-vectors do WavLM-base-plus-sv \citep{chen2022wavlm} da
+        síntese e da gravação real da mesma frase.
+\end{itemize}
+Na SIM, duas gravações reais do mesmo locutor atingem, em média, 0,944, e gravações de dois locutores
+diferentes do corpus, 0,657.
+
+\subsection{Resultados}
+A tabela~\ref{tab:tts} apresenta os resultados.
+Entre os modelos de clonagem, o OmniVoice com o LoRA ucraniano é o mais inteligível e robusto: o seu CER é de
+0,83\,\% e falha em 0,4\,\% das frases, contra 1,02\,\% e 1,5\,\% do Higgs Audio v3, 1,22\,\% e 2,3\,\% do
+HolosTTS, 1,33\,\% e 1,9\,\% do FireRedTTS3, 1,65\,\% e 2,8\,\% do VoXtream3 e 2,28\,\% e 5,1\,\% do
+mova-tts. O HolosTTS tem a naturalidade prevista mais elevada, com um UTMOS de 3,96, seguido de perto pelo
+Higgs Audio v3 (3,94) e depois pelo OmniVoice (3,77), pelo VoXtream3 (3,68), pelo FireRedTTS3 (3,49) e pelo
+mova-tts (3,33), e é também, de longe, o mais rápido: sintetizou as 1198~frases em cerca de três minutos numa
+única GPU. A sua semelhança de locutor é, no entanto, a mais baixa (0,933 contra 0,948 a 0,959), o que é
+coerente com uma voz representada por um único vetor de 256~dimensões.
+O Higgs Audio v3 é o mais equilibrado: é o segundo em UTMOS, CER e taxa de falhas e o terceiro em SIM (0,953), e
+mantém o ritmo dos locutores (duração mediana de 95 a 110\,\% da gravação), mas, com cerca de 3,5~s por frase,
+é o segundo mais lento, depois do FireRedTTS3.
+O VoXtream3 atinge a mesma SIM (0,953) e também mantém o ritmo (98\,\% no conjunto), mas fica em quarto lugar
+em UTMOS (3,68) e em quinto, apenas à frente do mova-tts, em CER (1,65\,\%) e em taxa de falhas (2,8\,\%);
+precisou de cerca de 1~s por frase numa GPU partilhada.
+O FireRedTTS3 tem a segunda SIM mais alta (0,954) e mantém o ritmo (101\,\% no conjunto), com a terceira taxa
+de falhas mais baixa (1,9\,\%) e o quarto CER mais baixo (1,33\,\%), mas fica em quinto lugar em UTMOS (3,49);
+precisou de cerca de 4,9~s por frase numa GPU partilhada.
+O UTMOS do OmniVoice, do HolosTTS e do Higgs Audio v3 está acima do das gravações reais (3,59) para todos os
+locutores, o que é comum na fala sintética: é mais limpa e uniforme do que uma gravação humana.
+O CER destes três modelos é também próximo do das gravações ou inferior a este: a fala sintética segue o texto com
+exatidão e é fácil de reconhecer, ao passo que os leitores ocasionalmente se afastam dele. O CER mede, portanto,
+a inteligibilidade, e não a fidelidade à voz.
+A SIM é medida face à gravação real da mesma frase e é, por isso, inflacionada pelo conteúdo partilhado; valores
+ao nível do de duas gravações do mesmo locutor (0,944) mostram apenas que um sistema preserva o locutor, e não
+qual sistema está mais próximo.
+
+lada obtém o UTMOS mais baixo com todos os modelos de clonagem, tal como entre as gravações reais (2,98); é
+também a voz mais rápida e mais aguda (secção~\ref{sec:stats}). O VoXtream3, o FireRedTTS3 e o mova-tts ficam
+abaixo das suas gravações (2,91; 2,91 e 2,52), e o mova-tts falha com mais frequência em oleksa (7,7\,\% das
+frases), tal como o VoXtream3 (5,4\,\%).
+kateryna, a locutora com menos dados, não é prejudicada por isso com o OmniVoice, o Higgs Audio v3, o VoXtream3
+e o mova-tts, mas o HolosTTS falha em 8\,\% das suas frases, e o FireRedTTS3 dá-lhe um UTMOS inferior ao das
+suas gravações (3,44 contra 3,66) e fá-la falar devagar (duração mediana de 126\,\% da gravação). O HolosTTS
+também faz as vozes masculinas falarem mais depressa do que os locutores: a duração mediana da sua síntese é de
+84\,\% (mykyta) e 87\,\% (oleksa) da gravação.
+
+As vozes GrainSpeech, treinadas com estas gravações, atingem um UTMOS de 3,43 e um CER de 2,01\,\% nas frases
+dos seus três locutores, contra 3,86 e 1,25\,\% das gravações das mesmas frases, embora tenham visto 95\,\%
+destas frases no treino e recebam os fones e as pausas das gravações. A sua SIM (0,968) está perto do topo da
+tabela, como é de esperar de modelos treinados apenas com esse locutor. Estes modelos pequenos ficam, portanto,
+ainda claramente abaixo das gravações e dos grandes modelos zero-shot em naturalidade e inteligibilidade.
+O Ukrainian TTS atinge a SIM mais alta da tabela (0,969) e um CER de 1,35\,\%, próximo do das gravações das
+mesmas frases (1,30\,\%), com uma taxa de falhas de 2,2\,\%, mas o seu UTMOS (3,21, contra 3,58 das gravações) é
+o mais baixo de todos os sistemas: lada volta a obter a pontuação mais baixa (2,83), e o modelo fala mais
+depressa do que os locutores (duração mediana de 90\,\% da gravação).
+
+A comparação entre os modelos de clonagem tem três ressalvas. Os sistemas recebem textos diferentes: o
+OmniVoice recebe a acentuação do corpus (anterior à verificação com o etiquetador descrita na
+secção~\ref{sec:corpus}), o HolosTTS a de um modelo de dicionário, o VoXtream3 a do espeak-ng, e o mova-tts, o
+Higgs Audio v3 e o FireRedTTS3 preveem eles próprios o acento, pelo que parte da diferença de CER pode dever-se
+à previsão do acento.
+Nenhuma ficha de modelo descreve em pormenor os dados de treino, e as vozes deste corpus estão disponíveis
+abertamente, pelo que as frases de teste podem ter sido vistas no treino. Por fim, o UTMOS é um preditor treinado
+com testes de audição em inglês; é necessário um teste de audição com falantes nativos para confirmar a
+classificação.
+
+
+\section{Limitações e trabalho futuro}
+\label{sec:limitations}
+
+\paragraph{Sem números, escrita latina nem abreviaturas.}
+Os textos normalizados contêm apenas letras cirílicas, o apóstrofo e pontuação básica.
+Um modelo treinado com eles não viu algarismos, escrita latina nem abreviaturas, pelo que a sua entrada tem de
+ser normalizada para a forma falada. A forma escrita abrange apenas 283~enunciados com números, horas e unidades
+simples.
+
+\paragraph{Enunciados curtos.}
+No máximo 10,6~s e 18~palavras; entradas mais longas devem ser divididas em frases durante a inferência.
+
+\paragraph{Domínio e ortografia.}
+O corpus é composto por ficção lida em voz alta, com muito diálogo; textos noticiosos, técnicos e conversacionais estão fora do domínio.
+Alguns livros mantêm a ortografia antiga ou galiciana (\uk{се}, \uk{иншими}, \uk{ґімназія}), e restam algumas
+gralhas.
+
+\paragraph{Locutores com poucos dados.}
+kateryna (1,9~h) e oleksa (3,9~h) cobrem menos pares de fonemas, pelo que é preferível treiná-los juntamente
+com os restantes locutores.
+
+\paragraph{Verificações automáticas.}
+As discrepâncias foram detetadas com um modelo de ASR; podem permanecer erros partilhados pelo modelo e pelo
+texto, bem como discrepâncias abaixo do limiar de CER. 3,2\,\% das palavras polissilábicas não têm marca de
+acento, e cerca de 1650~marcas que o etiquetador de acento contesta, sobretudo homógrafos, nomes próprios e
+formas dialetais, não foram revistas.
+
+O trabalho futuro inclui uma verificação manual das transcrições de teste, um teste de audição com falantes
+nativos para calibrar as pontuações automáticas, a resolução dos acentos ambíguos e gravações de textos com
+números, abreviaturas e escrita latina, bem como de mais locutores.
+
+\section{Disponibilidade e licenças}
+
+O corpus está disponível em \url{https://huggingface.co/datasets/Yehor/opentts-uk} \citep{opentts_uk},
+juntamente com os scripts de processamento, a lista de enunciados removidos, a lista de correções de acento e
+as figuras deste artigo. A página do projeto, \url{https://egorsmkv.github.io/opentts-paper/}, contém o artigo,
+as amostras de áudio dos sistemas avaliados e ligações para os modelos construídos com o corpus.
+A versão anterior do corpus já foi usada para construir recursos derivados: pontuações Audiobox Aesthetics para
+cada enunciado \citep{opentts_aesthetics} e versões de três vozes com acento revisto e transcrições em AFI
+\citep{opentts_stressed}.
+A licença segue a das vozes de origem (tabela~\ref{tab:speakers}): lada, mykyta, oleksa e tetiana são
+publicadas sob Apache~2.0, e kateryna sob CC BY-NC, devendo o uso comercial ser acordado com a locutora.
+O código de processamento assenta em ferramentas com licença aberta: w2v-bert-v6 (Apache~2.0), ipa-uk (MIT),
+ukrainian-itn (MIT) e o etiquetador naholos (Apache~2.0; código, MIT).
+
+\section{Conclusão}
+\label{sec:conclusion}
+
+Apresentámos o OpenTTS-UK, um corpus de TTS ucraniano limpo, com cinco locutores e 24,45~horas a 48~kHz.
+A normalização do texto removeu a tipografia dos livros de origem, mantendo alinhada a anotação do acento, e um
+etiquetador de acento corrigiu ou completou cerca de 7000~marcas de acento;
+o corte de silêncios removeu um terço do áudio original, quase todo silêncio; a filtragem baseada em ASR
+removeu 245~enunciados discrepantes ou cortados; e as partições disjuntas ao nível da frase e comuns a todos os
+locutores tornam os conjuntos de teste utilizáveis para modelos multilocutor.
+Cada enunciado é acompanhado do texto acentuado, de uma forma escrita, do texto original, de uma transcrição
+automática e do respetivo CER.
+Na sua partição de teste, o OmniVoice com um LoRA ucraniano é o mais inteligível e robusto dos modelos de
+clonagem avaliados, o HolosTTS o mais natural segundo o UTMOS e o Higgs Audio v3 o segundo em UTMOS, CER e taxa
+de falhas, todos os três acima das gravações reais em UTMOS, enquanto os modelos dependentes do locutor
+treinados com o corpus ficam abaixo delas em UTMOS, mas são os que reproduzem as vozes com maior fidelidade;
+um teste de audição com falantes nativos fica para trabalho futuro.
+
+\section*{Agradecimentos}
+Agradecemos aos locutores que gravaram e publicaram as vozes, bem como aos autores do ipa-uk, do
+ukrainian-itn, do w2v-bert-v6 e do naholos.
+
+{\small\raggedright
+\setlength{\bibsep}{2pt plus 1pt}
+\bibliographystyle{plainnat}
+\begin{otherlanguage*}{english}
+\bibliography{references}
+\end{otherlanguage*}}
+
+\end{document}
