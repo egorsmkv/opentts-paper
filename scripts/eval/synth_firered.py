@@ -3,7 +3,8 @@
 Model: FireRedTeam/FireRedTTS3 (Apache-2.0), inference code from the Space patriotyk/firered-tts3
 (the `fireredtts3` package; put its folder on PYTHONPATH). Zero-shot cloning from the same reference
 recording and transcript as the other cloning systems; plain text, language tag Ukrainian; the Space
-defaults: CFG 2.0, 10 flow-matching steps, seed 1234, prompt peak-normalised to 0.95.
+defaults: CFG 2.0, 10 flow-matching steps, seed 1234, prompt peak-normalised to 0.95. Qwen3 backbone weights in
+bf16 (it runs under bf16 autocast in the reference code); everything else in fp32.
 Usage: python synth_firered.py <opentts root with voices/> <out dir>
 out/firered/<voice>/<id>.wav, out/meta_firered.jsonl (resumable)
 """
@@ -39,6 +40,10 @@ def main():
     tts = FireRedTTS3(snapshot_download('FireRedTeam/FireRedTTS3', allow_patterns=['fireredtts3_base/*', 'redae/*', 'campp/*',
                                                                 'text_tokenizer/*']), use_fasttext=False, use_llm_tn=False,
                       use_wetext=False)
+    # the Qwen3 backbone runs under bf16 autocast in the reference code anyway; bf16 weights save ~3.4 GB
+    # (the GPU is shared). Patch encoder, DiT, RedAE and speaker encoder stay in fp32.
+    tts.tts_core.backbone_llm.to(torch.bfloat16)
+    torch.cuda.empty_cache()
     refs = {m['voice']: m['ref'] for m in map(json.loads, open(out / 'meta.jsonl'))}
     meta_path = out / 'meta_firered.jsonl'
     done = {json.loads(l)['id'] for l in open(meta_path)} if meta_path.exists() else set()

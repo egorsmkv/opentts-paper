@@ -166,7 +166,7 @@ MODELS = {
           ('multi-speaker', PV + 'ukrainian_tts'), ('Piper', 'https://github.com/rhasspy/piper')]),
         ('Ukrainian TTS', 'Yurii Paniv', 'Multi-speaker VITS (ESPnet) of lada, mykyta, oleksa and tetiana (plus dmytro), with automatic stress; offline Python package and Telegram bot.',
          'Багатодикторська VITS (ESPnet) для lada, mykyta, oleksa і tetiana (а також dmytro) з автоматичним наголошуванням; офлайн-пакет Python і Telegram-бот.',
-         [('Demo', 'https://huggingface.co/spaces/robinhad/ukrainian-tts'), ('GitHub', 'https://github.com/robinhad/ukrainian-tts'),
+         [('GitHub', 'https://github.com/robinhad/ukrainian-tts'),
           ('Telegram', 'https://t.me/uk_tts_bot')]),
         ('Balacoon TTS', 'Clement Ruhm', 'Multi-speaker JETS model of lada, mykyta and tetiana (the package currently outputs silence).',
          'Багатодикторська модель JETS для lada, mykyta і tetiana (пакет зараз видає тишу).',
