@@ -25,6 +25,7 @@ h2{font-size:22px;margin:44px 0 12px;padding-bottom:6px;border-bottom:1px solid 
 .glance span{color:var(--mute);font-size:14px}
 .note{color:var(--mute);font-size:14px}
 .scroll{overflow-x:auto}
+.wide{width:min(1280px,calc(100vw - 32px));position:relative;left:50%;transform:translateX(-50%)}
 table{width:100%;font-size:14px}
 table{border:1px solid var(--line);border-radius:8px;border-collapse:separate;border-spacing:0;overflow:hidden}
 th,td{padding:6px 8px;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
