@@ -70,6 +70,19 @@
 <tr><td>Записи, ті самі речення</td><td class="num">753</td><td class="num">3.86 ± 0.02</td><td class="num">1.25</td><td class="num">1.1</td><td class="num">—</td></tr>
 <tr><td>GrainSpeech</td><td class="num">753</td><td class="num">3.43 ± 0.02</td><td class="num">2.01</td><td class="num">4.0</td><td class="num">0.968</td></tr>
 </tbody></table></div>
+<h2 id="models">Моделі</h2>
+<h3 class="grp">Оцінені в статті</h3><div class="cards">
+<div class="card"><h3>mova-tts</h3><div class="by">автор: Mikhailo Mulesa</div><p>NeuTTS Air, донавчена на ~1 460 год української; клонування голосу, пресети цих голосів.</p><div class="links"><a href="https://huggingface.co/Mikhailo/mova-tts">Hugging Face</a></div></div>
+<div class="card"><h3>OmniVoice + LoRA</h3><div class="by">автор: Dmytro Karaush</div><p>Українська LoRA для zero-shot моделі OmniVoice, читає текст із наголосами.</p><div class="links"><a href="https://huggingface.co/dkaraush/omnivoice-lora-uk">Hugging Face</a></div></div>
+<div class="card"><h3>HolosTTS</h3><div class="by">автор: Serhiy Stetskovych</div><p>Швидкий український синтез на фонемах IPA з клонуванням голосу; PyTorch, ONNX, MLX, Android.</p><div class="links"><a href="https://huggingface.co/patriotyk/HolosTTS">Hugging Face</a><a href="https://huggingface.co/spaces/patriotyk/HolosTTS">Demo</a></div></div>
+<div class="card"><h3>Higgs Audio v3</h3><div class="by">автор: Boson AI</div><p>Багатомовна 4B кодекова мовна модель із zero-shot клонуванням голосу (некомерційна ліцензія).</p><div class="links"><a href="https://huggingface.co/bosonai/higgs-audio-v3-tts-4b">Hugging Face</a><a href="https://huggingface.co/multimodalart/higgs-audio-v3-tts-4b-transformers">transformers port</a></div></div>
+</div>
+<h3 class="grp">Створені на цих голосах</h3><div class="cards">
+<div class="card"><h3>GrainSpeech voices</h3><div class="by">автор: Dmytro Makovieiev</div><p>Крихітні моделі для пристроїв (акустична модель на 267 тис. параметрів + HiFi-GAN), по одній на голос.</p><div class="links"><a href="https://huggingface.co/dmytro-m/uk-tts-mykyta">mykyta</a><a href="https://huggingface.co/dmytro-m/uk-tts-oleksa">oleksa</a><a href="https://huggingface.co/dmytro-m/uk-tts-tetiana">tetiana</a></div></div>
+<div class="card"><h3>TalkToMe</h3><div class="by">автор: Dmytro Makovieiev</div><p>Офлайн-застосунок синтезу для M5Stack Cardputer Zero та Linux/macOS із голосами GrainSpeech.</p><div class="links"><a href="https://github.com/d4rkmen/talktome">GitHub</a></div></div>
+<div class="card"><h3>Piper voices</h3><div class="by">автор: Rhasspy</div><p>Швидкі локальні голоси VITS: lada, mykyta, oleksa, tetiana і багатодикторська модель.</p><div class="links"><a href="https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/lada">lada</a><a href="https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/mykyta">mykyta</a><a href="https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/oleksa">oleksa</a><a href="https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/tetiana">tetiana</a><a href="https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/ukrainian_tts">multi-speaker</a><a href="https://github.com/rhasspy/piper">Piper</a></div></div>
+<div class="card"><h3>Balacoon TTS</h3><div class="by">автор: Clement Ruhm</div><p>Багатодикторська модель JETS для lada, mykyta і tetiana (пакет зараз видає тишу).</p><div class="links"><a href="https://huggingface.co/balacoon/tts">Hugging Face</a></div></div>
+</div>
 <h2>Статистика</h2><div class="figs">
 <figure><img src="../figures/hours.png" alt="Години за дикторами й вибірками" loading="lazy"><figcaption>Години за дикторами й вибірками</figcaption></figure>
 <figure><img src="../figures/duration.png" alt="Тривалість фраз" loading="lazy"><figcaption>Тривалість фраз</figcaption></figure>

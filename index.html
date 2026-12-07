@@ -70,6 +70,19 @@
 <tr><td>Recordings, same sentences</td><td class="num">753</td><td class="num">3.86 ± 0.02</td><td class="num">1.25</td><td class="num">1.1</td><td class="num">—</td></tr>
 <tr><td>GrainSpeech</td><td class="num">753</td><td class="num">3.43 ± 0.02</td><td class="num">2.01</td><td class="num">4.0</td><td class="num">0.968</td></tr>
 </tbody></table></div>
+<h2 id="models">Models</h2>
+<h3 class="grp">Evaluated in the paper</h3><div class="cards">
+<div class="card"><h3>mova-tts</h3><div class="by">by Mikhailo Mulesa</div><p>NeuTTS Air fine-tuned on ~1,460 h of Ukrainian; voice cloning, presets of these voices.</p><div class="links"><a href="https://huggingface.co/Mikhailo/mova-tts">Hugging Face</a></div></div>
+<div class="card"><h3>OmniVoice + LoRA</h3><div class="by">by Dmytro Karaush</div><p>Ukrainian LoRA for the OmniVoice zero-shot model, reads stressed text.</p><div class="links"><a href="https://huggingface.co/dkaraush/omnivoice-lora-uk">Hugging Face</a></div></div>
+<div class="card"><h3>HolosTTS</h3><div class="by">by Serhiy Stetskovych</div><p>Fast Ukrainian TTS on IPA phonemes with voice cloning; PyTorch, ONNX, MLX, Android.</p><div class="links"><a href="https://huggingface.co/patriotyk/HolosTTS">Hugging Face</a><a href="https://huggingface.co/spaces/patriotyk/HolosTTS">Demo</a></div></div>
+<div class="card"><h3>Higgs Audio v3</h3><div class="by">by Boson AI</div><p>Multilingual 4B codec language model with zero-shot voice cloning (non-commercial licence).</p><div class="links"><a href="https://huggingface.co/bosonai/higgs-audio-v3-tts-4b">Hugging Face</a><a href="https://huggingface.co/multimodalart/higgs-audio-v3-tts-4b-transformers">transformers port</a></div></div>
+</div>
+<h3 class="grp">Built on these voices</h3><div class="cards">
+<div class="card"><h3>GrainSpeech voices</h3><div class="by">by Dmytro Makovieiev</div><p>Tiny on-device models (267k-parameter acoustic model + HiFi-GAN), one per voice.</p><div class="links"><a href="https://huggingface.co/dmytro-m/uk-tts-mykyta">mykyta</a><a href="https://huggingface.co/dmytro-m/uk-tts-oleksa">oleksa</a><a href="https://huggingface.co/dmytro-m/uk-tts-tetiana">tetiana</a></div></div>
+<div class="card"><h3>TalkToMe</h3><div class="by">by Dmytro Makovieiev</div><p>Offline TTS app for the M5Stack Cardputer Zero and Linux/macOS, with the GrainSpeech voices.</p><div class="links"><a href="https://github.com/d4rkmen/talktome">GitHub</a></div></div>
+<div class="card"><h3>Piper voices</h3><div class="by">by Rhasspy</div><p>Fast local VITS voices: lada, mykyta, oleksa, tetiana and a multi-speaker model.</p><div class="links"><a href="https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/lada">lada</a><a href="https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/mykyta">mykyta</a><a href="https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/oleksa">oleksa</a><a href="https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/tetiana">tetiana</a><a href="https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/ukrainian_tts">multi-speaker</a><a href="https://github.com/rhasspy/piper">Piper</a></div></div>
+<div class="card"><h3>Balacoon TTS</h3><div class="by">by Clement Ruhm</div><p>Multi-speaker JETS model of lada, mykyta and tetiana (the package currently outputs silence).</p><div class="links"><a href="https://huggingface.co/balacoon/tts">Hugging Face</a></div></div>
+</div>
 <h2>Statistics</h2><div class="figs">
 <figure><img src="figures/hours.png" alt="Hours per speaker and split" loading="lazy"><figcaption>Hours per speaker and split</figcaption></figure>
 <figure><img src="figures/duration.png" alt="Utterance duration" loading="lazy"><figcaption>Utterance duration</figcaption></figure>

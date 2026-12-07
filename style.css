@@ -33,6 +33,11 @@ tr.block td{background:var(--soft);font-style:italic;color:var(--mute)}
 audio{display:none}
 .samples th:not(:first-child),.samples td:not(.txt):not(.spk){text-align:center}
 .pl{display:inline-flex;align-items:center;gap:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:8px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.card h3{margin:0;font-size:17px}.card .by{color:var(--mute);font-size:13px;margin:2px 0 6px}
+.card p{margin:0 0 8px;font-size:14px}.card .links{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px}
+h3.grp{font-size:16px;margin:22px 0 10px;color:var(--mute);font-weight:600}
 .pl button{width:34px;height:34px;flex:none;border-radius:50%;border:1.5px solid var(--acc);background:var(--bg);color:var(--acc);
  cursor:pointer;display:grid;place-items:center;padding:0;transition:background .15s,color .15s}
 .pl button:hover{background:var(--hover)}
