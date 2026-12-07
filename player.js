@@ -1,3 +1,53 @@
+// Figure slider with thumbnails, arrows, keys and swipe; lightbox with click-to-zoom.
+(() => {
+  const slider = document.querySelector('.slider');
+  if (!slider) return;
+  const slides = [...slider.querySelectorAll('.slide')], thumbs = [...document.querySelectorAll('.thumb')];
+  let i = 0;
+  const go = k => {
+    i = (k + slides.length) % slides.length;
+    slides.forEach((s, n) => s.classList.toggle('cur', n === i));
+    thumbs.forEach((t, n) => t.classList.toggle('cur', n === i));
+  };
+  slider.querySelector('.prev').onclick = () => go(i - 1);
+  slider.querySelector('.next').onclick = () => go(i + 1);
+  thumbs.forEach((t, n) => t.onclick = () => go(n));
+  slider.addEventListener('keydown', ev => {
+    if (ev.key === 'ArrowLeft') go(i - 1); else if (ev.key === 'ArrowRight') go(i + 1);
+  });
+  let x0 = null;
+  slider.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX; }, {passive: true});
+  slider.addEventListener('touchend', ev => {
+    if (x0 === null) return;
+    const dx = ev.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) go(dx < 0 ? i + 1 : i - 1);
+  });
+  const lb = document.getElementById('lightbox'), view = lb.querySelector('.lb-view'), img = view.querySelector('img');
+  const open = n => {
+    const src = slides[n].querySelector('img');
+    img.src = src.src; img.alt = src.alt;
+    lb.querySelector('.lb-cap').textContent = slides[n].querySelector('figcaption').textContent;
+    view.classList.remove('big'); lb.showModal();
+  };
+  slides.forEach((s, n) => s.querySelector('.zoomer').onclick = () => open(n));
+  img.onclick = ev => {
+    const big = view.classList.toggle('big');
+    if (big) {  // keep the clicked point under the cursor
+      const r = img.getBoundingClientRect(), fx = (ev.clientX - r.left) / r.width, fy = (ev.clientY - r.top) / r.height;
+      requestAnimationFrame(() => {
+        view.scrollLeft = fx * img.offsetWidth - view.clientWidth / 2;
+        view.scrollTop = fy * img.offsetHeight - view.clientHeight / 2;
+      });
+    }
+  };
+  lb.querySelector('.lb-close').onclick = () => lb.close();
+  lb.addEventListener('keydown', ev => {
+    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+      go(i + (ev.key === 'ArrowRight' ? 1 : -1)); open(i);
+    }
+  });
+  view.addEventListener('click', ev => { if (ev.target === view) lb.close(); });
+})();
 // Theme toggle: remembers the choice; the default follows the system setting.
 document.getElementById('theme').addEventListener('click', () => {
   const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
