@@ -50,7 +50,7 @@ print(row["text"], row["text_stressed"])
 | Path | Contents |
 |---|---|
 | `index.html`, `<lang>/index.html` | English; Ukrainian, German, French, Arabic (RTL), Chinese, Hindi and Japanese |
-| `opentts-uk.pdf` | the paper |
+| `opentts-uk.pdf`, `opentts-uk.<lang>.pdf` | the paper and its translations (uk, de, fr, zh, hi, ja) |
 | `samples/<system>/<id>.mp3` | audio samples: recordings (`gt`) and synthesis of each system |
 | `figures/` | corpus statistics |
 
