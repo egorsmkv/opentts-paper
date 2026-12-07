@@ -1,4 +1,4 @@
-"""Build the OpenTTS-UK paper site (en at /; uk, de, fr, ar (RTL), he (RTL), zh, hi, ja under /<lang>/) into the opentts-paper repo.
+"""Build the OpenTTS-UK paper site (en at /; uk, de, fr, ar (RTL), he (RTL), zh, hi, ja, ko under /<lang>/) into the opentts-paper repo.
 
 Usage: python build.py <repo dir>
 Reads ../paper/main.pdf, ../up/assets/figures/*.png, ../up/assets/phoneme_matrix.png,
@@ -24,12 +24,25 @@ SYSTEMS = [('gt', 'Recording', 'Запис'), ('omnivoice', 'OmniVoice + LoRA', 
 PV = 'https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/'
 # (name, author, en, uk, [(link text, url)]); group 'eval' = evaluated in the paper, 'built' = trained on these voices
 LANG_LABEL = {'en': 'Language', 'uk': 'Мова', 'de': 'Sprache', 'fr': 'Langue', 'ar': 'اللغة', 'he': 'שפה', 'zh': '语言', 'hi': 'भाषा',
-              'ja': '言語'}
-LANGS = [('en', 'English', ''), ('uk', 'Українська', 'uk/'), ('de', 'Deutsch', 'de/'), ('fr', 'Français', 'fr/'), ('ar', 'العربية', 'ar/'), ('he', 'עברית', 'he/'), ('zh', '中文', 'zh/'), ('hi', 'हिन्दी', 'hi/'), ('ja', '日本語', 'ja/')]
-LOCALE = {'en': 'en_US', 'uk': 'uk_UA', 'de': 'de_DE', 'fr': 'fr_FR', 'ar': 'ar_AR', 'he': 'he_IL', 'zh': 'zh_CN', 'hi': 'hi_IN', 'ja': 'ja_JP'}
+              'ja': '言語', 'ko': '언어'}
+LANGS = [('en', 'English', ''), ('uk', 'Українська', 'uk/'), ('de', 'Deutsch', 'de/'), ('fr', 'Français', 'fr/'), ('ar', 'العربية', 'ar/'), ('he', 'עברית', 'he/'), ('zh', '中文', 'zh/'), ('hi', 'हिन्दी', 'hi/'), ('ja', '日本語', 'ja/'), ('ko', '한국어', 'ko/')]
+LOCALE = {'en': 'en_US', 'uk': 'uk_UA', 'de': 'de_DE', 'fr': 'fr_FR', 'ar': 'ar_AR', 'he': 'he_IL', 'zh': 'zh_CN', 'hi': 'hi_IN', 'ja': 'ja_JP', 'ko': 'ko_KR'}
 DIR = {'ar': 'rtl', 'he': 'rtl'}
-REC = {'en': 'Recording', 'uk': 'Запис', 'de': 'Aufnahme', 'fr': 'Enregistrement', 'ar': 'التسجيل', 'he': 'הקלטה', 'zh': '原始录音', 'hi': 'रिकॉर्डिंग', 'ja': '元の録音'}
+REC = {'en': 'Recording', 'uk': 'Запис', 'de': 'Aufnahme', 'fr': 'Enregistrement', 'ar': 'التسجيل', 'he': 'הקלטה', 'zh': '原始录音', 'hi': 'रिकॉर्डिंग', 'ja': '元の録音', 'ko': '원본 녹음'}
 MODEL_DESC = {
+    'ko': {
+        'VoXtream3': '80개 언어를 지원하는 스트리밍 제로샷 음성 합성. CPU 코어 하나로 실시간 동작(비상업용 라이선스).',
+        'FireRedTTS3': '24개 언어를 지원하는 다국어 제로샷 음성 합성. Qwen3 백본과 RedAE 잠재 표현 위의 확산 트랜스포머로 구성되며, 음성 디자인과 음성 편집도 지원.',
+        'mova-tts': '약 1,460시간의 우크라이나어로 미세 조정한 NeuTTS Air. 음성 복제와 이 목소리들의 프리셋 제공.',
+        'OmniVoice + LoRA': '제로샷 모델 OmniVoice용 우크라이나어 LoRA. 강세 표시가 있는 텍스트를 읽음.',
+        'HolosTTS': 'IPA 음소 기반의 빠른 우크라이나어 음성 합성, 음성 복제 지원. PyTorch, ONNX, MLX, Android.',
+        'Higgs Audio v3': '제로샷 음성 복제를 지원하는 다국어 4B 코덱 언어 모델(비상업용 라이선스).',
+        'GrainSpeech voices': '기기에서 직접 실행되는 초소형 모델(파라미터 26만 7천 개의 음향 모델 + HiFi-GAN), 목소리마다 하나씩.',
+        'TalkToMe': 'M5Stack Cardputer Zero와 Linux/macOS용 오프라인 음성 합성 앱. GrainSpeech 목소리 사용.',
+        'Piper voices': '빠른 로컬 VITS 목소리: lada, mykyta, oleksa, tetiana와 다화자 모델.',
+        'Ukrainian TTS': 'lada, mykyta, oleksa, tetiana(및 dmytro)의 다화자 VITS(ESPnet) 모델. 자동 강세 부여, 오프라인 Python 패키지와 Telegram 봇 제공.',
+        'Balacoon TTS': 'lada, mykyta, tetiana의 다화자 JETS 모델(현재 패키지는 무음만 출력함).',
+    },
     'ja': {
         'VoXtream3': '80 言語に対応したストリーミング型ゼロショット音声合成。CPU 1 コアでリアルタイム動作（非商用ライセンス）。',
         'FireRedTTS3': '24 言語に対応した多言語ゼロショット音声合成。Qwen3 と RedAE 潜在表現上の拡散 Transformer。声のデザインと音声編集にも対応。',
@@ -135,19 +148,21 @@ RECV = {
     'zh': ('录音幕后', '语料库的声音之一 lada 在录音室朗读（摘自她的 Instagram 快拍，15 秒）。'),
     'ja': ('録音の舞台裏', 'コーパスの声のひとり lada がスタジオで朗読している様子（本人の Instagram ストーリーより、15 秒）。'),
     'he': ('מאחורי ההקלטות', 'lada, אחד הקולות של הקורפוס, מקליטה באולפן (מתוך הסטורי שלה ב‑Instagram,‏ 15 שנ׳).'),
+    'ko': ('녹음 현장', '코퍼스의 목소리 중 한 명인 lada가 스튜디오에서 낭독하는 모습(본인의 Instagram 스토리 중에서, 15초).'),
     'hi': ('रिकॉर्डिंग के पीछे', 'कॉर्पस की एक आवाज़ lada स्टूडियो में पढ़ते हुए (उनकी Instagram स्टोरी से, 15 सेकंड)।'),
 }
 # Web fonts per page language (Google Fonts, served with unicode-range subsets); Inter covers Latin and Cyrillic
 FONTS = {'ar': 'family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&', 'he': 'family=Noto+Sans+Hebrew:wght@400;500;600;700&',
          'zh': 'family=Noto+Sans+SC:wght@400;500;700&',
-         'ja': 'family=Noto+Sans+JP:wght@400;500;700&', 'hi': 'family=Noto+Sans+Devanagari:wght@400;500;600;700&'}
+         'ja': 'family=Noto+Sans+JP:wght@400;500;700&', 'ko': 'family=Noto+Sans+KR:wght@400;500;700&',
+         'hi': 'family=Noto+Sans+Devanagari:wght@400;500;600;700&'}
 # translations of the paper (paper/i18n/<lang>/main.pdf) and the labels of their links
-TRANSLATED = ['uk', 'de', 'fr', 'ar', 'zh', 'hi', 'ja', 'he']
+TRANSLATED = ['uk', 'de', 'fr', 'ar', 'zh', 'hi', 'ja', 'he', 'ko']
 PAPER_TR = {'uk': ('Стаття (PDF)', 'Англійський оригінал (PDF)'), 'de': ('Artikel (PDF)', 'Englisches Original (PDF)'),
             'fr': ('Article (PDF)', 'Original anglais (PDF)'), 'ar': ('الورقة (PDF)', 'الأصل الإنجليزي (PDF)'),
             'he': ('מאמר (PDF)', 'המקור באנגלית (PDF)'),
             'zh': ('论文（PDF）', '英文原文（PDF）'), 'hi': ('शोधपत्र (PDF)', 'अंग्रेज़ी मूल (PDF)'),
-            'ja': ('論文（PDF）', '英語原文（PDF）')}
+            'ja': ('論文（PDF）', '英語原文（PDF）'), 'ko': ('논문 (PDF)', '영어 원문 (PDF)')}
 AUTHOR_URL = {
     'Mykhailo Mulesa': 'https://huggingface.co/Mikhailo', 'Dmytro Karaush': 'https://huggingface.co/dkaraush',
     'Serhiy Stetskovych': 'https://huggingface.co/patriotyk', 'Boson AI': 'https://www.boson.ai/', 'Nikita Torgashov': 'https://huggingface.co/herimor',
@@ -633,6 +648,50 @@ kateryna 以外の全話者。""",
         'lic': """lada、mykyta、oleksa、tetiana：Apache 2.0。kateryna：CC BY-NC（商用利用は声優との合意が必要、{TG}）。
 他のシステムの音声サンプルは、研究上の比較のために各モデルのライセンスのもとで掲載している。""",
     },
+    'ko': {
+        'lang': 'ko', 'prefix': '../',
+        'title': 'OpenTTS-UK: 정제 및 주석 처리된 다화자 우크라이나어 음성 합성 코퍼스',
+        'desc': ('OpenTTS-UK: 화자 5명의 48 kHz 우크라이나어 음성 24.45시간. 강세 표시, 문장이 겹치지 않는 '
+                 '데이터 분할, 음성 합성 벤치마크 포함. 논문, 음성 샘플, 결과.'),
+        'url': SITE + 'ko/',
+        'aff': '우크라이나 국립과학아카데미 정보기술·시스템 연구소',
+        'links': [('논문 (PDF, 영어)', '../opentts-uk.pdf'), ('Hugging Face 데이터셋', HF)],
+        'h_abs': '초록',
+        'abs': """본 연구에서는 우크라이나어 문학 작품을 낭독한 공개 음성 5종(여성 3명, 남성 2명)으로 구축한 다화자
+우크라이나어 음성 합성(TTS) 코퍼스 OpenTTS-UK를 제안한다. 원본 녹음(37.4시간, 23,983개 발화)은 책에 실린
+그대로의 텍스트, 양 끝의 긴 무음, 고르지 않은 음량을 그대로 지닌 채 평가용 분할 없이 공개되어 있었다. 본 연구는
+재현 가능한 정제 절차를 제시한다. 이 절차는 강세 표시의 정렬을 유지하는 규칙 기반 텍스트 정규화, 무음 제거와
+음량 정규화, 음성 인식 모델을 이용한 텍스트–음성 불일치 필터링, 강세 태거를 이용한 강세 표시 검사로 이루어진다.
+공개하는 코퍼스는 48 kHz의 23,738개 발화, 총 24.45시간의 음성으로 구성되며, 화자 간에 문장을 공유하지 않는
+train, validation, test 분할을 갖추고, 각 발화에 대해 정규화된 텍스트, 어휘 강세가 표시된 텍스트, 숫자를 포함한
+표기, 원문 텍스트, 음성 인식 전사와 그 문자 오류율을 제공한다. 벤치마크로서 공개 음성 복제 모델과 화자 종속
+모델을 test 분할에서 평가한다.""",
+        'h_glance': '코퍼스 개요',
+        'glance': [('24.45시간', '음성, 48 kHz'), ('23,738', '발화'), ('5', '화자 (여성 3, 남성 2)'),
+                   ('1,198', '테스트 발화, 문장 중복 없음')],
+        'h_samples': '음성 샘플',
+        'samples_note': """화자별 테스트 문장 2개(한국어 번역 포함). 길이 3–7초인 문장 중에서 품질과 무관하게 무작위로
+선정했다. 음성 복제 모델은 학습 분할의 녹음 하나로부터 목소리를 복제한다. *GrainSpeech 목소리와 Ukrainian TTS는
+이 녹음으로 학습되었으므로 테스트 문장을 학습 과정에서 접했다. GrainSpeech는 mykyta, oleksa, tetiana만,
+Ukrainian TTS는 kateryna를 제외한 모든 화자에 대해 제공된다.""",
+        'text': '텍스트', 'na': '—', 'pending': '생성 중', 'play': '재생', 'theme': '다크 테마 전환',
+        'h_models': '모델', 'by': '제작:', 'g_eval': '논문에서 평가한 모델', 'g_built': '이 목소리로 만든 모델',
+        'h_results': '벤치마크 결과',
+        'results_note': """test 분할에 대한 자동 평가 지표. UTMOS: 예측된 자연스러움(1–5). CER: w2v-bert-v6 전사의
+문자 오류율. Fail: CER이 10%를 넘는 문장의 비율. SIM: 같은 문장의 녹음과의 화자 유사도(같은 화자의 녹음 두 개:
+{same:.3f}, 서로 다른 화자: {other:.3f}).""",
+        'sys': '시스템', 'b_clone': '제로샷 음성 복제', 'b_dep': '이 녹음으로 학습 (테스트 문장 학습됨)',
+        'rec_same': '녹음 (같은 문장)', 'n': '발화 수',
+        'h_figs': '통계',
+        'figs': {'hours': '화자·분할별 시간', 'duration': '발화 길이', 'speaking_rate': '발화 속도',
+                 'f0': '기본 주파수', 'cer': '텍스트–음성 일치도 (CER)', 'phonemes': '음소 빈도',
+                 'phoneme_matrix': '인접한 음소 쌍'},
+        'prev': '이전 그림', 'next': '다음 그림', 'zoom': '확대하여 열기', 'close': '닫기',
+        'zhint': '이미지를 클릭하면 확대되고, 스크롤하여 이동하며, Esc 키로 닫습니다.',
+        'h_use': '사용법', 'h_cite': '인용', 'h_lic': '라이선스',
+        'lic': """lada, mykyta, oleksa, tetiana: Apache 2.0. kateryna: CC BY-NC(상업적 이용은 성우와의 협의 필요, {TG}).
+다른 시스템의 음성 샘플은 연구 목적의 비교를 위해 각 모델의 라이선스에 따라 게재한다.""",
+    },
 }
 
 CSS = """
@@ -680,7 +739,7 @@ thead th{background:var(--soft)}.samples tbody tr:not(:has(.spk)):hover td{backg
 th{font-weight:600;white-space:nowrap}
 td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
 tr.sub td:first-child{padding-inline-start:22px;color:var(--mute)}
-tr.block td{background:var(--soft);font-style:italic;color:var(--mute)}
+tr.block td{background:var(--soft);font-style:italic;color:var(--mute)}[lang=ko] tr.block td{font-style:normal}
 .samples td,.samples th{padding:8px 6px}
 .samples td.txt{min-width:180px;max-width:220px;padding:8px 10px}
 .samples thead th{white-space:normal;line-height:1.3}
@@ -737,10 +796,11 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px;text-align:center}
 [lang=he] h1,[lang=he] h2{line-height:1.4}
 [lang=zh] body{font-family:"Inter","Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75}
 [lang=ja] body{font-family:"Inter","Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.8}
+[lang=ko] body{font-family:"Inter","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.75;word-break:keep-all;overflow-wrap:break-word}
 [lang=hi] body{font-family:"Inter","Noto Sans Devanagari","Nirmala UI",Mangal,sans-serif;line-height:1.8}
 h1,h2,h3{text-wrap:balance}[lang=ja] h1,[lang=zh] h1,[lang=ja] h2{word-break:auto-phrase}
 pre,code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-[lang=zh] .tr,[lang=ja] .tr,[lang=ar] .tr,[lang=he] .tr{font-style:normal}
+[lang=zh] .tr,[lang=ja] .tr,[lang=ko] .tr,[lang=ar] .tr,[lang=he] .tr{font-style:normal}
 .thumbs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .thumb{width:84px;height:54px;padding:0;border:2px solid transparent;border-radius:6px;background:#fff;cursor:pointer;overflow:hidden;opacity:.6}
 .thumb img{width:100%;height:100%;object-fit:cover}.thumb.cur,.thumb:hover{opacity:1}.thumb.cur{border-color:var(--acc)}
@@ -1134,7 +1194,7 @@ def page(t, res, ids, meta, have):
                 cells.append(f'<td class="note" data-l="{e(dict(names)[k])}">{t["pending"]}</td>')
             else:
                 cells.append(f'<td class="note na" data-l="{e(dict(names)[k])}">{t["na"]}</td>')
-        tl = t['lang'] if t['lang'] in ('de', 'fr', 'ar', 'he', 'zh', 'hi', 'ja') else 'en'
+        tl = t['lang'] if t['lang'] in ('de', 'fr', 'ar', 'he', 'zh', 'hi', 'ja', 'ko') else 'en'
         out.append(f'<tr><td class="txt"><span lang="uk" dir="ltr" class="src">{e(meta[i]["text"])}</span><span class="tr" lang="{tl}" dir="{DIR.get(tl, "ltr")}">{e(TR[i][tl])}</span></td>'
                    + ''.join(cells) + '</tr>')
     out.append('</tbody></table></div>')
