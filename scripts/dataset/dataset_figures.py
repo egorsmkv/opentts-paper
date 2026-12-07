@@ -33,7 +33,7 @@ PAPER = os.environ.get('PAPER') == '1'
 LANG = os.environ.get('FIG_LANG', 'en')
 _TR = json.load(open(Path(__file__).parent / 'figure_labels.json'))[LANG] if LANG != 'en' else {}
 # matplotlib >= 3.11 shapes complex scripts (raqm); glyphs missing in the first font fall back to the next
-FONTS = {'ar': ['Noto Sans Arabic', 'DejaVu Sans'], 'zh': ['DejaVu Sans', 'Noto Sans CJK SC'],
+FONTS = {'ar': ['Noto Sans Arabic', 'DejaVu Sans'], 'he': ['Noto Sans Hebrew', 'DejaVu Sans'], 'zh': ['DejaVu Sans', 'Noto Sans CJK SC'],
          'ja': ['DejaVu Sans', 'Noto Sans CJK JP'], 'hi': ['DejaVu Sans', 'Noto Sans Devanagari']}
 
 

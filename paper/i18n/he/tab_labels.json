@@ -1,0 +1,18 @@
+{
+  "_note": "The tabular is wrapped in \\begin{english}...\\end{english} (LTR context, Latin font for numbers and system names); Hebrew labels are wrapped in \\A{...} (= \\texthebrew) and the caption stays in the Hebrew (RTL) context with Latin material in \\E{...} (= \\textenglish). Hebrew text in parentheses uses \\pa{...}. The block subheaders use \\sffamily instead of \\itshape (Noto Serif Hebrew has no italic). Speaker names, system names (mova-tts, OmniVoice + LoRA, HolosTTS, Higgs Audio v3, VoXtream3, FireRedTTS3, Ukrainian TTS) and metric abbreviations (MOS, CER, SIM) are not translated. In the caption, ' = ' became ' \\E{=} '.",
+  "_wrappers": {
+    "tabular_begin": "\\begin{english}",
+    "tabular_end": "\\end{english}",
+    "label": "\\A{%s}"
+  },
+  "All": "הכול",
+  "System": "מערכת",
+  "Fail": "כשל",
+  "Recordings": "הקלטות",
+  "\\itshape Zero-shot voice cloning from one reference recording": "\\sffamily\\A{שיבוט קול ללא דוגמאות \\pa{\\E{zero-shot}} מהקלטת ייחוס אחת}",
+  "\\itshape Trained on these recordings; the test sentences were seen in training": "\\sffamily\\A{אומנו על הקלטות אלה; משפטי המבחן נראו באימון}",
+  "Recordings, same sentences": "הקלטות, אותם משפטים",
+  "GrainSpeech voices": "קולות \\E{GrainSpeech}",
+  "Automatic evaluation on the test split. Per speaker: UTMOS (mean) and CER (\\%); All: UTMOS, pooled CER (\\%), Fail = sentences with CER $>$ 10\\% (\\%), and SIM = speaker similarity to the real recording of the same sentence. CER is measured with w2v-bert-v6. The 95\\% confidence interval of UTMOS is at most $\\pm$0.07 per speaker and $\\pm$0.04 for All. Bold: best system of each block. ": "הערכה אוטומטית על קבוצת המבחן. לכל דובר: \\E{UTMOS} \\pa{ממוצע} ו־\\E{CER} \\pa{\\E{\\%}}; הכול: \\E{UTMOS}, \\E{CER} מצרפי \\pa{\\E{\\%}}, כשל \\E{=} משפטים עם \\E{CER > 10\\%} \\pa{\\E{\\%}}, ו־\\E{SIM} \\E{=} דמיון הדובר להקלטה האמיתית של אותו משפט. \\E{CER} נמדד באמצעות \\E{w2v-bert-v6}. רווח הסמך של \\E{95\\%} עבור \\E{UTMOS} הוא לכל היותר \\E{±0.07} לכל דובר ו־\\E{±0.04} עבור הכול. מודגש: המערכת הטובה ביותר בכל מקטע. ",
+  "SIM of two recordings of the same speaker is {sim_same:.3f} on average, of two different speakers {sim_other:.3f}.": "ה־\\E{SIM} של שתי הקלטות של אותו דובר הוא \\E{{sim_same:.3f}} בממוצע, ושל שני דוברים שונים \\E{{sim_other:.3f}}."
+}

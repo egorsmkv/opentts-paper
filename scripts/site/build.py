@@ -1,4 +1,4 @@
-"""Build the OpenTTS-UK paper site (en at /; uk, de, fr, ar (RTL), zh, hi, ja under /<lang>/) into the opentts-paper repo.
+"""Build the OpenTTS-UK paper site (en at /; uk, de, fr, ar (RTL), he (RTL), zh, hi, ja under /<lang>/) into the opentts-paper repo.
 
 Usage: python build.py <repo dir>
 Reads ../paper/main.pdf, ../up/assets/figures/*.png, ../up/assets/phoneme_matrix.png,
@@ -23,12 +23,12 @@ SYSTEMS = [('gt', 'Recording', 'Запис'), ('omnivoice', 'OmniVoice + LoRA', 
            ('robinhad', 'Ukrainian TTS*', 'Ukrainian TTS*')]
 PV = 'https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/'
 # (name, author, en, uk, [(link text, url)]); group 'eval' = evaluated in the paper, 'built' = trained on these voices
-LANG_LABEL = {'en': 'Language', 'uk': 'Мова', 'de': 'Sprache', 'fr': 'Langue', 'ar': 'اللغة', 'zh': '语言', 'hi': 'भाषा',
+LANG_LABEL = {'en': 'Language', 'uk': 'Мова', 'de': 'Sprache', 'fr': 'Langue', 'ar': 'اللغة', 'he': 'שפה', 'zh': '语言', 'hi': 'भाषा',
               'ja': '言語'}
-LANGS = [('en', 'English', ''), ('uk', 'Українська', 'uk/'), ('de', 'Deutsch', 'de/'), ('fr', 'Français', 'fr/'), ('ar', 'العربية', 'ar/'), ('zh', '中文', 'zh/'), ('hi', 'हिन्दी', 'hi/'), ('ja', '日本語', 'ja/')]
-LOCALE = {'en': 'en_US', 'uk': 'uk_UA', 'de': 'de_DE', 'fr': 'fr_FR', 'ar': 'ar_AR', 'zh': 'zh_CN', 'hi': 'hi_IN', 'ja': 'ja_JP'}
-DIR = {'ar': 'rtl'}
-REC = {'en': 'Recording', 'uk': 'Запис', 'de': 'Aufnahme', 'fr': 'Enregistrement', 'ar': 'التسجيل', 'zh': '原始录音', 'hi': 'रिकॉर्डिंग', 'ja': '元の録音'}
+LANGS = [('en', 'English', ''), ('uk', 'Українська', 'uk/'), ('de', 'Deutsch', 'de/'), ('fr', 'Français', 'fr/'), ('ar', 'العربية', 'ar/'), ('he', 'עברית', 'he/'), ('zh', '中文', 'zh/'), ('hi', 'हिन्दी', 'hi/'), ('ja', '日本語', 'ja/')]
+LOCALE = {'en': 'en_US', 'uk': 'uk_UA', 'de': 'de_DE', 'fr': 'fr_FR', 'ar': 'ar_AR', 'he': 'he_IL', 'zh': 'zh_CN', 'hi': 'hi_IN', 'ja': 'ja_JP'}
+DIR = {'ar': 'rtl', 'he': 'rtl'}
+REC = {'en': 'Recording', 'uk': 'Запис', 'de': 'Aufnahme', 'fr': 'Enregistrement', 'ar': 'التسجيل', 'he': 'הקלטה', 'zh': '原始录音', 'hi': 'रिकॉर्डिंग', 'ja': '元の録音'}
 MODEL_DESC = {
     'ja': {
         'VoXtream3': '80 言語に対応したストリーミング型ゼロショット音声合成。CPU 1 コアでリアルタイム動作（非商用ライセンス）。',
@@ -82,6 +82,19 @@ MODEL_DESC = {
         'Ukrainian TTS': 'نموذج VITS ‏(ESPnet) متعدد المتحدثين لـlada وmykyta وoleksa وtetiana (وdmytro)، مع نبر تلقائي، وحزمة Python تعمل دون اتصال، وبوت Telegram.',
         'Balacoon TTS': 'نموذج JETS متعدد المتحدثين لـlada وmykyta وtetiana (الحزمة تُخرج صمتًا حاليًّا).',
     },
+    'he': {
+        'VoXtream3': 'סינתזת דיבור בהזרמה ללא דוגמאות (zero-shot) ב‑80 שפות, בזמן אמת על ליבת מעבד אחת (רישיון לא מסחרי).',
+        'FireRedTTS3': 'סינתזת דיבור רב-לשונית ללא דוגמאות ב‑24 שפות: שלד Qwen3 וטרנספורמר דיפוזיה על הייצוגים הלטנטיים של RedAE; גם עיצוב קול ועריכת דיבור.',
+        'mova-tts': 'NeuTTS Air שכוונן על כ‑1,460 שעות של אוקראינית; שיבוט קול והגדרות מוכנות של הקולות האלה.',
+        'OmniVoice + LoRA': 'מתאם LoRA אוקראיני למודל OmniVoice לשיבוט ללא דוגמאות, קורא טקסט המסומן בהטעמות.',
+        'HolosTTS': 'סינתזת דיבור אוקראינית מהירה על בסיס פונמות IPA, עם שיבוט קול; PyTorch, ONNX, MLX, Android.',
+        'Higgs Audio v3': 'מודל שפה רב-לשוני מבוסס קודק בגודל 4B, עם שיבוט קול ללא דוגמאות (רישיון לא מסחרי).',
+        'GrainSpeech voices': 'מודלים זעירים שרצים על המכשיר (מודל אקוסטי בן 267 אלף פרמטרים + HiFi-GAN), מודל אחד לכל קול.',
+        'TalkToMe': 'יישום סינתזת דיבור לא מקוון ל‑M5Stack Cardputer Zero ול‑Linux/macOS, עם הקולות של GrainSpeech.',
+        'Piper voices': 'קולות VITS מקומיים ומהירים: lada, mykyta, oleksa, tetiana ומודל מרובה דוברים.',
+        'Ukrainian TTS': 'מודל VITS ‏(ESPnet) מרובה דוברים של lada, mykyta, oleksa ו‑tetiana (וגם dmytro), עם הטעמה אוטומטית; חבילת Python לא מקוונת ובוט Telegram.',
+        'Balacoon TTS': 'מודל JETS מרובה דוברים של lada, mykyta ו‑tetiana (החבילה מפיקה כרגע רק שקט).',
+    },
     'de': {
         'VoXtream3': 'Streaming-Zero-Shot-TTS in 80 Sprachen, Echtzeit auf einem CPU-Kern (nicht kommerzielle Lizenz).',
         'FireRedTTS3': 'Mehrsprachiges Zero-Shot-TTS in 24 Sprachen: Qwen3-Backbone + Diffusion-Transformer über RedAE-Latents; auch Stimmdesign und Sprachbearbeitung.',
@@ -121,15 +134,18 @@ RECV = {
     'ar': ('خلف التسجيلات', 'لادا، إحدى أصوات المدوَّنة، تقرأ في الاستوديو (من قصتها على Instagram، ‏15 ثانية).'),
     'zh': ('录音幕后', '语料库的声音之一 lada 在录音室朗读（摘自她的 Instagram 快拍，15 秒）。'),
     'ja': ('録音の舞台裏', 'コーパスの声のひとり lada がスタジオで朗読している様子（本人の Instagram ストーリーより、15 秒）。'),
+    'he': ('מאחורי ההקלטות', 'lada, אחד הקולות של הקורפוס, מקליטה באולפן (מתוך הסטורי שלה ב‑Instagram,‏ 15 שנ׳).'),
     'hi': ('रिकॉर्डिंग के पीछे', 'कॉर्पस की एक आवाज़ lada स्टूडियो में पढ़ते हुए (उनकी Instagram स्टोरी से, 15 सेकंड)।'),
 }
 # Web fonts per page language (Google Fonts, served with unicode-range subsets); Inter covers Latin and Cyrillic
-FONTS = {'ar': 'family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&', 'zh': 'family=Noto+Sans+SC:wght@400;500;700&',
+FONTS = {'ar': 'family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&', 'he': 'family=Noto+Sans+Hebrew:wght@400;500;600;700&',
+         'zh': 'family=Noto+Sans+SC:wght@400;500;700&',
          'ja': 'family=Noto+Sans+JP:wght@400;500;700&', 'hi': 'family=Noto+Sans+Devanagari:wght@400;500;600;700&'}
 # translations of the paper (paper/i18n/<lang>/main.pdf) and the labels of their links
-TRANSLATED = ['uk', 'de', 'fr', 'ar', 'zh', 'hi', 'ja']
+TRANSLATED = ['uk', 'de', 'fr', 'ar', 'zh', 'hi', 'ja', 'he']
 PAPER_TR = {'uk': ('Стаття (PDF)', 'Англійський оригінал (PDF)'), 'de': ('Artikel (PDF)', 'Englisches Original (PDF)'),
             'fr': ('Article (PDF)', 'Original anglais (PDF)'), 'ar': ('الورقة (PDF)', 'الأصل الإنجليزي (PDF)'),
+            'he': ('מאמר (PDF)', 'המקור באנגלית (PDF)'),
             'zh': ('论文（PDF）', '英文原文（PDF）'), 'hi': ('शोधपत्र (PDF)', 'अंग्रेज़ी मूल (PDF)'),
             'ja': ('論文（PDF）', '英語原文（PDF）')}
 AUTHOR_URL = {
@@ -444,6 +460,50 @@ w2v-bert-v6. Fail: نسبة الجمل التي يتجاوز فيها CER ‏10%
         'lic': """lada وmykyta وoleksa وtetiana: ‏Apache 2.0؛ kateryna: ‏CC BY-NC (الاستخدام التجاري بالاتفاق مع صاحبة
 الصوت، {TG}). تُعرض العينات الصوتية للأنظمة الأخرى لأغراض المقارنة البحثية وفق تراخيص تلك النماذج.""",
     },
+    'he': {
+        'lang': 'he', 'prefix': '../',
+        'title': 'OpenTTS-UK: קורפוס אוקראיני מרובה דוברים, מנוקה ומתויג, לסינתזת דיבור',
+        'desc': ('OpenTTS-UK: ‏24.45 שעות של דיבור אוקראיני מחמישה דוברים ב‑48 קילוהרץ עם סימני הטעמה, '
+                 'חלוקות ללא משפטים משותפים ומדד השוואה לסינתזת דיבור. מאמר, דוגמאות שמע ותוצאות.'),
+        'url': SITE + 'he/',
+        'aff': 'המכון לטכנולוגיות ומערכות מידע של האקדמיה הלאומית למדעים של אוקראינה',
+        'links': [('מאמר (PDF, באנגלית)', '../opentts-uk.pdf'), ('מערך הנתונים ב‑Hugging Face', HF)],
+        'h_abs': 'תקציר',
+        'abs': """אנו מציגים את OpenTTS-UK, קורפוס אוקראיני מרובה דוברים להמרת טקסט לדיבור (TTS), שנבנה מחמישה קולות
+שפורסמו בגלוי (שלושה קולות נשיים ושניים גבריים) הקוראים ספרות יפה אוקראינית. ההקלטות המקוריות, 37.4 שעות
+ב‑23,983 מבעים, פורסמו עם הטקסט כפי שהוא מופיע בספרים, עם שקט ארוך בקצוות, עוצמת קול לא אחידה וללא חלוקות
+להערכה. אנו מתארים תהליך ניקוי שניתן לשחזר: נרמול טקסט מבוסס כללים השומר על מיקום סימני ההטעמה, קיצוץ שקט
+ונרמול עוצמה, סינון אי-התאמות בין טקסט לשמע באמצעות מודל לזיהוי דיבור (ASR), ובדיקה של סימני ההטעמה באמצעות
+מתייג הטעמה. הקורפוס שפורסם מכיל 24.45 שעות דיבור ב‑23,738 מבעים ב‑48 קילוהרץ, עם חלוקות אימון, אימות ומבחן
+שאינן חולקות אף משפט בין דוברים, ולכל מבע הוא מספק את הטקסט המנורמל, את הטקסט עם ההטעמה המילונית, צורה כתובה
+עם ספרות, את הטקסט המקורי, תמליל ASR ואת שיעור שגיאות התווים שלו. כמדד השוואה, אנו מעריכים על חלוקת המבחן מודלים
+פתוחים לשיבוט קול ומודלים תלויי-דובר.""",
+        'h_glance': 'הקורפוס במבט חטוף',
+        'glance': [('24.45 שעות', 'של דיבור ב‑48 קילוהרץ'), ('23,738', 'מבעים'), ('5', 'דוברים (3 נשים, 2 גברים)'),
+                   ('1,198', 'מבעי מבחן, ללא משפטים משותפים')],
+        'h_samples': 'דוגמאות שמע',
+        'samples_note': """שני משפטי מבחן לכל דובר (עם תרגום לעברית), שנבחרו באקראי מבין המשפטים באורך 3–7 שנ׳ (ולא לפי
+איכות). מודלי השיבוט מעתיקים את הקול מהקלטה אחת מחלוקת האימון. *הקולות של GrainSpeech ו‑Ukrainian TTS אומנו על
+ההקלטות האלה, ולכן כבר ראו את משפטי המבחן; GrainSpeech קיים רק עבור mykyta, oleksa ו‑tetiana, ו‑Ukrainian TTS עבור
+כל הדוברים מלבד kateryna.""",
+        'text': 'טקסט', 'na': '—', 'pending': 'בתהליך', 'play': 'השמעה', 'theme': 'מעבר בין מצב בהיר לכהה',
+        'h_models': 'מודלים', 'by': 'מאת', 'g_eval': 'הוערכו במאמר', 'g_built': 'נבנו על בסיס הקולות האלה',
+        'h_results': 'תוצאות מדד ההשוואה',
+        'results_note': """מדדים אוטומטיים על חלוקת המבחן. UTMOS: טבעיות חזויה (1–5). CER: שיעור שגיאות התווים בתמליל
+של w2v‑bert‑v6.‏ Fail: שיעור המשפטים שה‑CER שלהם עולה על 10%. SIM: דמיון הדובר להקלטה של אותו משפט (שתי הקלטות של
+אותו דובר: {same:.3f}; של דוברים שונים: {other:.3f}).""",
+        'sys': 'מערכת', 'b_clone': 'שיבוט קול ללא דוגמאות (zero-shot)', 'b_dep': 'אומנו על ההקלטות האלה (ראו את משפטי המבחן)',
+        'rec_same': 'הקלטות, אותם משפטים', 'n': 'מבעים',
+        'h_figs': 'סטטיסטיקה',
+        'figs': {'hours': 'שעות לפי דובר וחלוקה', 'duration': 'משך המבעים', 'speaking_rate': 'קצב דיבור',
+                 'f0': 'התדר היסודי', 'cer': 'התאמה בין טקסט לשמע (CER)', 'phonemes': 'שכיחות הפונמות',
+                 'phoneme_matrix': 'זוגות של פונמות סמוכות'},
+        'prev': 'האיור הקודם', 'next': 'האיור הבא', 'zoom': 'פתיחה בהגדלה', 'close': 'סגירה',
+        'zhint': 'לחצו על התמונה כדי להגדיל, גללו כדי לנוע בה; Esc לסגירה.',
+        'h_use': 'שימוש', 'h_cite': 'ציטוט', 'h_lic': 'רישיון',
+        'lic': """lada, mykyta, oleksa ו‑tetiana: ‏Apache 2.0; kateryna: ‏CC BY-NC (שימוש מסחרי בתיאום עם
+הקריינית, {TG}). דוגמאות השמע של מערכות אחרות מוצגות לצורך השוואה מחקרית, בכפוף לרישיונות של אותם מודלים.""",
+    },
     'zh': {
         'lang': 'zh', 'prefix': '../',
         'title': 'OpenTTS-UK：经过清洗和标注的多说话人乌克兰语语音合成语料库',
@@ -611,6 +671,7 @@ h2{font-size:22px;margin:44px 0 12px;padding-bottom:6px;border-bottom:1px solid 
 .note{color:var(--mute);font-size:14px}
 .scroll{overflow-x:auto}
 .wide{width:min(1440px,calc(100vw - 32px));position:relative;left:50%;transform:translateX(-50%)}
+[dir=rtl] .wide{left:auto;right:50%;transform:translateX(50%)}
 table{width:100%;font-size:14px}
 table{border:1px solid var(--line);border-radius:8px;border-collapse:separate;border-spacing:0;overflow:hidden}
 th,td{padding:6px 8px;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
@@ -672,12 +733,14 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px;text-align:center}
 .src{display:block}[dir=rtl] .src{text-align:left}[dir=rtl] td.num,[dir=rtl] th.num{direction:ltr;text-align:left;border-right:0;border-left:1px solid var(--line)}[dir=rtl] td.num:last-child,[dir=rtl] th.num:last-child{border-left:0}[dir=rtl] .pl{direction:ltr}pre{text-align:left}
 [lang=ar] body{font-family:"Inter","IBM Plex Sans Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;line-height:1.8}
 [lang=ar] h1,[lang=ar] h2{line-height:1.5}
+[lang=he] body{font-family:"Inter","Noto Sans Hebrew","Arial Hebrew","Segoe UI",Arial,sans-serif;line-height:1.75}
+[lang=he] h1,[lang=he] h2{line-height:1.4}
 [lang=zh] body{font-family:"Inter","Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75}
 [lang=ja] body{font-family:"Inter","Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.8}
 [lang=hi] body{font-family:"Inter","Noto Sans Devanagari","Nirmala UI",Mangal,sans-serif;line-height:1.8}
 h1,h2,h3{text-wrap:balance}[lang=ja] h1,[lang=zh] h1,[lang=ja] h2{word-break:auto-phrase}
 pre,code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-[lang=zh] .tr,[lang=ja] .tr,[lang=ar] .tr{font-style:normal}
+[lang=zh] .tr,[lang=ja] .tr,[lang=ar] .tr,[lang=he] .tr{font-style:normal}
 .thumbs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .thumb{width:84px;height:54px;padding:0;border:2px solid transparent;border-radius:6px;background:#fff;cursor:pointer;overflow:hidden;opacity:.6}
 .thumb img{width:100%;height:100%;object-fit:cover}.thumb.cur,.thumb:hover{opacity:1}.thumb.cur{border-color:var(--acc)}
@@ -693,7 +756,7 @@ main{padding:16px max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area
 h1{font-size:25px;margin-top:20px}h2{font-size:20px;margin-top:36px}
 .langsel select{font-size:16px}
 .glance{grid-template-columns:1fr 1fr;gap:10px}.glance div{padding:12px}.glance b{font-size:21px}.glance span{font-size:13px}
-.wide{width:auto;left:0;transform:none}
+.wide,[dir=rtl] .wide{width:auto;left:0;right:0;transform:none}
 .samples,.samples tbody,.samples tr{display:block}.samples{border:0;overflow:visible}.samples thead{display:none}
 .samples tr{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
 .samples tr:has(.spk){border:0;margin:18px 0 6px;display:block}
@@ -984,6 +1047,7 @@ def sync_sources(repo):
     paper = ROOT / 'paper'
     for f in ('main.tex', 'references.bib', 'tab_tts.tex', 'make_tab_tts.py'):
         cp(paper / f, repo / 'paper' / f)
+    cp(paper / 'i18n/translate_table.py', repo / 'paper/i18n/translate_table.py')
     for f in sorted((paper / 'figures').glob('*.pdf')):
         cp(f, repo / 'paper/figures' / f.name)
     for code in TRANSLATED:
@@ -1070,7 +1134,7 @@ def page(t, res, ids, meta, have):
                 cells.append(f'<td class="note" data-l="{e(dict(names)[k])}">{t["pending"]}</td>')
             else:
                 cells.append(f'<td class="note na" data-l="{e(dict(names)[k])}">{t["na"]}</td>')
-        tl = t['lang'] if t['lang'] in ('de', 'fr', 'ar', 'zh', 'hi', 'ja') else 'en'
+        tl = t['lang'] if t['lang'] in ('de', 'fr', 'ar', 'he', 'zh', 'hi', 'ja') else 'en'
         out.append(f'<tr><td class="txt"><span lang="uk" dir="ltr" class="src">{e(meta[i]["text"])}</span><span class="tr" lang="{tl}" dir="{DIR.get(tl, "ltr")}">{e(TR[i][tl])}</span></td>'
                    + ''.join(cells) + '</tr>')
     out.append('</tbody></table></div>')

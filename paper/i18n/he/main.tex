@@ -1,0 +1,776 @@
+% OpenTTS-UK paper draft -- Hebrew translation. Compile: xelatex main && bibtex main && xelatex main && xelatex main
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+\usepackage[margin=2cm,columnsep=0.7cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont[Scale=0.85]{DejaVu Sans Mono}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
+\raggedbottom
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\captionsetup{skip=4pt}
+% the colon after "טבלה 1" is boxed, so that it is not joined with the number into one LTR run
+\DeclareCaptionLabelSeparator{hecolon}{\mbox{:}\space}
+\captionsetup{labelsep=hecolon}
+
+% placeholders the authors must fill in before submission
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+% ---- language setup (polyglossia loads bidi, so it must come last) ----
+\usepackage{polyglossia}
+\setmainlanguage{hebrew}
+\setotherlanguages{english,ukrainian}
+% Hebrew is not hyphenated (polyglossia uses the nohyphenation patterns for it).
+% TeX ligatures and the hyphen character are switched off for the Hebrew fonts: they break the
+% interchar mechanism below.
+\newfontfamily\hebrewfont[Script=Hebrew,Ligatures=TeXOff,HyphenChar=None]{Noto Serif Hebrew}
+\newfontfamily\hebrewfontsf[Script=Hebrew,Ligatures=TeXOff,HyphenChar=None]{Noto Sans Hebrew}
+\newfontfamily\latinpunct{Liberation Serif}
+
+% Noto Serif/Sans Hebrew contain only Hebrew letters, the space and the hyphen: no digits and no
+% punctuation. Inside Hebrew text, runs of these characters are therefore set in the Latin font via
+% XeTeX interchar tokens (switched on only in Hebrew, off in English and Ukrainian runs).
+\newXeTeXintercharclass\HePunct
+\makeatletter
+\def\he@setpunct#1{\ifx\relax#1\else\XeTeXcharclass`#1=\HePunct\expandafter\he@setpunct\fi}
+\he@setpunct ()[],.;:!?/"'-+=<>*0123456789–—…•‘’“”≥≤±×−→←\relax
+\XeTeXcharclass`\%=\HePunct
+\XeTeXinterchartoks 0 \HePunct={\begingroup\latinpunct}
+\XeTeXinterchartoks 1 \HePunct={\begingroup\latinpunct}
+\XeTeXinterchartoks 2 \HePunct={\begingroup\latinpunct}
+\XeTeXinterchartoks 3 \HePunct={\begingroup\latinpunct}
+\XeTeXinterchartoks 4095 \HePunct={\begingroup\latinpunct}
+\XeTeXinterchartoks \HePunct 0={\endgroup}
+\XeTeXinterchartoks \HePunct 1={\endgroup}
+\XeTeXinterchartoks \HePunct 2={\endgroup}
+\XeTeXinterchartoks \HePunct 3={\endgroup}
+\XeTeXinterchartoks \HePunct 4095={\endgroup}
+\XeTeXinterchartokenstate=1
+\AtBeginDocument{%
+  \csgappto{blockextras@english}{\XeTeXinterchartokenstate=0 }%
+  \csgappto{inlineextras@english}{\XeTeXinterchartokenstate=0 }%
+  \csgappto{blockextras@ukrainian}{\XeTeXinterchartokenstate=0 }%
+  \csgappto{inlineextras@ukrainian}{\XeTeXinterchartokenstate=0 }%
+  \csgappto{blockextras@hebrew}{\XeTeXinterchartokenstate=1 }%
+  \csgappto{inlineextras@hebrew}{\XeTeXinterchartokenstate=1 }}
+\makeatother
+
+% Latin-script material (names, numbers, units, code) as an LTR island in the Latin font
+\DeclareRobustCommand{\E}[1]{\textenglish{#1}}
+% Hebrew text inside an LTR (English) context, e.g. table labels
+\DeclareRobustCommand{\A}[1]{\texthebrew{#1}}
+% parentheses around Hebrew text: the Hebrew fonts have no ( ), and Latin-font parentheses are
+% not mirrored in RTL, so they are placed in visual order. They are boxed so that XeTeX does not
+% merge them with an adjacent punctuation mark (e.g. "),") into one LTR glyph run.
+\DeclareRobustCommand{\pa}[1]{\mbox{\latinpunct)}#1\mbox{\latinpunct(}}
+% double quotes around Hebrew text (boxed for the same reason)
+\DeclareRobustCommand{\q}[1]{\mbox{\latinpunct"}#1\mbox{\latinpunct"}}
+\newcommand{\uk}[1]{\textukrainian{\textit{#1}}}  % Ukrainian example
+\newcommand{\ipa}[1]{\textenglish{/#1/}}          % IPA
+\let\origcitep\citep
+\renewcommand{\citep}[1]{\textenglish{\origcitep{#1}}}
+\setlist[itemize]{label={\latinpunct\textbullet}}
+\setlist[enumerate]{label=\arabic*\mbox{.}}
+\renewcommand{\bibsection}{}
+
+\title{\textbf{\E{OpenTTS-UK}: קורפוס אוקראיני רב־דוברים מנוקה ומתויג\\להמרת טקסט לדיבור}}
+\author{\E{Yehor Smoliakov} \pa{יגור סמוליאקוב}\\[2pt]
+{\small המכון לטכנולוגיות ולמערכות מידע של האקדמיה הלאומית למדעים של אוקראינה}\\
+{\small שדרות אקדמיקה גלושקובה \E{40}, קייב \E{03187}, אוקראינה}\\
+{\small\E{\texttt{egorsmkv@gmail.com}}}\\
+{\small\E{ORCID: \href{https://orcid.org/0000-0002-8272-2095}{0000-0002-8272-2095}}}\\[4pt]
+{\footnotesize טקסט זה תורגם מהמקור האנגלי; בכל מקרה של סתירה, הנוסח האנגלי הוא הקובע.}}
+\date{}
+
+\begin{document}
+% do not break Latin names such as ipa-uk or mova-tts at their hyphen inside Hebrew lines
+\exhyphenpenalty=10000
+\maketitle
+
+\begin{abstract}
+אנו מציגים את \E{OpenTTS-UK}, קורפוס אוקראיני רב־דוברים להמרת טקסט לדיבור \pa{\E{TTS}}, שנבנה מחמישה קולות
+שפורסמו ברישיון פתוח \pa{שלושה קולות נשיים ושניים גבריים} הקוראים ספרות יפה אוקראינית.
+ההקלטות המקוריות, \E{37.4} שעות ב־\E{23,983} מבעים, פורסמו עם הטקסט כפי שהוא מופיע בספרים
+\pa{קווי דיאלוג, כתיב ישן}, עם קטעי שקט ארוכים בקצוות, עוצמה נשמעת לא אחידה וללא חלוקה לצורכי הערכה.
+אנו מתארים תהליך ניקוי הניתן לשחזור: נרמול טקסט מבוסס כללים השומר על מיקום סימני ההטעמה,
+קיצוץ שקט ונרמול עוצמה, וסינון אי־התאמות בין הטקסט לשמע באמצעות מודל לזיהוי דיבור אוטומטי
+\pa{\E{ASR}}.
+הקורפוס המשוחרר מכיל \E{24.45} שעות דיבור ב־\E{23,738} מבעים בקצב דגימה של \E{48~kHz}, עם קבוצות אימון, אימות
+ומבחן שאף משפט אינו משותף להן בין דוברים, ומספק לכל מבע את הטקסט המנורמל, את הטקסט עם הטעמה מילונית,
+צורה כתובה עם ספרות, את הטקסט המקורי, תמליל \E{ASR} ואת שיעור שגיאות התווים שלו.
+אנו מדווחים על התכונות האקוסטיות, הפרוזודיות והפונטיות של הקורפוס, כולל ניתוח של כיסוי זוגות הפונמות,
+ודנים במגבלותיו לצורכי סינתזת דיבור.
+כאמת מידה, אנו מעריכים על קבוצת המבחן שישה מודלים פתוחים לשיבוט קול ושתי קבוצות של מודלים תלויי־דובר:
+מודלי השיבוט הטובים ביותר מגיעים לציון \E{MOS} חזוי \pa{\E{UTMOS}} של \E{3.96} \pa{\E{HolosTTS}} ולשיעור שגיאות
+תווים \pa{\E{CER}} של \E{0.8\%} \pa{\E{OmniVoice}}, ועוקפים את ההקלטות עצמן ב־\E{UTMOS}.
+הקורפוס, קוד העיבוד והאיורים זמינים בחינם ב־\E{Hugging Face}, ודוגמאות שמע של המערכות שהוערכו זמינות
+בכתובת \E{\url{https://egorsmkv.github.io/opentts-paper/}}.
+\end{abstract}
+
+\section{מבוא}
+
+מערכות \E{TTS} עצביות כגון \E{Tacotron~2} \citep{shen2018tacotron2}, \E{FastSpeech~2} \citep{ren2021fastspeech2}
+ו־\E{VITS} \citep{kim2021vits} מפיקות דיבור טבעי כאשר הן מאומנות על כמה שעות עד כמה עשרות שעות של דיבור
+נקי, המוקלט באופן עקבי מפי דובר יחיד ומלווה בתמליל מדויק.
+קורפוסים מסוג זה זמינים לאנגלית, למשל \E{LJ Speech} \citep{ito2017lj}, ולמספר הולך וגדל של שפות אחרות
+\citep{park2019css10,mussakhojayeva2021kazakhtts,mussakhojayeva2022kazakhtts2}, אך המשאבים לאוקראינית
+עדיין דלים.
+
+קהילת הקוד הפתוח האוקראינית פרסמה חמישה קולות של דובר יחיד, שבהם קריינים מקצועיים קוראים ספרות יפה
+\citep{uk_tts_datasets}.
+הקולות משמשים במערכות \E{TTS} פתוחות \pa{\E{lada} ב־\E{Piper} \citep{piper}; \E{lada}, \E{mykyta} ו־\E{tetiana}
+ב־\E{Balacoon} \citep{balacoon_uk}}, ומאוחר יותר קובצו למערך נתונים אחד ב־\E{Hugging Face} \citep{opentts_uk}.
+אולם האוסף לא היה מוכן לשימוש כקורפוס לאימון ולהערכה:
+\begin{itemize}\setlength\itemsep{0pt}
+  \item הטקסטים נאמנים לטיפוגרפיה של הספרים: \E{45\%} מהם מתחילים בקו דיאלוג, והערות המחבר מופרדות
+        בקווים שאינם נקראים;
+  \item \E{32--45\%} מהשמע של ארבעה מהקולות הם שקט בקצוות הקבצים;
+  \item חציון העוצמה הנשמעת של הקולות נע בין \E{−37} ל־\E{−20~LUFS};
+  \item חלק מההקלטות קטועות או אינן תואמות את הטקסט שלהן;
+  \item לא היו קבוצות אימות או מבחן, ואותם משפטים נקראים בידי כמה דוברים.
+\end{itemize}
+
+מאמר זה מתאר את \E{OpenTTS-UK}, הגרסה המנוקה והמתויגת של אוסף זה. תרומותינו הן:
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item קורפוס \E{TTS} אוקראיני של \E{24.45} שעות וחמישה דוברים בקצב דגימה של \E{48~kHz}, עם קבוצות אימון,
+        אימות ומבחן זרות ברמת המשפט ומשותפות לכל הדוברים;
+  \item תהליך ניקוי הניתן לשחזור \pa{נרמול טקסט, קיצוץ שקט, נרמול עוצמה וסינון מבוסס \E{ASR}}, המשוחרר
+        יחד עם הקורפוס;
+  \item תיוגים ברמת המבע: טקסט מנורמל, טקסט עם הטעמה מילונית, צורה כתובה עם ספרות, הטקסט המקורי,
+        תמליל \E{ASR} ושיעור שגיאות התווים שלו \pa{\E{CER}};
+  \item ניתוח של הקורפוס: משך, קצב דיבור, תדר יסודי, התאמה בין טקסט לשמע וכיסוי של פונמות ושל זוגות
+        פונמות;
+  \item אמת מידה של שישה מודלי \E{TTS} פתוחים לשיבוט קול ושל שתי קבוצות של מודלים תלויי־דובר על קבוצת המבחן,
+        במדדים אוטומטיים
+        \pa{סעיף~\ref{sec:experiments}}.
+\end{enumerate}
+
+המשך המאמר בנוי כך. סעיף~\ref{sec:related} סוקר משאבים קשורים.
+סעיף~\ref{sec:corpus} מתאר את הקלטות המקור ואת תהליך הניקוי, וסעיף~\ref{sec:stats} את הקורפוס המתקבל.
+סעיף~\ref{sec:phonetic} מנתח את הכיסוי הפונטי שלו.
+סעיף~\ref{sec:experiments} מציג את ניסויי סינתזת הדיבור, סעיף~\ref{sec:limitations} את המגבלות,
+וסעיף~\ref{sec:conclusion} חותם את המאמר.
+
+\section{עבודות קודמות}
+\label{sec:related}
+
+\paragraph{קורפוסי \E{TTS} של דובר יחיד.}
+\E{LJ Speech} \citep{ito2017lj}, כ־\E{24} שעות של דובר אנגלית יחיד הקורא ספרות עיון, קבע את המתכונת שרוב
+קורפוסי ה־\E{TTS} הפתוחים הולכים בעקבותיה: מבעים קצרים, דובר יחיד ותמליל מדויק.
+\E{CSS10} \citep{park2019css10} ומערך הנתונים \E{M-AILABS} \citep{mailabs2019} הרחיבו מתכונת זו לשפות נוספות
+באמצעות הקלטות של ספרי שמע.
+\E{KazakhTTS} \citep{mussakhojayeva2021kazakhtts} ו־\E{KazakhTTS2} \citep{mussakhojayeva2022kazakhtts2} מראים
+כיצד בונים ומתעדים קורפוס ייעודי לשפה דלת משאבים; אנו הולכים בעקבות המבנה של האחרון.
+
+\paragraph{ארכיטקטורות \E{TTS} ודרישות הנתונים שלהן.}
+מערכות \E{TTS} עדכניות מתחלקות לשלושה כיוונים.
+מודלי שפה מבוססי קודק מייצגים דיבור כאסימונים של קודק שמע עצבי \citep{defossez2023encodec} ומחוללים אותם
+באופן אוטורגרסיבי בעזרת טרנספורמר, שלעתים קרובות מאותחל ממודל שפה גדול טקסטואלי
+\citep{wang2023valle,ye2025llasa}; הם משבטים קול מתוך שניות ספורות של שמע ייחוס.
+מודלים לא־אוטורגרסיביים מחוללים את המבע כולו באמצעות התאמת זרימה \pa{\E{flow matching}} או דיפוזיה
+\citep{le2023voicebox,mehta2024matcha,eskimez2024e2tts,chen2024f5tts} או באמצעות חיזוי אסימונים ממוסכים
+\citep{wang2025maskgct}; \E{F5-TTS}, למשל, קורא תווים ישירות, ללא פונמות וללא מיישר חיצוני.
+מערכות היברידיות משלבות מודל אוטורגרסיבי של אסימונים סמנטיים עם מפענח אקוסטי מבוסס התאמת זרימה
+\citep{anastassiou2024seedtts,du2024cosyvoice2}.
+מודלים אלה מאומנים מראש על אלפי עד מאות אלפי שעות של דיבור רב־דוברים, כמות שאינה זמינה לרוב השפות;
+לאוקראינית, מודל פתוח מסוג זה התקבל בכוונון עדין של \E{NeuTTS Air} \citep{neutts_air} על כ־\E{1,460} שעות
+\citep{mova_tts}.
+מודלים קטנים של דובר יחיד או של דוברים מרובים, כגון \E{VITS} \citep{kim2021vits} ו־\E{StyleTTS~2}
+\citep{li2023styletts2}, עדיין מאומנים מאפס על קורפוסים בגודל של \E{OpenTTS-UK}.
+בשני השימושים, הקלטות נקיות עם תמלילים מדויקים ודוברים ידועים חשובות יותר מהיקף הנתונים: הן משמשות
+נתונים לכוונון עדין, הנחיות קוליות \pa{\E{voice prompts}} וקבוצות ייחוס להערכה.
+
+\paragraph{משאבי דיבור אוקראיניים.}
+קורפוסים רב־לשוניים כגון \E{Common Voice} \citep{ardila2020common}, \E{FLEURS} \citep{conneau2023fleurs}
+ו־\E{EuroSpeech} \citep{pfisterer2025eurospeech} כוללים אוקראינית, וכך גם קורפוסי \E{ASR} אוקראיניים של דיבור
+משודר \citep{voa_uk} ושל הקלטות ניבים \citep{ukr_dialects}. הם מוקלטים בידי דוברים רבים בתנאים לא מבוקרים
+ואינם מתאימים לאימון מערכות \E{TTS}.
+אוספים גדולים של ספרי שמע \citep{audiobooks_xxl} פולחו למקטעים, שופרו ותומללו אוטומטית לצורכי \E{TTS}
+\citep{audiobooks_24khz}; הם מציעים אלפי שעות, אך עם תמלילים ממוחשבים וללא תיוג הטעמה.
+
+קורפוסי \E{TTS} אוקראיניים עם דוברים אנושיים שפורסמו ברישיון פתוח מעטים, וכמעט כולם של דובר יחיד
+\pa{טבלה~\ref{tab:related}}.
+הגדול שבהם הוא קורפוס בקצב דגימה של \E{24~kHz} של דובר גבר יחיד \citep{filatov24000}, שפורסם בגרסה מתוקנת
+עם הטעמה מילונית שנבדקה, תעתיקי \E{IPA} ובדיקה מבוססת \E{ASR} של כל תמליל \citep{serhiy_stressed}; אותו טיפול
+יושם מאוחר יותר על שלושה מהקולות שבהם נעשה שימוש כאן \citep{opentts_stressed}.
+קורפוסים אחרים מפולחים מקריינות של ספרי שמע עם תמלילי \E{Whisper} בקצב של \E{16~kHz} \citep{pani_nina},
+או מכילים דיבור הבעתי בסגנון סרטי אנימציה של דובר יחיד לשימוש לא מסחרי \citep{expressive_uk}.
+כיוון נוסף של עבודות משתמש בדיבור סינתטי, למשל \E{2.3} שעות שחוללו באמצעות שירות \E{TTS} מסחרי
+\citep{elevenlabs_uk}.
+חמשת הקולות שבהם נעשה שימוש בעבודה זו פורסמו כל אחד בנפרד \citep{uk_tts_datasets,lada_zenodo} עם טקסטים
+מספרות יפה שבנחלת הכלל ומספרות מתורגמת \citep{uk_tts_text}.
+קטלוג שמתחזקת הקהילה של משאבים לזיהוי ולסינתזה של דיבור אוקראיני \citep{speech_recognition_uk} מונה את
+מערכות ה־\E{TTS} שנבנו עליהם, ובהן מודלי \E{RAD-TTS} של \E{lada}, \E{tetiana} ו־\E{mykyta}, הקולות של
+\E{Balacoon} \citep{balacoon_uk}, מודלי \E{StyleTTS~2} ו־\E{P-Flow} והקול של \E{lada} ב־\E{Piper} \citep{piper},
+וכן מודלים שאומנו על נתונים אחרים, למשל \E{MMS-TTS} \citep{mms_tts_ukr}; הוא מרכז גם את מודלי ההטעמה
+האוקראיניים, את ממירי הגרפמה־לפונמה ואת מנרמלי הטקסט שבהם משתמשות מערכות כאלה.
+\E{OpenTTS-UK} נבדל מהקורפוסים שלעיל בכך שהוא משלב כמה דוברים משני המינים בקצב דגימה של \E{48~kHz}
+עם הטעמה שנבדקה בידי אדם, חלוקה משותפת הזרה ברמת המשפט ותיוגי איכות ברמת המבע.
+
+\begin{table}[t]
+\centering\small
+\caption{קורפוסי \E{TTS} אוקראיניים פתוחים עם דוברים אנושיים. הגדלים כפי שדווחו בידי מחבריהם.}
+\label{tab:related}
+\setlength\tabcolsep{3pt}
+\begin{english}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrl}
+\toprule
+\A{קורפוס} & \A{דוברים} & \A{מבעים} & \A{קצב דגימה} & \A{הטעמה} \\
+\midrule
+filatov\_24000 \citep{filatov24000} & 1 & 48.6k & 24k & -- \\
+Serhiy \citep{serhiy_stressed} & 1 & 47.8k & 22k & \A{נבדקה} \\
+Pani Nina \citep{pani_nina} & 1 & -- & 16k & -- \\
+Expressive \citep{expressive_uk} & 1 & 5.5k & -- & -- \\
+OpenTTS-UK \A{\pa{עבודה זו}} & 5 & 23.7k & 48k & \A{נבדקה} \\
+\bottomrule
+\end{tabular}}
+\end{english}
+\end{table}
+
+\section{בניית הקורפוס}
+\label{sec:corpus}
+
+\subsection{הקלטות המקור}
+
+הקורפוס נבנה מחמשת הקולות של מערכי הנתונים \E{Open Source Ukrainian TTS} \citep{uk_tts_datasets},
+כפי שקובצו בגרסה~\E{1} של מערך הנתונים ב־\E{Hugging Face} \citep{opentts_uk}.
+טבלה~\ref{tab:speakers} מפרטת את הדוברים.
+כל קריין קרא משפטים מתוך ספרות יפה אוקראינית \pa{קלסיקה אוקראינית מקורית ותרגומים, למשל של
+\E{A.~Dumas}}, משפט אחד בכל קובץ.
+כל הדוברים הקליטו במיקרופוני אולפן, וכולם נתנו את הסכמתם לפרסום ההקלטות.
+ההקלטות פורסמו כקובצי \E{Opus} בקצב דגימה של \E{48~kHz} עם תמליל ועם גרסה של התמליל הכוללת סימני הטעמה
+מילונית.
+סימני ההטעמה הוצבו תחילה בידי מודל הטעמה אוטומטי, ולאחר מכן מורה ללשון האוקראינית בדקה ותיקנה אותם.
+
+\begin{table}[t]
+\centering\small
+\caption{הדוברים ב־\E{OpenTTS-UK}. השעות והמבעים הם של המהדורה המקורית, לפני הניקוי.}
+\label{tab:speakers}
+\begin{english}
+\begin{tabular}{llrrl}
+\toprule
+\A{דובר} & \A{מגדר} & \A{מבעים} & \A{שעות} & \A{רישיון} \\
+\midrule
+kateryna & \A{נקבה} & 1,803 & 2.84 & CC BY-NC \\
+lada     & \A{נקבה} & 6,962 & 10.62 & Apache 2.0 \\
+mykyta   & \A{זכר}  & 6,436 & 9.15 & Apache 2.0 \\
+oleksa   & \A{זכר}  & 3,555 & 6.22 & Apache 2.0 \\
+tetiana  & \A{נקבה} & 5,227 & 8.57 & Apache 2.0 \\
+\midrule
+\A{סה״כ}  &        & 23,983 & 37.40 & \\
+\bottomrule
+\end{tabular}
+\end{english}
+\end{table}
+
+\subsection{נרמול טקסט}
+
+הטקסטים נשמרים כפי שנקראו, כולל הכתיב הישן או האזורי של חלק מהספרים, אך מוסכמות טיפוגרפיות שאינן
+נהגות מוסרות.
+הכללים מוחלים באופן זהה על הטקסט הרגיל ועל הטקסט המוטעם: הטקסט המוטעם מנורמל ללא סימני ההטעמה שלו,
+והסימנים מוחזרים אחרי אותן אותיות, שכן אף כלל אינו מוסיף או מסיר אות.
+\begin{itemize}\setlength\itemsep{0pt}
+  \item \textbf{קווי דיאלוג} מוסרים, הן בתחילת המבע \pa{\E{10,867} מבעים} והן סביב הערות המחבר:
+        \uk{— Так, — відповів Атос, — він…} הופך ל־\uk{Так, відповів Атос, він…}.
+        קו בין שתי מילים \pa{\uk{шабля — чоловіча сила}} נשמר; ב־\E{582} מבעים נותר קו אחד כזה.
+  \item \textbf{ריווח ופיסוק}: רווחים לפני סימני פיסוק מוסרים ורווחים חסרים אחרי פסיקים מתווספים,
+        \uk{,.} הופך ל־\uk{.}, \uk{!?} הופך ל־\uk{?!}, פיסוק סופי מתווסף היכן שהוא חסר, והאות הראשונה
+        הופכת לאות רישית \pa{\E{47} מבעים הם קטעי משפטים המתחילים באות קטנה}.
+  \item \textbf{מילים}: מיליות שהודבקו בכתיב הישן מופרדות \pa{\uk{Невжеж} \E{←} \uk{Невже ж},
+        \uk{Алеж} \E{←} \uk{Але ж}}, ומקפים שאבדו בטקסטי המקור משוחזרים לפי רשימה קבועה
+        \pa{\uk{все таки} \E{←} \uk{все-таки}, \uk{зпоміж} \E{←} \uk{з-поміж}}.
+  \item \textbf{סימני הטעמה}: סימנים שהוצבו על עיצורים וסימנים כפולים מוסרים. מילים עם יותר מסימן אחד
+        \pa{גרסאות הטעמה והומוגרפים, למשל \uk{ма́бу́ть}} מאבדות את סימניהן, שכן לא ניתן לקבוע את הקריאה
+        מתוך הטקסט; \E{9.6\%} מהמילים הרב־הברתיות נותרות ללא סימן.
+  \item \textbf{בדיקת הטעמה}: לאחר מכן הסימנים נבדקים בעזרת המתייג \E{naholos} \citep{naholos}, מקודד \E{ByT5}
+        הנותן ציון לכל תנועה במשפט; פונקציית \E{softmax} על פני התנועות של מילה נותנת את ההסתברות של
+        כל מיקום הטעמה. המתייג מסכים עם \E{98.0\%} מהסימנים. מוחלים רק שינויים שהם כמעט ודאיים
+        \pa{הסתברות של \E{0.99} לפחות}: \E{273} סימנים מוזזים היכן שגם המילון \E{ukrainian-word-stress} מתיר
+        רק את ההטעמה של המתייג \pa{\uk{засто́гнав} \E{←} \uk{застогна́в}}, ו־\E{6,673} סימנים מתווספים
+        למילים לא מסומנות, בעיקר שמות וכינויי גוף \pa{\uk{д'Артанья́н}, \uk{її́}}. המתייג שוגה בביטחון
+        במילה \uk{йому} \pa{\uk{йо́му}}; מילה זו, \uk{його} וההומוגרף \uk{тому} נותרות ללא שינוי. \E{3.2\%}
+        מהמילים הרב־הברתיות נותרות לא מסומנות, וכ־\E{1,650} סימנים שהמתייג חולק עליהם, בעיקר הומוגרפים,
+        שמות וצורות ניביות, נותרים לבדיקה ידנית.
+\end{itemize}
+בסך הכול, \E{11,172} מתוך \E{23,738} הטקסטים המשוחררים \pa{\E{47\%}} שונים מהמקור; המקור נשמר בשדה
+נפרד.
+
+\paragraph{צורה כתובה.}
+הטקסטים אינם מכילים ספרות: מספרים, שעות ויחידות מידה כתובים במילים, כפי שנקראו.
+עבור מודלים שאמורים ללמוד לקרוא טקסט כתוב, אנו מוסיפים צורה כתובה המופקת בנרמול טקסט הפוך באמצעות
+דקדוקי ה־\E{WFST} של \E{ukrainian-itn} \citep{ukrainian_itn}
+\pa{\uk{О десятій} \E{←} \uk{О 10-й}, \uk{п'ять хвилин} \E{←} \uk{5 хв}}.
+מעל הדקדוקים מוחלים שני תיקונים: שינויי רישיות במילים שהדקדוק אינו משכתב מבוטלים, וצירופים שהדקדוק
+קורא באופן שגוי או מציג בצורה לא שגרתית נשארים כמילים \pa{\uk{другого дня} \q{למחרת}, שנקרא כ־\uk{14:00};
+\uk{півгодини} \E{←} \uk{0.5 год}; שמות מספר קיבוציים כגון \uk{десятьох}}.
+ל־\E{283} מבעים יש צורה כתובה השונה מהטקסט.
+
+\subsection{עיבוד שמע}
+
+כל קובץ מפוענח לשמע מונו בקצב דגימה של \E{48~kHz} ומעובד כך:
+\begin{itemize}\setlength\itemsep{0pt}
+  \item \textbf{קיצוץ שקט.} דיבור מזוהה כמסגרות של \E{10~ms} שהאנרגיה שלהן נמצאת בטווח של \E{40~dB} מהמסגרת
+        הרועשת ביותר בקובץ. כל מה שלפני מסגרת הדיבור הראשונה ואחרי האחרונה נחתך, למעט \E{0.15~s}.
+        לפני הקיצוץ, חציון השקט בתחילת הקובץ לכל קול היה \E{0.35--1.57~s}, וחציון השקט בסופו
+        \E{0.60--2.00~s}.
+  \item \textbf{הפסקות ארוכות.} הפסקות ארוכות מ־\E{2~s} בתוך מבע מקוצרות ל־\E{0.75~s}, עם עמעום הדרגתי של
+        \E{5~ms} \pa{\E{95} קבצים, רובם של \E{kateryna}}.
+  \item \textbf{עוצמה נשמעת.} העוצמה הנשמעת המשולבת \citep{itu1770}, הנמדדת באמצעות \E{pyloudnorm}
+        \citep{steinmetz2021pyloudnorm}, מנורמלת ל־\E{−20~LUFS}, ושיא הדגימה מוגבל ל־\E{−1~dBFS}.
+        \E{1,492} קבצים שקטים מגיעים למגבלת השיא ונותרים מתחת לערך היעד.
+  \item \textbf{קידוד.} הקבצים מקודדים מחדש ב־\E{Opus} \citep{valin2012opus} בקצב של \E{64~kbit/s}
+        \pa{המקור השתמש ב־\E{40--130~kbit/s}, בהתאם לקול}. שני קובצי סטריאו הוסרו.
+\end{itemize}
+במדגם של \E{100} קבצים \pa{\E{20} לכל קול}, הספקטרום מגיע עד כ־\E{20~kHz}, גבול הפס המלא של \E{Opus},
+ולכן קצב הדגימה של \E{48~kHz} אמיתי ואינו תוצאה של דגימת־יתר מקצב נמוך יותר.
+
+\subsection{סינון מבוסס זיהוי דיבור}
+
+כל קובץ תומלל לפני העיבוד ואחריו באמצעות \E{w2v-bert-v6} \citep{w2vbert_v6}, מודל \E{Wav2Vec2-BERT}
+\citep{chung2021w2vbert} שאומן בשיטת \E{CTC} \citep{graves2006ctc} לאוקראינית, לרוסית ולאנגלית, בפענוח חמדני.
+הטקסט והתמליל מושווים לאחר המרה לאותיות קטנות והסרת סימני פיסוק וגרשים; ספרות בתמליל נכתבות
+במילים.
+אנו מחשבים את שיעור שגיאות התווים, כלומר את מרחק לוונשטיין \citep{levenshtein1966} בין השניים מחולק באורך
+הטקסט, ומתוך היישור את מספר אותיות הטקסט החסרות בתחילת התמליל ובסופו.
+
+מבע מוסר אם שיעור שגיאות התווים שלו עולה על \E{0.25} בשני התמלילים, או אם חסרות חמש אותיות או יותר
+באחד מקצותיו של אחד התמלילים.
+הכלל הראשון מסיר הקלטות שאינן תואמות את הטקסט שלהן \pa{\E{191} מבעים; למשל, הצחוק במשפט \uk{Ха, ха, ха! —
+засміялася вона} אינו מופיע בשמע}; הדרישה ששני התמלילים ייכשלו שומרת מבעים שבהם שגיאת תמלול
+בודדת מנפחת את שיעור השגיאות.
+הכלל השני מסיר הקלטות שנקטעו כבר במהדורה המקורית \pa{\E{52} מבעים}; במקרים אלה תמליל ה־\E{ASR}
+מסתיים בדרך כלל באמצע מילה.
+העיבוד לא פגע בזיהוי: על פני כל \E{23,983} המבעים, שיעור שגיאות התווים הממוצע הוא \E{0.0194} לפני העיבוד
+ו־\E{0.0188} אחריו. ב־\E{12} מבעים חסרו אותיות באחד הקצוות רק לאחר העיבוד; ברובם ההקלטה המקורית
+הייתה קטועה כבר מלכתחילה, ואלה שבהם חסרות חמש אותיות או יותר מוסרים בידי הכלל השני.
+טבלה~\ref{tab:cleaning} ואיור~\ref{fig:cleaning} מסכמים את השפעת הניקוי.
+רשימת המבעים שהוסרו וסיבת ההסרה משוחררת יחד עם הקורפוס.
+
+\begin{table}[t]
+\centering\small
+\caption{מבעים שהוסרו, לפי דובר וסיבה.}
+\label{tab:cleaning}
+\begin{english}
+\begin{tabular}{lrrrr}
+\toprule
+\A{דובר} & \A{אי־התאמה} & \A{קטוע} & \A{סטריאו} & \A{סה״כ} \\
+\midrule
+kateryna & 47 & 2 & -- & 49 \\
+lada     & 29 & 3 & -- & 32 \\
+mykyta   & 31 & 31 & 2 & 64 \\
+oleksa   & 67 & 11 & -- & 78 \\
+tetiana  & 17 & 5 & -- & 22 \\
+\midrule
+\A{סה״כ}  & 191 & 52 & 2 & 245 \\
+\bottomrule
+\end{tabular}
+\end{english}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cleaning.pdf}
+\caption{שעות לכל דובר במהדורה המקורית \pa{\E{37.4~h} בסך הכול}, לאחר קיצוץ השקט \pa{\E{24.6~h}} ולאחר
+הסינון מבוסס ה־\E{ASR} \pa{\E{24.5~h}}.}
+\label{fig:cleaning}
+\end{figure}
+
+\subsection{חלוקות}
+
+חמשת הדוברים קוראים במידה רבה את אותם משפטים: הקורפוס מכיל \E{9,413} משפטים שונים, מהם \E{1,633}
+נקראים בידי דובר אחד, \E{3,322} בידי שניים, \E{3,117} בידי שלושה, \E{1,183} בידי ארבעה ו־\E{158} בידי כל
+החמישה; \E{565} משפטים נקראים יותר מפעם אחת בידי אותו דובר.
+חלוקה נפרדת של כל דובר הייתה מכניסה אפוא משפטים מקבוצת המבחן של דובר אחד לקבוצת האימון של דובר אחר.
+לכן אנו משייכים כל משפט, המזוהה לפי אותיותיו באותיות קטנות, לחלוקה באמצעות פונקציית גיבוב: \E{5\%} למבחן,
+\E{5\%} לאימות ו־\E{90\%} לאימון.
+השיוך זהה לכל הדוברים, כך שאף משפט מקבוצת מבחן או אימות אינו מופיע בקבוצת אימון כלשהי, וכל דובר מקבל
+\E{4.8--5.7\%} מהמבעים שלו בכל אחת משתי הקבוצות השמורות.
+החפיפה גם הופכת את הקורפוס למקביל בחלקו, ואפשר לנצל זאת להשוואת דוברים על טקסט זהה.
+
+\subsection{פורמט}
+
+הקורפוס מופץ כקובצי \E{Parquet}, קובץ אחד לכל דובר וחלוקה, כשהשמע משובץ בהם, וניתן לטעון אותו באמצעות
+הספרייה \E{\texttt{datasets}} של \E{Hugging Face}.
+לכל מבע יש השדות \E{\texttt{audio}} \pa{בתי \E{Opus} ושם הקובץ המקורי}, \E{\texttt{text}},
+\E{\texttt{text\_stressed}}, \E{\texttt{text\_itn}}, \E{\texttt{text\_original}}, \E{\texttt{duration}},
+\E{\texttt{asr\_text}} ו־\E{\texttt{cer}}.
+
+\section{סטטיסטיקות הקורפוס}
+\label{sec:stats}
+
+טבלה~\ref{tab:stats} מציגה את היקף הקורפוס לכל דובר, ואיור~\ref{fig:hours} את חלוקתו לקבוצות.
+המבעים קצרים: \E{3.7~s} ו־\E{7} מילים בממוצע, ולכל היותר \E{10.6~s} ו־\E{18} מילים
+\pa{איור~\ref{fig:duration}}.
+אוצר המילים כולל \E{14,811} צורות מילה שונות מתוך \E{167,440} מילים.
+
+\begin{table*}[t]
+\centering\small
+\caption{\E{OpenTTS-UK} לאחר הניקוי. משכים בשניות; המילים נספרות על הטקסט המנורמל.}
+\label{tab:stats}
+\begin{english}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+\multirow{2}{*}{\A{דובר}} & \multicolumn{3}{c}{\A{מבעים}} & \multirow{2}{*}{\A{שעות}} & \multicolumn{3}{c}{\A{משך, שניות}} & \multicolumn{3}{c}{\A{מילים}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+ & \A{אימון} & \A{אימות} & \A{מבחן} & & \A{ממוצע} & \A{מינימום} & \A{מקסימום} & \A{סה״כ} & \A{ממוצע} & \A{ייחודיות} \\
+\midrule
+kateryna & 1,554 & 100 & 100 & 1.88 & 3.85 & 0.98 & 8.45 & 12,488 & 7.1 & 4,555 \\
+lada     & 6,205 & 383 & 342 & 5.88 & 3.05 & 0.93 & 6.30 & 48,247 & 7.0 & 11,175 \\
+mykyta   & 5,717 & 330 & 325 & 7.69 & 4.35 & 1.14 & 10.64 & 44,404 & 7.0 & 10,755 \\
+oleksa   & 3,126 & 183 & 168 & 3.90 & 4.04 & 1.04 & 9.47 & 24,885 & 7.2 & 7,478 \\
+tetiana  & 4,664 & 278 & 263 & 5.11 & 3.53 & 0.98 & 8.22 & 37,416 & 7.2 & 9,932 \\
+\midrule
+\A{סה״כ}  & 21,266 & 1,274 & 1,198 & 24.45 & 3.71 & 0.93 & 10.64 & 167,440 & 7.1 & 14,811 \\
+\bottomrule
+\end{tabular}
+\end{english}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/hours.pdf}
+\caption{שעות דיבור לכל דובר ולכל קבוצה; האורך הכולל של כל עמודה מצוין בקצה שלה.}
+\label{fig:hours}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/duration.pdf}
+\caption{התפלגות משך המבעים לכל דובר \pa{תאים של \E{0.25~s}}, לאחר הקיצוץ; בכל קצה נשמרות \E{0.15~s} של
+שקט. קו אנכי: חציון.}
+\label{fig:duration}
+\end{figure}
+
+\paragraph{קצב דיבור.}
+אנו מודדים את הקצב כמספר הפונמות \pa{סעיף~\ref{sec:phonetic}} מחולק במשך
+\pa{איור~\ref{fig:rate}}. החציונים נעים בין \E{7.7} פונמות לשנייה \pa{\E{mykyta}} ל־\E{10.7} פונמות לשנייה
+\pa{\E{lada}}.
+מאחר שהמשכים כוללים \E{0.15~s} של שקט בכל קצה, הקצב של מבעים קצרים מוערך מעט בחסר.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/speaking_rate.pdf}
+\caption{קצב הדיבור לכל דובר: מספר הפונמות לפי \E{ipa-uk} מחולק במשך המבע. תיבה: רבעונים; קו ותווית:
+חציון; שפמים: \E{1.5 IQR}; ערכים חריגים אינם מוצגים.}
+\label{fig:rate}
+\end{figure}
+
+\paragraph{תדר יסודי.}
+ה־\E{F0} חולץ לכל מבע באמצעות האלגוריתמים \E{DIO} ו־\E{StoneMask} של \E{WORLD} \citep{morise2016world}
+\pa{מסגרות של \E{10~ms}, טווח חיפוש \E{60--500~Hz}}.
+איור~\ref{fig:f0} מציג את התפלגותו על פני המסגרות הקוליות; החציונים הם \E{188~Hz} \pa{\E{kateryna}},
+\E{289~Hz} \pa{\E{lada}}, \E{114~Hz} \pa{\E{mykyta}}, \E{121~Hz} \pa{\E{oleksa}} ו־\E{189~Hz} \pa{\E{tetiana}}.
+הזנב התחתון של \E{kateryna}, סביב מחצית מהחציון שלה, הוא בחלקו קול חורק \pa{\E{creaky voice}} בסופי צירופים
+ובחלקו שגיאות אוקטבה; האלגוריתם \E{Harvest} של \E{WORLD} נתן את אותם חציונים וזנב דומה על מדגם של מבעים.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/f0.pdf}
+\caption{התפלגות ה־\E{F0} על פני מסגרות קוליות של \E{10~ms} לכל דובר \pa{\E{WORLD DIO + StoneMask}, סולם
+לוגריתמי}. קו אנכי: חציון.}
+\label{fig:f0}
+\end{figure}
+
+\paragraph{התאמה בין טקסט לשמע.}
+איור~\ref{fig:cer} מציג את שיעור שגיאות התווים של תמליל ה־\E{ASR} של השמע המשוחרר.
+ב־\E{60--75\%} מהמבעים התמליל זהה לטקסט, וב־\E{89--94\%} מהם שיעור שגיאות התווים הוא לכל היותר \E{0.05}.
+במבעים שנבדקו ידנית, ההבדלים שנותרו נבעו בעיקר ממודל ה־\E{ASR} \pa{כתיב ישן, שמות זרים כגון
+\uk{Д'Артаньян}, קריאות קצרות} ולא מההקלטות.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cer.pdf}
+\caption{שיעור שגיאות התווים של תמליל \E{w2v-bert-v6} ביחס לטקסט \pa{בהתעלמות מרישיות, מפיסוק ומגרשים},
+כשיעור מהמבעים לכל דובר; התווית מציינת את שיעור המבעים עם \E{CER~=~0}.}
+\label{fig:cer}
+\end{figure}
+
+\section{כיסוי פונטי}
+\label{sec:phonetic}
+
+תעתיקים פונמיים הופקו מהטקסט המוטעם באמצעות \E{ipa-uk} \citep{ipa_uk}, הסבה של מודול ההגייה של
+ויקימילון האוקראיני.
+הוא ממדל הידמות רגרסיבית \pa{למשל \uk{щастя} \ipa{ʃt͡ʃɐsʲtʲɐ}}, צמצום של תנועות לא מוטעמות,
+את האלופונים של \uk{в} \pa{\ipa{ʋ}, \ipa{w}, \ipa{ʍ}}, את \ipa{i̯} ו־\ipa{u̯} הלא־הברתיים ועיצורים ארוכים.
+הקורפוס מכיל \E{797,498} פונמות מ־\E{83} סוגים \pa{איור~\ref{fig:phonemes}}.
+
+כל התנועות והעיצורים הפשוטים מופיעים אלפי פעמים.
+הצלילים הנדירים ביותר הם העיצורים המחוככים \ipa{d͡ʒʲ} \pa{\E{17}}, \ipa{d͡zʲ} \pa{\E{158}} ו־\ipa{d͡z} \pa{\E{259}},
+\ipa{fʲ} \pa{\E{167}} ורוב העיצורים הארוכים.
+שבעת הסוגים הנדירים ביותר \pa{\E{2--4} מופעים} הם עיצורים ארוכים ופונמה שגויה אחת; חלקם נובעים מאיות
+חריג בטקסטי המקור \pa{שגיאת ההקלדה \uk{троьх} נותנת \ipa{ɔʲ}, והצורה הניבית \uk{куппанія} נותנת \ipa{pː}}.
+
+איור~\ref{fig:matrix} מראה אילו זוגות של פונמות סמוכות מופיעים בתוך מילים.
+\E{1,486} מתוך \E{7,055} הזוגות האפשריים מופיעים; רבים מהאחרים אינם יכולים להופיע באוקראינית, למשל שני
+עיצורים ארוכים ברצף.
+הכיסוי שונה מאוד בין הדוברים \pa{טבלה~\ref{tab:coverage}}: מבין הזוגות המופיעים עשר פעמים או יותר בקורפוס
+כולו, \E{238} מופיעים פחות משלוש פעמים אצל \E{kateryna} ו־\E{112} אצל \E{oleksa}, לעומת \E{17} אצל \E{lada}.
+
+\begin{table}[t]
+\centering\small
+\caption{כיסוי זוגות פונמות לכל דובר. \q{נדירים}: זוגות שנצפו \E{≥10} פעמים בקורפוס אך \E{<3} פעמים אצל
+הדובר.}
+\label{tab:coverage}
+\begin{english}
+\begin{tabular}{lrrr}
+\toprule
+\A{דובר} & \A{זוגות שנצפו} & \A{זוגות שנצפו \E{≥10}} & \A{נדירים} \\
+\midrule
+kateryna & 1,208 & 660 & 238 \\
+lada     & 1,415 & 920 & 17 \\
+mykyta   & 1,404 & 908 & 35 \\
+oleksa   & 1,319 & 808 & 112 \\
+tetiana  & 1,404 & 877 & 49 \\
+\midrule
+\A{הכול}  & 1,486 & 1,174 & \\
+\bottomrule
+\end{tabular}
+\end{english}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth,height=0.4\textheight,keepaspectratio]{figures/phonemes.pdf}
+\caption{שכיחויות \E{83} הפונמות בקורפוס \pa{\E{797,498} פונמות; \E{ipa-uk} על הטקסט המוטעם}, מהשכיחה ביותר
+לנדירה ביותר, בסולם לוגריתמי.}
+\label{fig:phonemes}
+\end{figure*}
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/phoneme_matrix.pdf}
+\caption{זוגות של פונמות סמוכות בתוך מילים, כל הדוברים: \E{1,486} מתוך \E{7,055} הזוגות האפשריים מופיעים.
+שורות: פונמה; עמודות: הפונמה הבאה; \E{\#} מסמן גבול מילה; קווים מפרידים בין גבול המילה, התנועות
+והעיצורים; תאים אפורים אינם מופיעים. הפונמות מתוך \E{ipa-uk} על הטקסט המוטעם.}
+\label{fig:matrix}
+\end{figure*}
+
+\section{ניסויי סינתזת דיבור}
+\label{sec:experiments}
+
+\input{tab_tts}
+
+קבוצת המבחן משמשת אמת מידה ל־\E{TTS} אוקראיני. אנו משתמשים בה להערכת שמונה מערכות שפורסמו ברישיון פתוח
+ותומכות באוקראינית: שישה מודלים לשיבוט קול ללא דוגמאות \pa{\E{zero-shot}} ושתי קבוצות של מודלים תלויי־דובר
+שאומנו על הקלטות הקורפוס. אף מודל לא אומן עבור מאמר זה. דוגמאות שמע של כל מערכת, לצד ההקלטות של אותם
+משפטים, זמינות בכתובת \E{\url{https://egorsmkv.github.io/opentts-paper/}}.
+
+\subsection{מערכות}
+\textbf{\E{mova-tts}} \citep{mova_tts} הוא \E{NeuTTS Air} \citep{neutts_air}, מודל שפה מבוסס קודק בגודל \E{0.7B}
+המבוסס על \E{Qwen}, שעבר כוונון עדין מלא על כ־\E{1,460} שעות של דיבור אוקראיני. הוא מחולל אסימוני
+\E{NeuCodec} באופן אוטורגרסיבי מתוך \E{IPA} שמפיק רכיב הקצה הקדמי שלו עצמו \pa{המרת מספרים למילים, מודל
+הטעמה אוטומטי ו־\E{ipa-uk}}. אנו משתמשים במשקלות \E{Q8\_0 GGUF} דרך החבילה \E{mova-tts} \pa{גרסה \E{0.2.3}}.
+\textbf{\E{OmniVoice} עם \E{LoRA} אוקראיני} \citep{omnivoice,omnivoice_lora_uk} הוא המודל \E{OmniVoice}, מודל
+לא־אוטורגרסיבי עם שלד \E{Qwen3-0.6B} המחולל אסימוני שמע בחיזוי ממוסך איטרטיבי \pa{\E{32} צעדים}, עם מתאם
+\E{LoRA} \citep{hu2022lora} שאומן על כ־\E{350} שעות של דיבור אוקראיני עם סימני הטעמה. הוא מקבל את הטקסט
+המוטעם של הקורפוס.
+\textbf{\E{HolosTTS}} \citep{holos_tts} הוא מודל אוקראיני קטן ולא־אוטורגרסיבי בקצב דגימה של \E{24~kHz}, הקורא
+פונמות \E{IPA} ומייצג קול באמצעות וקטור בן \E{256} ממדים שמחשב מקודד הקול שלו מתוך הקלטה. אנו משתמשים
+ברכיב הקצה הקדמי של ההדגמה שלו: הטעמה באמצעות \E{ukrainian-word-stress} ופונמות באמצעות \E{ipa-uk}
+\citep{ipa_uk}, מתוך הטקסט הרגיל של הקורפוס \pa{החבילה \E{holos-tts~0.3}, \E{PyTorch}}.
+\textbf{\E{Higgs Audio v3}} \citep{higgs_audio_v3} הוא מודל שפה רב־לשוני מבוסס קודק בגודל \E{4B} על שלד
+\E{Qwen3}, המחולל \E{8} ספרי קוד של אסימוני שמע בקצב של \E{25} מסגרות לשנייה; אוקראינית היא אחת מ־\E{102}
+השפות שלו. אנו משתמשים במשקלות ללא שינוי דרך הסבה ל־\E{transformers} \citep{higgs_transformers}, בדיוק
+\E{bfloat16}, עם טמפרטורה \E{0.7} ו־\E{top-p} של \E{0.95}, מתוך הטקסט הרגיל.
+\textbf{\E{VoXtream3}} \citep{voxtream3} הוא מודל רב־לשוני בהזרמה מלאה \pa{\E{full-stream}} ל־\E{80} שפות,
+החוזה מסגרות של הקודק \E{Mimi} מתוך פונמות, מתחיל לדבר אחרי המילים הראשונות של הטקסט ופועל בזמן אמת
+על ליבת מעבד \pa{\E{CPU}} אחת; טקסט אוקראיני מומר לפונמות באמצעות \E{espeak-ng}, והקול ניתן באמצעות
+שיכון דובר ומסגרות הקודק של ההנחיה. אנו משתמשים בחבילה \E{voxtream~0.3.0} עם תצורת המחולל המוגדרת כברירת
+מחדל \pa{טמפרטורה \E{0.9}, \E{top-k} של \E{50}, \E{top-p} של \E{0.9}}, על מעבד גרפי \pa{\E{GPU}}, מתוך הטקסט
+הרגיל.
+\textbf{\E{FireRedTTS3}} \citep{fireredtts3} הוא מודל רב־לשוני ל־\E{24} שפות, ובהן אוקראינית, המחולל ייצוגים
+סמויים רציפים של המקודד האוטומטי \E{RedAE} שלו באמצעות שלד \E{Qwen3} וטרנספורמר דיפוזיה
+\pa{\E{diffusion transformer}}, ומשבט את הקול מתוך הנחיה והתמליל שלה. אנו משתמשים במודל \E{Base}
+\pa{\E{Apache~2.0}} עם קוד ההסקה וההגדרות של הדגמה ציבורית \pa{הכוונה ללא מסווג \pa{\E{classifier-free guidance}}
+של \E{2.0}, \E{10} צעדי התאמת זרימה}, תג השפה \E{Ukrainian} והטקסט הרגיל, שרכיב הקצה הקדמי שלו מעביר ללא
+שינוי עבור אוקראינית; משקלות שלד ה־\E{Qwen3}, שקוד הייחוס מריץ תחת \E{bf16 autocast}, נטענים בדיוק
+\E{bf16} כדי להיכנס למעבד גרפי משותף.
+
+כל ששת המודלים משבטים את הקול מתוך הקלטת ייחוס אחת, הניתנת יחד עם התמליל שלה לכולם פרט ל־\E{HolosTTS}
+ול־\E{VoXtream3}, הזקוקים לשמע בלבד. עבור \E{lada}, \E{mykyta}, \E{oleksa} ו־\E{tetiana} אנו משתמשים בהקלטות
+הייחוס של הקולות המוגדרים מראש \pa{\E{presets}} המצורפים ל־\E{mova-tts}, שמקורן בקבוצות האימון והאימות של
+הקורפוס; עבור \E{kateryna}, שאין לה קול מוגדר מראש, אנו משתמשים במבע האימון הראשון שמשכו \E{4--8~s}
+ושיעור שגיאות התווים שלו \E{0}. כל המערכות מקבלות את אותו ייחוס לכל דובר. כל משפט מבחן מסונתז פעם אחת עם
+זרע אקראי קבוע, כשסימן המים של \E{mova-tts} כבוי.
+
+\paragraph{מודלים תלויי־דובר.}
+חלק מהמערכות אומנו על הקלטות הקורפוס עצמן, עוד לפני שהחלוקות של מאמר זה היו קיימות, ולכן נתוני האימון
+שלהן מכילים את משפטי המבחן. הציונים שלהן הם אפוא נקודת ייחוס לסינתזה תלוית־דובר של משפטים שכבר נראו,
+ולא הערכה על נתונים שמורים.
+\textbf{קולות \E{GrainSpeech}} \citep{grainspeech_uk} הם מודל אחד לכל דובר עבור \E{mykyta}, \E{oleksa}
+ו־\E{tetiana}: מודל אקוסטי \E{GrainSpeech} בן \E{267k} פרמטרים \citep{liang2026grainspeech}, נגזרת של
+\E{EfficientSpeech} \citep{atienza2023efficientspeech}, שעבר כוונון עדין ממודל של קורפוס \E{Serhiy}
+\citep{serhiy_stressed}, עם ווקודר \E{HiFi-GAN} \citep{kong2020hifigan} שעבר כוונון עדין על הדובר, בקצב דגימה של
+\E{22.05~kHz}. המודלים קוראים פונים \pa{\E{phones}} עם הטעמה; מאחר שלא פורסם להם רכיב קצה קדמי, אנו לוקחים
+את הפונים מנתוני האימון שלהם \citep{opentts_stressed}, שהופקו ביישור כפוי של ההקלטות וכוללים את ההפסקות
+שנמצאו בהן. המודל מקבל אפוא פונים ומיקומי הפסקות אורקליים \pa{\E{oracle}}. \E{95\%} ממבעי המבחן שלנו נמצאים
+בקבוצת האימון של קולות אלה; \E{3} מתוך \E{756} מבעי המבחן של שלושת הדוברים חסרים בנתונים שלהם ומדולגים.
+מודלים קטנים אלה פועלים במצב לא מקוון על התקנים דלי הספק: \E{TalkToMe} \citep{talktome}, יישום של אותו מחבר,
+משתמש בהם כקולות האוקראיניים שלו על \E{M5Stack Cardputer Zero}, מכשיר כף יד בארכיטקטורת \E{ARM64}, ועל
+מחשבים מארחים עם \E{Linux} ו־\E{macOS}.
+\textbf{\E{Ukrainian TTS}} \citep{robinhad_uk_tts} הוא מודל \E{VITS} רב־דוברים \citep{kim2021vits} שאומן
+באמצעות \E{ESPnet} \citep{watanabe2018espnet} על ההקלטות המקוריות של \E{lada}, \E{mykyta}, \E{oleksa}
+ו־\E{tetiana} \pa{ושל קול חמישי שאינו בקורפוס זה}, כשהדובר נבחר באמצעות \E{x-vector}. המהדורה \E{v6.0.0}
+שלו \pa{\E{2023}, רישיון \E{MIT}} קודמת לחלוקות שלנו, ולכן משפטי המבחן נמצאים ככל הנראה בנתוני האימון שלו.
+אנו מזינים לו את טקסט המבחן הרגיל ומשתמשים ברכיב הקצה הקדמי של החבילה שלו עם הטעמה מילונית
+\pa{\E{ukrainian-word-stress}}, ברירת המחדל של ההדגמה שלו; הוא פועל על מעבד \pa{\E{CPU}} במקדם זמן־אמת של
+כ־\E{0.6}. הוא מכסה את \E{1,098} מבעי המבחן של ארבעת הדוברים שלו.
+
+\subsection{הערכה}
+כל \E{1,198} מבעי המבחן מסונתזים בידי כל אחד ממודלי השיבוט; \E{753} מבעי המבחן הזמינים של שלושת
+הדוברים שלהם מסונתזים בידי קולות \E{GrainSpeech}; ו־\E{1,098} מבעי המבחן של ארבעת הדוברים שלו מסונתזים
+בידי \E{Ukrainian TTS}. כל סינתזה מושווית להקלטה האמיתית של אותו משפט. אנו מדווחים על מדדים אוטומטיים
+בלבד:
+\begin{itemize}\setlength\itemsep{0pt}
+  \item \textbf{\E{UTMOS}}: טבעיות חזויה בסולם \E{1--5}, באמצעות הלומד החזק \E{UTMOS22}
+        \citep{saeki2022utmos}, עם רווחי סמך של \E{95\%};
+  \item \textbf{\E{CER}}: תמליל \E{w2v-bert-v6} ביחס לטקסט, מנורמל כמו בסעיף~\ref{sec:corpus} ומצורף על פני
+        המבעים, וכן שיעור המבעים ששיעור שגיאות התווים שלהם עולה על \E{10\%}, הסופר ניסיונות כושלים
+        \pa{מילים שדולגו, חזרו או שובשו};
+  \item \textbf{\E{SIM}}: דמיון קוסינוס בין וקטורי \E{x-vector} של \E{WavLM-base-plus-sv} \citep{chen2022wavlm}
+        של הסינתזה ושל ההקלטה האמיתית של אותו משפט.
+\end{itemize}
+ב־\E{SIM}, שתי הקלטות אמיתיות של אותו דובר מגיעות בממוצע ל־\E{0.944}, והקלטות של שני דוברים שונים
+מהקורפוס ל־\E{0.657}.
+
+\subsection{תוצאות}
+טבלה~\ref{tab:tts} מציגה את התוצאות.
+מבין מודלי השיבוט, \E{OmniVoice} עם \E{LoRA} האוקראיני הוא המובן והחסין ביותר: שיעור שגיאות התווים שלו
+הוא \E{0.83\%} והוא נכשל ב־\E{0.4\%} מהמשפטים, לעומת \E{1.02\%} ו־\E{1.5\%} ב־\E{Higgs Audio v3},
+\E{1.22\%} ו־\E{2.3\%} ב־\E{HolosTTS}, \E{1.33\%} ו־\E{1.9\%} ב־\E{FireRedTTS3}, \E{1.65\%} ו־\E{2.8\%}
+ב־\E{VoXtream3}, ו־\E{2.28\%} ו־\E{5.1\%} ב־\E{mova-tts}. ל־\E{HolosTTS} הטבעיות החזויה הגבוהה ביותר, עם
+\E{UTMOS} של \E{3.96}, ואחריו בפער קטן \E{Higgs Audio v3} \pa{\E{3.94}}, ואז \E{OmniVoice} \pa{\E{3.77}},
+\E{VoXtream3} \pa{\E{3.68}}, \E{FireRedTTS3} \pa{\E{3.49}} ו־\E{mova-tts} \pa{\E{3.33}}; הוא גם המהיר ביותר
+בפער ניכר: הוא סינתז את \E{1,198} המשפטים בכשלוש דקות על מעבד גרפי \pa{\E{GPU}} אחד. עם זאת, דמיון
+הדובר שלו הוא הנמוך ביותר \pa{\E{0.933} לעומת \E{0.948--0.959}}, דבר המתיישב עם קול המיוצג בווקטור יחיד בן
+\E{256} ממדים.
+\E{Higgs Audio v3} הוא המאוזן ביותר: הוא שני ב־\E{UTMOS}, בשיעור שגיאות התווים ובשיעור הכשלים, ושלישי
+ב־\E{SIM} \pa{\E{0.953}}, והוא שומר על הקצב של הדוברים \pa{חציון המשך \E{95--110\%} ממשך ההקלטה}, אך
+בכ־\E{3.5~s} למשפט הוא השני באיטיותו, אחרי \E{FireRedTTS3}.
+\E{VoXtream3} מגיע לאותו \E{SIM} \pa{\E{0.953}} ושומר אף הוא על הקצב \pa{\E{98\%} בסך הכול}, אך הוא רביעי
+ב־\E{UTMOS} \pa{\E{3.68}} וחמישי, לפני \E{mova-tts} בלבד, בשיעור שגיאות התווים \pa{\E{1.65\%}} ובשיעור הכשלים
+\pa{\E{2.8\%}}; הוא נזקק לכ־\E{1~s} למשפט על מעבד גרפי משותף.
+ל־\E{FireRedTTS3} ה־\E{SIM} השני בגובהו \pa{\E{0.954}} והוא שומר על הקצב \pa{\E{101\%} בסך הכול}, עם שיעור
+הכשלים השלישי בנמיכותו \pa{\E{1.9\%}} ושיעור שגיאות התווים הרביעי בנמיכותו \pa{\E{1.33\%}}, אך הוא חמישי
+ב־\E{UTMOS} \pa{\E{3.49}}; הוא נזקק לכ־\E{4.9~s} למשפט על מעבד גרפי משותף.
+ה־\E{UTMOS} של \E{OmniVoice}, \E{HolosTTS} ו־\E{Higgs Audio v3} גבוה מזה של ההקלטות האמיתיות \pa{\E{3.59}}
+לכל דובר, תופעה שכיחה בדיבור סינתטי: הוא נקי ואחיד יותר מהקלטה אנושית.
+גם שיעור שגיאות התווים של שלושת המודלים האלה קרוב לזה של ההקלטות או נמוך ממנו: דיבור סינתטי צמוד
+לטקסט במדויק וקל לזיהוי, ואילו הקריינים סוטים ממנו לעתים. שיעור שגיאות התווים מודד אפוא מובנות,
+ולא נאמנות לקול.
+ה־\E{SIM} נמדד ביחס להקלטה האמיתית של אותו משפט, ולכן הוא מנופח בשל התוכן המשותף; ערכים ברמה של שתי
+הקלטות של אותו דובר \pa{\E{0.944}} מראים רק שמערכת שומרת על הדובר, ולא איזו מערכת קרובה יותר.
+
+\E{lada} מקבלת את ה־\E{UTMOS} הנמוך ביותר מכל מודלי השיבוט, כפי שהיא מקבלת גם בקרב ההקלטות האמיתיות
+\pa{\E{2.98}}; זה גם הקול המהיר ביותר והגבוה ביותר בגובה הצליל \pa{סעיף~\ref{sec:stats}}. \E{VoXtream3},
+\E{FireRedTTS3} ו־\E{mova-tts} נותרים מתחת להקלטות שלה \pa{\E{2.91}, \E{2.91} ו־\E{2.52}}, ו־\E{mova-tts} נכשל
+בתדירות הגבוהה ביותר על \E{oleksa} \pa{\E{7.7\%} מהמשפטים}, וכך גם \E{VoXtream3} \pa{\E{5.4\%}}.
+\E{kateryna}, הדוברת שיש לה הכי מעט נתונים, אינה נפגעת מכך עם \E{OmniVoice}, \E{Higgs Audio v3},
+\E{VoXtream3} ו־\E{mova-tts}, אך \E{HolosTTS} נכשל ב־\E{8\%} מהמשפטים שלה, ו־\E{FireRedTTS3} נותן לה
+\E{UTMOS} נמוך מזה של ההקלטות שלה \pa{\E{3.44} לעומת \E{3.66}} ומדבר אותה לאט \pa{חציון המשך \E{126\%}
+ממשך ההקלטה}. \E{HolosTTS} גם מדבר את הקולות הגבריים מהר יותר מהדוברים עצמם: חציון משך הסינתזה שלו הוא
+\E{84\%} \pa{\E{mykyta}} ו־\E{87\%} \pa{\E{oleksa}} ממשך ההקלטה.
+
+קולות \E{GrainSpeech}, שאומנו על הקלטות אלה, מגיעים ל־\E{UTMOS} של \E{3.43} ולשיעור שגיאות תווים של
+\E{2.01\%} על המשפטים של שלושת הדוברים שלהם, לעומת \E{3.86} ו־\E{1.25\%} בהקלטות של אותם משפטים, אף על פי
+שהם ראו \E{95\%} מהמשפטים האלה באימון ומקבלים את הפונים ואת ההפסקות של ההקלטות. ה־\E{SIM} שלהם
+\pa{\E{0.968}} קרוב לראש הטבלה, כצפוי ממודלים שאומנו על אותו דובר בלבד. מודלים קטנים כאלה עדיין נופלים
+אפוא בבירור מההקלטות ומהמודלים הגדולים ללא דוגמאות בטבעיות ובמובנות.
+\E{Ukrainian TTS} מגיע ל־\E{SIM} הגבוה ביותר בטבלה \pa{\E{0.969}} ולשיעור שגיאות תווים של \E{1.35\%}, קרוב
+לזה של ההקלטות של אותם משפטים \pa{\E{1.30\%}}, עם שיעור כשלים של \E{2.2\%}, אך ה־\E{UTMOS} שלו \pa{\E{3.21},
+לעומת \E{3.58} בהקלטות} הוא הנמוך מכל המערכות: \E{lada} שוב מקבלת את הציון הנמוך ביותר \pa{\E{2.83}}, והוא
+מדבר מהר יותר מהדוברים \pa{חציון המשך \E{90\%} ממשך ההקלטה}.
+
+להשוואה בין מודלי השיבוט שלוש הסתייגויות. המערכות מקבלות טקסט שונה: \E{OmniVoice} מקבל את ההטעמה של
+הקורפוס \pa{לפני בדיקת המתייג שבסעיף~\ref{sec:corpus}}, \E{HolosTTS} את ההטעמה של מודל מבוסס מילון,
+\E{VoXtream3} את ההטעמה של \E{espeak-ng}, ואילו \E{mova-tts}, \E{Higgs Audio v3} ו־\E{FireRedTTS3} חוזים את
+ההטעמה בעצמם, כך שחלק מהפער בשיעור שגיאות התווים עשוי לנבוע מחיזוי ההטעמה.
+אף כרטיס מודל אינו מפרט את נתוני האימון שלו בפירוט, וקולות הקורפוס הזה זמינים בגלוי, כך שייתכן שמשפטי
+המבחן נראו באימון. לבסוף, \E{UTMOS} הוא מנבא שאומן על מבחני האזנה באנגלית; נדרש מבחן האזנה עם דוברים
+ילידיים כדי לאשש את הדירוג.
+
+
+\section{מגבלות ועבודה עתידית}
+\label{sec:limitations}
+
+\paragraph{ללא ספרות, כתב לטיני או קיצורים.}
+הטקסטים המנורמלים מכילים רק אותיות קיריליות, גרש וסימני פיסוק בסיסיים.
+מודל שאומן עליהם לא ראה ספרות, כתב לטיני או קיצורים, ולכן יש לנרמל את הקלט שלו לצורה המדוברת.
+הצורה הכתובה מכסה רק \E{283} מבעים עם מספרים, שעות ויחידות מידה פשוטים.
+
+\paragraph{מבעים קצרים.}
+לכל היותר \E{10.6~s} ו־\E{18} מילים; בעת ההסקה יש לפצל קלטים ארוכים יותר למשפטים.
+
+\paragraph{תחום וכתיב.}
+הקורפוס הוא ספרות יפה מוקראת עם דיאלוג רב; טקסטים חדשותיים, טכניים ושיחתיים הם מחוץ לתחום.
+חלק מהספרים שומרים על כתיב ישן או גליציאני \pa{\uk{се}, \uk{иншими}, \uk{ґімназія}}, ונותרו כמה שגיאות הקלדה.
+
+\paragraph{דוברים עם מעט נתונים.}
+\E{kateryna} \pa{\E{1.9~h}} ו־\E{oleksa} \pa{\E{3.9~h}} מכסים פחות זוגות פונמות, ומוטב לאמן אותם יחד עם הדוברים
+האחרים.
+
+\paragraph{בדיקות אוטומטיות.}
+אי־התאמות אותרו באמצעות מודל \E{ASR}; שגיאות המשותפות למודל ולטקסט, ואי־התאמות מתחת לסף שיעור
+שגיאות התווים, עלולות להישאר. ל־\E{3.2\%} מהמילים הרב־הברתיות אין סימן הטעמה, וכ־\E{1,650} סימנים שמתייג
+ההטעמה חולק עליהם, בעיקר הומוגרפים, שמות וצורות ניביות, טרם נבדקו.
+
+עבודה עתידית כוללת בדיקה ידנית של תמלילי המבחן, מבחן האזנה עם דוברים ילידיים לכיול הציונים האוטומטיים,
+הכרעה בהטעמות דו־משמעיות, והקלטות של טקסט עם מספרים, קיצורים וכתב לטיני, וכן של דוברים נוספים.
+
+\section{זמינות ורישוי}
+
+הקורפוס זמין בכתובת \E{\url{https://huggingface.co/datasets/Yehor/opentts-uk}} \citep{opentts_uk} יחד עם
+סקריפטי העיבוד, רשימת המבעים שהוסרו, רשימת תיקוני ההטעמה והאיורים של מאמר זה. דף הפרויקט
+\E{\url{https://egorsmkv.github.io/opentts-paper/}} כולל את המאמר, את דוגמאות השמע של המערכות שהוערכו וקישורים
+למודלים שנבנו על הקורפוס.
+הגרסה הקודמת של הקורפוס כבר שימשה לבניית משאבים נגזרים: ציוני \E{Audiobox Aesthetics} לכל מבע
+\citep{opentts_aesthetics}, וגרסאות של שלושה קולות עם הטעמה שנבדקה ותעתיקי \E{IPA} \citep{opentts_stressed}.
+הרישיון תואם את קולות המקור \pa{טבלה~\ref{tab:speakers}}: \E{lada}, \E{mykyta}, \E{oleksa} ו־\E{tetiana}
+משוחררים תחת \E{Apache~2.0}; \E{kateryna} תחת \E{CC BY-NC}, ושימוש מסחרי טעון הסכמה עם הקריינית.
+קוד העיבוד נשען על כלים ברישיון פתוח: \E{w2v-bert-v6} \pa{\E{Apache~2.0}}, \E{ipa-uk} \pa{\E{MIT}},
+\E{ukrainian-itn} \pa{\E{MIT}} והמתייג \E{naholos} \pa{\E{Apache~2.0}, הקוד \E{MIT}}.
+
+\section{סיכום}
+\label{sec:conclusion}
+
+הצגנו את \E{OpenTTS-UK}, קורפוס \E{TTS} אוקראיני מנוקה של חמישה דוברים, בהיקף \E{24.45} שעות ובקצב דגימה
+של \E{48~kHz}.
+נרמול הטקסט הסיר את הטיפוגרפיה של ספרי המקור תוך שמירה על מיקום תיוג ההטעמה, ומתייג הטעמה תיקן או
+השלים כ־\E{7,000} סימני הטעמה; קיצוץ השקט הסיר שליש מהשמע המקורי, כמעט כולו שקט; הסינון מבוסס
+ה־\E{ASR} הסיר \E{245} מבעים לא תואמים או קטועים; והחלוקות הזרות ברמת המשפט והמשותפות לכל הדוברים
+הופכות את קבוצות המבחן לשמישות עבור מודלים רב־דוברים.
+כל מבע מגיע עם טקסט מוטעם, צורה כתובה, הטקסט המקורי, תמליל \E{ASR} ושיעור שגיאות התווים שלו.
+על קבוצת המבחן, \E{OmniVoice} עם \E{LoRA} אוקראיני הוא המובן והחסין ביותר מבין מודלי השיבוט שהוערכו,
+\E{HolosTTS} הטבעי ביותר לפי \E{UTMOS}, ו־\E{Higgs Audio v3} שני ב־\E{UTMOS}, בשיעור שגיאות התווים ובשיעור
+הכשלים, ושלושתם עוקפים את ההקלטות האמיתיות ב־\E{UTMOS}; המודלים התלויים־דובר שאומנו על הקורפוס נותרים
+מתחתיהן ב־\E{UTMOS}, אך הם הקרובים ביותר לקולות המקוריים. מבחן האזנה עם דוברים ילידיים נותר לעבודה עתידית.
+
+\section*{תודות}
+אנו מודים לקריינים שהקליטו ופרסמו את הקולות, ולמחברי \E{ipa-uk}, \E{ukrainian-itn}, \E{w2v-bert-v6}
+ו־\E{naholos}.
+
+\section*{מקורות}
+{\small\raggedright
+\setlength{\bibsep}{2pt plus 1pt}
+\bibliographystyle{plainnat}
+\begin{english}
+\exhyphenpenalty=50
+\bibliography{references}
+\end{english}}
+
+\end{document}

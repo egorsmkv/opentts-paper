@@ -104,7 +104,7 @@ def main():
     lang = os.environ.get('FIG_LANG', 'en')
     tr = json.load(open(Path(__file__).parent / 'figure_labels.json'))[lang] if lang != 'en' else {}
     _ = lambda text: tr.get(text, text)  # noqa: E731
-    fonts = {'ar': ['Noto Sans Arabic', 'DejaVu Sans'], 'zh': ['DejaVu Sans', 'Noto Sans CJK SC'],
+    fonts = {'ar': ['Noto Sans Arabic', 'DejaVu Sans'], 'he': ['Noto Sans Hebrew', 'DejaVu Sans'], 'zh': ['DejaVu Sans', 'Noto Sans CJK SC'],
              'ja': ['DejaVu Sans', 'Noto Sans CJK JP'], 'hi': ['DejaVu Sans', 'Noto Sans Devanagari']}
     plt.rcParams.update({'font.family': fonts.get(lang, ['DejaVu Sans']), 'text.color': ink, 'axes.labelcolor': ink2,
                          'xtick.color': ink2, 'ytick.color': ink2})

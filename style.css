@@ -33,6 +33,7 @@ h2{font-size:22px;margin:44px 0 12px;padding-bottom:6px;border-bottom:1px solid 
 .note{color:var(--mute);font-size:14px}
 .scroll{overflow-x:auto}
 .wide{width:min(1440px,calc(100vw - 32px));position:relative;left:50%;transform:translateX(-50%)}
+[dir=rtl] .wide{left:auto;right:50%;transform:translateX(50%)}
 table{width:100%;font-size:14px}
 table{border:1px solid var(--line);border-radius:8px;border-collapse:separate;border-spacing:0;overflow:hidden}
 th,td{padding:6px 8px;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
@@ -94,12 +95,14 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px;text-align:center}
 .src{display:block}[dir=rtl] .src{text-align:left}[dir=rtl] td.num,[dir=rtl] th.num{direction:ltr;text-align:left;border-right:0;border-left:1px solid var(--line)}[dir=rtl] td.num:last-child,[dir=rtl] th.num:last-child{border-left:0}[dir=rtl] .pl{direction:ltr}pre{text-align:left}
 [lang=ar] body{font-family:"Inter","IBM Plex Sans Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;line-height:1.8}
 [lang=ar] h1,[lang=ar] h2{line-height:1.5}
+[lang=he] body{font-family:"Inter","Noto Sans Hebrew","Arial Hebrew","Segoe UI",Arial,sans-serif;line-height:1.75}
+[lang=he] h1,[lang=he] h2{line-height:1.4}
 [lang=zh] body{font-family:"Inter","Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75}
 [lang=ja] body{font-family:"Inter","Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.8}
 [lang=hi] body{font-family:"Inter","Noto Sans Devanagari","Nirmala UI",Mangal,sans-serif;line-height:1.8}
 h1,h2,h3{text-wrap:balance}[lang=ja] h1,[lang=zh] h1,[lang=ja] h2{word-break:auto-phrase}
 pre,code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-[lang=zh] .tr,[lang=ja] .tr,[lang=ar] .tr{font-style:normal}
+[lang=zh] .tr,[lang=ja] .tr,[lang=ar] .tr,[lang=he] .tr{font-style:normal}
 .thumbs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .thumb{width:84px;height:54px;padding:0;border:2px solid transparent;border-radius:6px;background:#fff;cursor:pointer;overflow:hidden;opacity:.6}
 .thumb img{width:100%;height:100%;object-fit:cover}.thumb.cur,.thumb:hover{opacity:1}.thumb.cur{border-color:var(--acc)}
@@ -115,7 +118,7 @@ main{padding:16px max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area
 h1{font-size:25px;margin-top:20px}h2{font-size:20px;margin-top:36px}
 .langsel select{font-size:16px}
 .glance{grid-template-columns:1fr 1fr;gap:10px}.glance div{padding:12px}.glance b{font-size:21px}.glance span{font-size:13px}
-.wide{width:auto;left:0;transform:none}
+.wide,[dir=rtl] .wide{width:auto;left:0;right:0;transform:none}
 .samples,.samples tbody,.samples tr{display:block}.samples{border:0;overflow:visible}.samples thead{display:none}
 .samples tr{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
 .samples tr:has(.spk){border:0;margin:18px 0 6px;display:block}

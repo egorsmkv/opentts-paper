@@ -10,7 +10,7 @@
 This repository hosts the website of the paper, with audio samples, benchmark results and figures, in
 [English](https://egorsmkv.github.io/opentts-paper/), [Ukrainian](https://egorsmkv.github.io/opentts-paper/uk/),
 [German](https://egorsmkv.github.io/opentts-paper/de/), [French](https://egorsmkv.github.io/opentts-paper/fr/),
-[Arabic](https://egorsmkv.github.io/opentts-paper/ar/) (right-to-left), [Chinese](https://egorsmkv.github.io/opentts-paper/zh/),
+[Arabic](https://egorsmkv.github.io/opentts-paper/ar/) and [Hebrew](https://egorsmkv.github.io/opentts-paper/he/) (right-to-left), [Chinese](https://egorsmkv.github.io/opentts-paper/zh/),
 [Hindi](https://egorsmkv.github.io/opentts-paper/hi/) and [Japanese](https://egorsmkv.github.io/opentts-paper/ja/).
 
 ## About
@@ -49,8 +49,8 @@ print(row["text"], row["text_stressed"])
 
 | Path | Contents |
 |---|---|
-| `index.html`, `<lang>/index.html` | English; Ukrainian, German, French, Arabic (RTL), Chinese, Hindi and Japanese |
-| `opentts-uk.pdf`, `opentts-uk.<lang>.pdf` | the paper and its translations (uk, de, fr, ar, zh, hi, ja) |
+| `index.html`, `<lang>/index.html` | English; Ukrainian, German, French, Arabic and Hebrew (RTL), Chinese, Hindi and Japanese |
+| `opentts-uk.pdf`, `opentts-uk.<lang>.pdf` | the paper and its translations (uk, de, fr, ar, he, zh, hi, ja) |
 | `samples/<system>/<id>.mp3` | audio samples: recordings (`gt`) and synthesis of each system |
 | `figures/`, `figures/<lang>/` | corpus statistics, with labels in each language |
 | `paper/` | LaTeX source of the paper: `main.tex`, `references.bib`, the generated results table and the figures |
@@ -67,9 +67,10 @@ xelatex main && bibtex main && xelatex main && xelatex main
 ```
 
 The translations build the same way inside `paper/i18n/<lang>/` (XeLaTeX, polyglossia). They need the Noto fonts
-(Noto Naskh Arabic, Noto Serif/Sans CJK SC/JP, Noto Serif/Sans Devanagari), the `xecjk` and `bidi` packages, and
+(Noto Naskh Arabic, Noto Serif/Sans Hebrew, Noto Serif/Sans CJK SC/JP, Noto Serif/Sans Devanagari), the `xecjk` and `bidi` packages, and
 hyphenation patterns for French, German, Ukrainian and Hindi. `ctexhook.sty` in the Chinese and Japanese folders
-is a minimal stand-in for the file of the same name from ctex, which xeCJK loads. The results table comes from
+is a minimal stand-in for the file of the same name from ctex, which xeCJK loads. `paper/i18n/translate_table.py`
+turns the English results table into a translated one with `i18n/<lang>/tab_labels.json`. The results table comes from
 `paper/make_tab_tts.py` (`scripts/eval/aggregate.py` writes the `results.json` it reads); the figures come from
 `scripts/dataset/dataset_figures.py` and `phoneme_matrix.py`, with `PAPER=1` for the paper size and
 `FIG_LANG=<lang>` for translated labels (`figure_labels.json`).
