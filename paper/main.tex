@@ -533,7 +533,7 @@ frames of the prompt. We use package voxtream~0.3.0 with its default generator c
 top-k 50, top-p 0.9), on a GPU, from the plain text.
 \textbf{FireRedTTS3} \citep{fireredtts3} is a multilingual model for 24 languages, Ukrainian among them, that
 generates continuous latents of its RedAE autoencoder with a Qwen3 backbone and a diffusion transformer and
-clones the voice from a prompt and its transcript. We use the Base model (Apache-2.0) with the inference code
+clones the voice from a prompt and its transcript. We use the Base model (Apache~2.0) with the inference code
 and settings of a public demo (classifier-free guidance 2.0, 10 flow-matching steps), language tag Ukrainian and
 the plain text, which its front end passes on unchanged for Ukrainian; the weights of the Qwen3 backbone, which
 the reference code runs under bf16 autocast, are loaded in bf16 to fit a shared GPU.
@@ -567,7 +567,7 @@ CPU at a real-time factor of about 0.6. It covers the 1,098 test utterances of i
 
 \subsection{Evaluation}
 All 1,198 test utterances are synthesised by each cloning model, and the 753 available test utterances of
-their three speakers by the GrainSpeech voices and the 1,098 test utterances of its four speakers by Ukrainian
+their three speakers by the GrainSpeech voices, and the 1,098 test utterances of its four speakers by Ukrainian
 TTS; every synthesis is compared with the real recording of the same
 sentence. We report automatic metrics only:
 \begin{itemize}\setlength\itemsep{0pt}
@@ -592,19 +592,19 @@ one GPU. Its speaker similarity, however, is the lowest (0.933 against 0.948--0.
 represented by a single 256-dimensional vector.
 Higgs Audio v3 is the most balanced: it is second in UTMOS, CER and failure rate and third in SIM (0.953),
 and it keeps the tempo of the speakers (median duration 95--110\% of the recording), but at about 3.5~s per
-sentence it is the slowest.
+sentence it is the second slowest, after FireRedTTS3.
 VoXtream3 reaches the same SIM (0.953) and keeps the tempo as well (98\% overall), but ranks fourth in UTMOS
-(3.68), CER (1.65\%) and failure rate (2.8\%), ahead of mova-tts only; it took about 1~s per sentence on a
+(3.68) and fifth, ahead of mova-tts only, in CER (1.65\%) and failure rate (2.8\%); it took about 1~s per sentence on a
 shared GPU.
 FireRedTTS3 has the second-highest SIM (0.954) and keeps the tempo (101\% overall), with the third-lowest
 failure rate (1.9\%) and fourth-lowest CER (1.33\%), but ranks fifth in UTMOS (3.49); it took about 4.9~s per
 sentence on a shared GPU.
 The UTMOS of OmniVoice, HolosTTS and Higgs Audio v3 is above that of the real recordings (3.59) for every speaker, which is
-common for synthetic speech, which is cleaner and more uniform than a human recording.
+common for synthetic speech: it is cleaner and more uniform than a human recording.
 The CER of these three models is also close to or below that of the recordings: synthetic speech follows
 the text exactly and is easy to recognise, while the readers occasionally deviate from it. CER therefore
 measures intelligibility, not faithfulness to the voice.
-SIM is measured on the same sentence as the reference recording and is therefore inflated by the shared
+SIM is measured against the real recording of the same sentence and is therefore inflated by the shared
 content; values at the level of two recordings of the same speaker (0.944) only show that a system keeps the
 speaker, not which system is closer.
 

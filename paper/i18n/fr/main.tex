@@ -493,7 +493,7 @@ ainsi que les consonnes longues.
 Le corpus contient 797\,498~phonèmes de 83~types (figure~\ref{fig:phonemes}).
 
 Toutes les voyelles et les consonnes simples apparaissent des milliers de fois.
-Les sons les plus rares sont les affriquées \ipa{d͡zʲ} (158), \ipa{d͡z} (259) et \ipa{d͡ʒʲ} (17), \ipa{fʲ}
+Les sons les plus rares sont les affriquées \ipa{d͡ʒʲ} (17), \ipa{d͡zʲ} (158) et \ipa{d͡z} (259), \ipa{fʲ}
 (167) et la plupart des consonnes longues.
 Les sept types les plus rares (2 à 4~occurrences) sont des consonnes longues et un phonème parasite ;
 certains proviennent de graphies inhabituelles dans les textes sources (la coquille \uk{троьх} donne \ipa{ɔʲ},
@@ -561,7 +561,7 @@ enregistrements des mêmes phrases, sont disponibles à l'adresse
 \textbf{mova-tts} \citep{mova_tts} est NeuTTS Air \citep{neutts_air}, un modèle de langage à codec de
 0,7~milliard de paramètres fondé sur Qwen, entièrement affiné sur environ 1\,460~heures de parole ukrainienne.
 Il génère de manière autorégressive des jetons NeuCodec à partir de l'API produit par son propre module de
-prétraitement (verbalisation des nombres, modèle d'accentuation automatique et ipa-uk). Nous avons utilisé les
+prétraitement (verbalisation des nombres, modèle d'accentuation automatique et ipa-uk). Nous utilisons les
 poids GGUF Q8\_0 via le paquet mova-tts (version~0.2.3).
 \textbf{OmniVoice + LoRA ukrainien} \citep{omnivoice,omnivoice_lora_uk} est le modèle OmniVoice, un modèle non
 autorégressif doté d'une ossature Qwen3-0.6B qui génère des jetons audio par prédiction masquée itérative
@@ -584,10 +584,10 @@ et la voix est fournie par un plongement de locuteur et les trames de codec de l
 paquet voxtream~0.3.0 avec sa configuration de génération par défaut (température de 0,9, top-k de 50, top-p
 de 0,9), sur un GPU, à partir du texte brut.
 \textbf{FireRedTTS3} \citep{fireredtts3} est un modèle multilingue couvrant 24~langues, dont l'ukrainien, qui
-génère les latents continus de son auto-encodeur RedAE à l'aide d'une ossature Qwen3 et d'un transformeur de
+génère les représentations latentes continues de son auto-encodeur RedAE à l'aide d'une ossature Qwen3 et d'un transformeur de
 diffusion, et clone la voix à partir d'une invite et de sa transcription. Nous utilisons le modèle Base
-(Apache-2.0) avec le code d'inférence et les réglages d'une démo publique (\emph{classifier-free guidance} de 2,0,
-10~étapes de \emph{flow matching}), la balise de langue Ukrainian et le texte brut, que son prétraitement
+(Apache~2.0) avec le code d'inférence et les réglages d'une démonstration publique (guidage sans classifieur de 2,0,
+10~étapes d'appariement de flux), la balise de langue Ukrainian et le texte brut, que son prétraitement
 transmet tel quel pour l'ukrainien ; les poids de l'ossature Qwen3, que le code de référence exécute en
 \emph{autocast} bf16, sont chargés en bf16 pour tenir sur un GPU partagé.
 
@@ -653,9 +653,9 @@ environ sur un seul GPU. Sa similarité de locuteur est en revanche la plus faib
 ce qui est cohérent avec une voix représentée par un unique vecteur de dimension~256.
 Higgs Audio v3 est le plus équilibré : il est deuxième en UTMOS, en CER et en taux d'échec, et troisième en SIM
 (0,953), et il conserve le tempo des locuteurs (durée médiane de 95 à 110\,\% de celle de l'enregistrement),
-mais, avec environ 3,5~s par phrase, c'est le plus lent.
+mais, avec environ 3,5~s par phrase, c'est le deuxième plus lent, après FireRedTTS3.
 VoXtream3 atteint la même SIM (0,953) et conserve lui aussi le tempo (98\,\% au total), mais se classe
-quatrième en UTMOS (3,68), en CER (1,65\,\%) et en taux d'échec (2,8\,\%), devant mova-tts seulement ; il a
+quatrième en UTMOS (3,68) et cinquième, devant mova-tts seulement, en CER (1,65\,\%) et en taux d'échec (2,8\,\%) ; il a
 nécessité environ 1~s par phrase sur un GPU partagé.
 FireRedTTS3 a la deuxième SIM la plus élevée (0,954) et conserve le tempo (101\,\% au total), avec le
 troisième taux d'échec le plus bas (1,9\,\%) et le quatrième CER le plus bas (1,33\,\%), mais il n'est que
@@ -666,8 +666,8 @@ enregistrement humain.
 Le CER de ces trois modèles est également proche de celui des enregistrements, voire inférieur : la parole de
 synthèse suit exactement le texte et se reconnaît facilement, tandis que les lecteurs s'en écartent
 occasionnellement. Le CER mesure donc l'intelligibilité, et non la fidélité à la voix.
-La SIM est mesurée sur la même phrase que l'enregistrement de référence et se trouve donc gonflée par le
-contenu commun ; des valeurs du niveau de deux enregistrements d'un même locuteur (0,944) montrent seulement
+La SIM est mesurée par rapport à l'enregistrement réel de la même phrase et se trouve donc gonflée par le
+contenu commun ; des valeurs comparables à celle de deux enregistrements d'un même locuteur (0,944) montrent seulement
 qu'un système préserve le locuteur, et non quel système en est le plus proche.
 
 lada obtient l'UTMOS le plus bas avec chaque modèle de clonage, comme parmi les enregistrements réels (2,98) ;
@@ -684,13 +684,13 @@ celle de l'enregistrement.
 Les voix GrainSpeech, entraînées sur ces enregistrements, atteignent un UTMOS de 3,43 et un CER de 2,01\,\% sur
 les phrases de leurs trois locuteurs, contre 3,86 et 1,25\,\% pour les enregistrements des mêmes phrases, bien
 qu'elles aient vu 95\,\% de ces phrases à l'entraînement et qu'elles reçoivent les phones et les pauses des
-enregistrements. Leur SIM (0,968) est proche du sommet du tableau, comme on peut s'y attendre pour des modèles
-du locuteur lui-même. De tels petits modèles restent donc nettement en deçà des enregistrements et des grands
+enregistrements. Leur SIM (0,968) est proche du sommet du tableau, comme on peut s'y attendre de modèles
+entraînés chacun sur un seul locuteur. De tels petits modèles restent donc nettement en deçà des enregistrements et des grands
 modèles \emph{zero-shot} en matière de naturel et d'intelligibilité.
 Ukrainian TTS atteint la SIM la plus élevée du tableau (0,969) et un CER de 1,35\,\%, proche de celui des
 enregistrements des mêmes phrases (1,30\,\%), avec un taux d'échec de 2,2\,\%, mais son UTMOS (3,21, contre 3,58
 pour les enregistrements) est le plus bas de tous les systèmes : lada obtient de nouveau le score le plus bas
-(2,83), et il parle plus vite que les locuteurs (durée médiane de 90\,\% de celle de l'enregistrement).
+(2,83), et le modèle parle plus vite que les locuteurs (durée médiane de 90\,\% de celle de l'enregistrement).
 
 La comparaison des modèles de clonage appelle trois réserves. Les systèmes ne reçoivent pas le même texte :
 OmniVoice reçoit l'accentuation du corpus (antérieure à la vérification par l'étiqueteur décrite à la

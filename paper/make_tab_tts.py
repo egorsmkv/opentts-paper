@@ -84,6 +84,8 @@ def main():
         L.append(r'\midrule')
         L.append(f'\\multicolumn{{{ncol}}}{{l}}{{\\itshape {title}}} \\\\')
         best = best_of([r for _, _, r in rows])
+        if refs:  # speaker-dependent systems cover different sentence sets: no best-of for All
+            best = {k: v for k, v in best.items() if k[0] != 'all'}
         for k, n, r in rows:
             if refs and k in refs:
                 L.append(refs[k])
