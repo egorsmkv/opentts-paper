@@ -1,1 +1,64 @@
-This repo is for the OpenTTS-UK: A Cleaned and Annotated Multi-Speaker Ukrainian Text-to-Speech Corpus paper
+# OpenTTS-UK: A Cleaned and Annotated Multi-Speaker Ukrainian Text-to-Speech Corpus
+
+[![Website](https://img.shields.io/badge/website-egorsmkv.github.io%2Fopentts--paper-1b64be)](https://egorsmkv.github.io/opentts-paper/)
+[![Paper](https://img.shields.io/badge/paper-PDF-b31b1b)](https://egorsmkv.github.io/opentts-paper/opentts-uk.pdf)
+[![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20dataset-Yehor%2Fopentts--uk-ffcc4d)](https://huggingface.co/datasets/Yehor/opentts-uk)
+
+**Yehor Smoliakov** ([ORCID](https://orcid.org/0000-0002-8272-2095)) ·
+[Institute of Information Technologies and Systems of the National Academy of Sciences of Ukraine](https://iits.org.ua/)
+
+This repository hosts the website of the paper, with audio samples, benchmark results and figures, in
+[English](https://egorsmkv.github.io/opentts-paper/) and [Ukrainian](https://egorsmkv.github.io/opentts-paper/uk/).
+
+## About
+
+OpenTTS-UK is a multi-speaker Ukrainian TTS corpus built from five openly released voices that read Ukrainian
+fiction, cleaned and annotated for training and evaluating speech synthesis.
+
+| | |
+|---|---|
+| Speech | 24.45 h at 48 kHz, 23,738 utterances |
+| Speakers | 5: kateryna, lada, tetiana (female); mykyta, oleksa (male) |
+| Splits | train / validation / test, sentence-disjoint across speakers (1,198 test utterances) |
+| Per utterance | normalised text, text with lexical stress, written form with digits, original text, ASR transcript, CER |
+| Licence | Apache 2.0 (lada, mykyta, oleksa, tetiana), CC BY-NC (kateryna) |
+
+The cleaning pipeline normalises the text while keeping stress marks aligned, trims silence, normalises loudness,
+removes text–audio mismatches with an ASR model and checks the stress marks with a stress tagger.
+
+## Benchmark
+
+Open voice-cloning models and speaker-dependent models are evaluated on the test split with UTMOS, CER
+(w2v-bert-v6) and speaker similarity. Listen to the samples and see the full table on the
+[website](https://egorsmkv.github.io/opentts-paper/#samples).
+
+## Quick start
+
+```python
+from datasets import load_dataset
+
+ds = load_dataset("Yehor/opentts-uk", "lada", split="train")
+row = ds[0]
+print(row["text"], row["text_stressed"])
+```
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `index.html`, `uk/index.html` | English and Ukrainian pages |
+| `opentts-uk.pdf` | the paper |
+| `samples/<system>/<id>.mp3` | audio samples: recordings (`gt`) and synthesis of each system |
+| `figures/` | corpus statistics |
+
+## Citation
+
+```bibtex
+@misc{smoliakov2026opentts,
+  author    = {Yehor Smoliakov},
+  title     = {{OpenTTS-UK}: A Cleaned and Annotated Multi-Speaker {U}krainian Text-to-Speech Corpus},
+  year      = {2026},
+  publisher = {Hugging Face},
+  url       = {https://huggingface.co/datasets/Yehor/opentts-uk}
+}
+```
