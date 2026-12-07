@@ -70,6 +70,7 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px;text-align:center}
 [lang=ar] body{font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75}
 [lang=ar] h1,[lang=ar] h2{line-height:1.5}
 [lang=zh] body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif}
+[lang=ja] body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",sans-serif}
 [lang=hi] body{font-family:"Noto Sans Devanagari","Nirmala UI","Mangal",sans-serif;line-height:1.75}
 .thumbs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .thumb{width:84px;height:54px;padding:0;border:2px solid transparent;border-radius:6px;background:#fff;cursor:pointer;overflow:hidden;opacity:.6}

@@ -10,8 +10,8 @@
 This repository hosts the website of the paper, with audio samples, benchmark results and figures, in
 [English](https://egorsmkv.github.io/opentts-paper/), [Ukrainian](https://egorsmkv.github.io/opentts-paper/uk/),
 [German](https://egorsmkv.github.io/opentts-paper/de/), [French](https://egorsmkv.github.io/opentts-paper/fr/),
-[Arabic](https://egorsmkv.github.io/opentts-paper/ar/) (right-to-left), [Chinese](https://egorsmkv.github.io/opentts-paper/zh/)
-and [Hindi](https://egorsmkv.github.io/opentts-paper/hi/).
+[Arabic](https://egorsmkv.github.io/opentts-paper/ar/) (right-to-left), [Chinese](https://egorsmkv.github.io/opentts-paper/zh/),
+[Hindi](https://egorsmkv.github.io/opentts-paper/hi/) and [Japanese](https://egorsmkv.github.io/opentts-paper/ja/).
 
 ## About
 
@@ -49,7 +49,7 @@ print(row["text"], row["text_stressed"])
 
 | Path | Contents |
 |---|---|
-| `index.html`, `<lang>/index.html` | English; Ukrainian, German, French, Arabic (RTL), Chinese and Hindi |
+| `index.html`, `<lang>/index.html` | English; Ukrainian, German, French, Arabic (RTL), Chinese, Hindi and Japanese |
 | `opentts-uk.pdf` | the paper |
 | `samples/<system>/<id>.mp3` | audio samples: recordings (`gt`) and synthesis of each system |
 | `figures/` | corpus statistics |
