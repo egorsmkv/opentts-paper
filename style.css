@@ -36,7 +36,22 @@ tr.block td{background:var(--soft);font-style:italic;color:var(--mute)}
 .samples td,.samples th{padding:8px 6px}
 .samples td.txt{min-width:190px;max-width:230px;padding:8px 10px}
 .spk{font-weight:600;background:var(--soft)}
-.recvid{margin:0 auto;max-width:300px;text-align:center}.recvid video{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#000;display:block}.recvid figcaption{color:var(--mute);font-size:14px;margin-top:8px}.tg{font-weight:400;font-size:13px;margin-inline-start:4px}
+.recvid{margin:0;display:flex;align-items:center;gap:18px;padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:12px;max-width:560px}
+.vbox{position:relative;flex:0 0 132px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#000;cursor:pointer}
+.vbox video{width:100%;height:100%;object-fit:cover;display:block}
+.vbox button{position:absolute;border:0;padding:0;cursor:pointer;color:#fff;display:grid;place-items:center}
+.vbox svg{fill:currentColor}
+.vplay{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);transition:opacity .2s}
+.vplay svg{width:18px;height:18px}.vplay .i-pause{display:none}
+.vbox.on .vplay .i-play{display:none}.vbox.on .vplay .i-pause{display:inline}
+.vbox.on .vplay{opacity:0}.vbox.on:hover .vplay,.vbox.on:focus-within .vplay{opacity:1}
+.vfull{top:6px;inset-inline-end:6px;width:26px;height:26px;border-radius:6px;background:rgba(0,0,0,.45);opacity:0;transition:opacity .2s}
+.vbox:hover .vfull,.vfull:focus{opacity:1}.vfull svg{width:13px;height:13px}
+.vbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}
+.vbar i{display:block;height:100%;width:0;background:var(--acc)}
+.recvid figcaption{color:var(--mute);font-size:14px;line-height:1.55;text-align:start}
+.vdur{display:block;margin-top:6px;font-size:12px;font-variant-numeric:tabular-nums}
+@media (max-width:480px){.vbox{flex-basis:110px}}.tg{font-weight:400;font-size:13px;margin-inline-start:4px}
 .tr{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:var(--mute);font-style:italic}
 audio{display:none}
 .samples th:not(:first-child),.samples td:not(.txt):not(.spk){text-align:center}

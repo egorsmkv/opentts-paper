@@ -87,3 +87,27 @@ document.getElementById('theme').addEventListener('click', () => {
   });
   audio.addEventListener('ended', () => { if (cur) reset(cur); cur = null; });
 })();
+
+// Compact video: click to play/pause, progress bar, fullscreen; pauses audio samples and vice versa.
+(() => {
+  document.querySelectorAll('.vbox').forEach(box => {
+    const v = box.querySelector('video'), bar = box.querySelector('.vbar i');
+    const dur = box.closest('figure').querySelector('.vdur');
+    const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    const toggle = () => {
+      if (v.paused) { document.querySelectorAll('audio').forEach(a => a.pause()); v.play(); } else v.pause();
+    };
+    box.addEventListener('click', ev => { if (!ev.target.closest('.vfull')) toggle(); });
+    v.addEventListener('play', () => box.classList.add('on'));
+    v.addEventListener('pause', () => box.classList.remove('on'));
+    v.addEventListener('ended', () => { box.classList.remove('on'); bar.style.width = '0'; });
+    v.addEventListener('timeupdate', () => {
+      if (v.duration) { bar.style.width = (100 * v.currentTime / v.duration) + '%'; dur.textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration); }
+    });
+    document.addEventListener('play', ev => { if (ev.target !== v) v.pause(); }, true);
+    box.querySelector('.vfull').addEventListener('click', () => {
+      (v.requestFullscreen || v.webkitEnterFullscreen || (() => {})).call(v);
+      if (v.paused) toggle();
+    });
+  });
+})();
