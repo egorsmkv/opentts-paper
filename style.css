@@ -40,6 +40,7 @@ th:last-child,td:last-child{border-inline-end:0}tbody tr:last-child td{border-bo
 thead th{background:var(--soft)}.samples tbody tr:not(:has(.spk)):hover td{background:var(--hover)}
 th{font-weight:600;white-space:nowrap}
 td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
+tr.sub td:first-child{padding-inline-start:22px;color:var(--mute)}
 tr.block td{background:var(--soft);font-style:italic;color:var(--mute)}
 .samples td,.samples th{padding:8px 6px}
 .samples td.txt{min-width:180px;max-width:220px;padding:8px 10px}

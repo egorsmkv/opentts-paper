@@ -67,7 +67,7 @@ def main():
          r'Bold: best system of each block. '
          f'SIM of two recordings of the same speaker is {gt["all"]["sim"]:.3f} on average, of two different '
          f'speakers {res["sim_other_speaker"]:.3f}.}}',
-         r'\label{tab:tts}', r'\setlength\tabcolsep{3.6pt}',
+         r'\label{tab:tts}', r'\setlength\tabcolsep{3.4pt}',
          r'\begin{tabular}{l' + 'rr' * len(VOICES) + '@{\\hspace{10pt}}' + 'r' * len(ALL) + '}', r'\toprule',
          ' & ' + ' & '.join(f'\\multicolumn{{2}}{{c}}{{{v}}}' for v in VOICES)
          + f' & \\multicolumn{{{len(ALL)}}}{{c}}{{All}} \\\\',
@@ -87,9 +87,9 @@ def main():
         if refs:  # speaker-dependent systems cover different sentence sets: no best-of for All
             best = {k: v for k, v in best.items() if k[0] != 'all'}
         for k, n, r in rows:
-            if refs and k in refs:
-                L.append(refs[k])
             L.append(f'\\quad {n} & ' + ' & '.join(cells(r, best)) + r' \\')
+            if refs and k in refs:  # the recordings of the sentences this system covers, right below it
+                L.append(refs[k])
 
     block('Zero-shot voice cloning from one reference recording', CLONING)
     refs = {}
@@ -98,7 +98,7 @@ def main():
             # recordings on the speakers and sentences the system covers, for a like-for-like All
             sub = dict(gt, all=gt[f'all_{k}'])
             sub = {v: sub[v] for v in VOICES + ['all'] if v in res[k]}
-            refs[k] = (r'\quad Recordings, same sentences & ' + ' & '.join(cells(sub, {}, sim=False)) + r' \\')
+            refs[k] = (r'\qquad Recordings, same sentences & ' + ' & '.join(cells(sub, {}, sim=False)) + r' \\')
     block('Trained on these recordings; the test sentences were seen in training', DEPENDENT, refs)
     L += [r'\bottomrule', r'\end{tabular}', r'\end{table*}']
     OUT.write_text('\n'.join(L) + '\n')

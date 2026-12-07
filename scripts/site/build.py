@@ -618,6 +618,7 @@ th:last-child,td:last-child{border-inline-end:0}tbody tr:last-child td{border-bo
 thead th{background:var(--soft)}.samples tbody tr:not(:has(.spk)):hover td{background:var(--hover)}
 th{font-weight:600;white-space:nowrap}
 td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
+tr.sub td:first-child{padding-inline-start:22px;color:var(--mute)}
 tr.block td{background:var(--soft);font-style:italic;color:var(--mute)}
 .samples td,.samples th{padding:8px 6px}
 .samples td.txt{min-width:180px;max-width:220px;padding:8px 10px}
@@ -769,9 +770,9 @@ def results_table(t, res):
     dep = [k for k in ('grainspeech', 'robinhad') if k in res]
     if dep:
         L.append(f'<tr class="block"><td colspan="6">{t["b_dep"]}</td></tr>')
-    for k in dep:
-        L.append(row(t['rec_same'], res['gt'][f'all_{k}'], sim=False))
+    for k in dep:  # each system, then the recordings of the sentences it covers
         L.append(row(names[k].rstrip('*'), res[k]['all']))
+        L.append(row(f"{t['rec_same']} ({names[k].rstrip('*')})", res['gt'][f'all_{k}'], sim=False).replace('<tr><td>', '<tr class="sub"><td>', 1))
     L.append('</tbody></table></div>')
     return '\n'.join(L)
 
