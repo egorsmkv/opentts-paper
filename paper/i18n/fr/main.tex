@@ -64,7 +64,7 @@ Nous décrivons les propriétés acoustiques, prosodiques et phonétiques du cor
 couverture des paires de phonèmes, et discutons de ses limites pour la TTS.
 À titre de référence, nous évaluons cinq modèles ouverts de clonage de voix et un ensemble de modèles
 dépendants du locuteur sur la partition de test : les meilleurs modèles de clonage atteignent un MOS prédit
-(UTMOS) de 3,96 et un CER de 0,8\,\%, au-dessus des enregistrements en UTMOS.
+(UTMOS) de 3,96 (HolosTTS) et un CER de 0,8\,\% (OmniVoice), au-dessus des enregistrements en UTMOS.
 Le corpus, le code de traitement et les figures sont librement accessibles sur Hugging Face, et des exemples
 audio des systèmes évalués sont disponibles à l'adresse \url{https://egorsmkv.github.io/opentts-paper/}.
 \end{abstract}
@@ -79,7 +79,7 @@ Des corpus de ce type existent pour l'anglais, par exemple LJ Speech \citep{ito2
 croissant d'autres langues \citep{park2019css10,mussakhojayeva2021kazakhtts,mussakhojayeva2022kazakhtts2}, mais
 les ressources pour l'ukrainien restent rares.
 
-La communauté open source ukrainienne a publié cinq voix monolocuteur de comédiens de doublage lisant des
+La communauté open source ukrainienne a publié cinq voix monolocuteurs de comédiens lisant des
 œuvres de fiction \citep{uk_tts_datasets}.
 Ces voix sont utilisées dans des systèmes de TTS ouverts (lada dans Piper \citep{piper}, lada, mykyta et
 tetiana dans Balacoon \citep{balacoon_uk}),
@@ -214,7 +214,7 @@ OpenTTS-UK (le nôtre) & 5 & 23.7k & 48k & vérifié \\
 Le corpus est construit à partir des cinq voix des Open Source Ukrainian TTS datasets \citep{uk_tts_datasets},
 telles que réunies dans la version~1 du jeu de données Hugging Face \citep{opentts_uk}.
 Le tableau~\ref{tab:speakers} présente les locuteurs.
-Chaque comédien de doublage a lu des phrases tirées d'œuvres de fiction ukrainiennes (classiques ukrainiens
+Chaque comédien a lu des phrases tirées d'œuvres de fiction ukrainiennes (classiques ukrainiens
 originaux et traductions, par exemple d'A.~Dumas), à raison d'une phrase par fichier.
 Tous les locuteurs ont enregistré avec des microphones de studio, et tous ont donné leur consentement à la
 publication des enregistrements.
@@ -306,7 +306,7 @@ Chaque fichier est décodé en mono à 48~kHz et traité comme suit.
         0,75~s avec des fondus de 5~ms (95~fichiers, principalement chez kateryna).
   \item \textbf{Sonie.} La sonie intégrée \citep{itu1770}, mesurée avec pyloudnorm
         \citep{steinmetz2021pyloudnorm}, est normalisée à $-20$~LUFS, la crête d'échantillon étant limitée à
-        $-1$~dBFS. 1\,492~fichiers faibles atteignent la limite de crête et restent en dessous de la cible.
+        $-1$~dBFS. 1\,492~fichiers de faible niveau atteignent la limite de crête et restent en dessous de la cible.
   \item \textbf{Encodage.} Les fichiers sont réencodés en Opus \citep{valin2012opus} à 64~kbit/s (les
         originaux utilisaient de 40 à 130~kbit/s selon la voix). Deux fichiers stéréo ont été supprimés.
 \end{itemize}
@@ -368,9 +368,9 @@ Total    & 191 & 52 & 2 & 245 \\
 
 \subsection{Partitions}
 
-Les cinq locuteurs lisent en grande partie les mêmes phrases : le corpus contient 9\,420~phrases distinctes,
-dont 1\,635 sont lues par un seul locuteur, 3\,328 par deux, 3\,118 par trois, 1\,181 par quatre et 158 par
-les cinq.
+Les cinq locuteurs lisent en grande partie les mêmes phrases : le corpus contient 9\,413~phrases distinctes,
+dont 1\,633 sont lues par un seul locuteur, 3\,322 par deux, 3\,117 par trois, 1\,183 par quatre et 158 par
+les cinq ; 565 phrases sont lues plus d'une fois par le même locuteur.
 Partitionner chaque locuteur indépendamment placerait donc des phrases de l'ensemble de test d'un locuteur dans
 l'ensemble d'entraînement d'un autre.
 Nous affectons chaque phrase, identifiée par ses lettres en minuscules, à une partition au moyen d'un hachage :
@@ -540,7 +540,7 @@ fréquent au moins fréquent, échelle logarithmique.}
 \caption{Paires de phonèmes adjacents à l'intérieur des mots, tous locuteurs confondus : 1\,486 des
 7\,055~paires possibles apparaissent.
 Lignes : phonème ; colonnes : phonème suivant ; \# marque une frontière de mot ; des traits séparent la
-frontière de mot, les voyelles et les consonnes ; les cellules grises n'apparaissent pas. Phonèmes obtenus avec
+frontière de mot, les voyelles et les consonnes ; les cellules grises correspondent à des paires absentes. Phonèmes obtenus avec
 ipa-uk sur le texte accentué.}
 \label{fig:matrix}
 \end{figure*}
@@ -617,8 +617,8 @@ réel de la même phrase. Nous ne présentons que des métriques automatiques :
 \begin{itemize}\setlength\itemsep{0pt}
   \item \textbf{UTMOS} : naturel prédit sur une échelle de 1 à 5, par le \emph{strong learner} UTMOS22
         \citep{saeki2022utmos}, avec des intervalles de confiance à 95\,\% ;
-  \item \textbf{CER} : la transcription w2v-bert-v6 comparée au texte, normalisés comme dans la
-        section~\ref{sec:corpus} et agrégés sur l'ensemble des énoncés, ainsi que la proportion d'énoncés dont
+  \item \textbf{CER} : la transcription w2v-bert-v6 comparée au texte (tous deux normalisés comme dans la
+        section~\ref{sec:corpus}), CER agrégé sur l'ensemble des énoncés, ainsi que la proportion d'énoncés dont
         le CER dépasse 10\,\%, qui dénombre les prises ratées (mots omis, répétés ou déformés) ;
   \item \textbf{SIM} : similarité cosinus des x-vecteurs WavLM-base-plus-sv \citep{chen2022wavlm} entre la
         synthèse et l'enregistrement réel de la même phrase.
@@ -655,7 +655,7 @@ lada obtient l'UTMOS le plus bas avec chaque modèle de clonage, comme parmi les
 c'est aussi la voix la plus rapide et la plus aiguë (section~\ref{sec:stats}). VoXtream3 et mova-tts restent en dessous de ses
 enregistrements (2,91 et 2,52), et mova-tts échoue le plus souvent sur oleksa (7,7\,\% des phrases), de même
 que VoXtream3 (5,4\,\%).
-kateryna, le locuteur le moins représenté, ne pâtit pas de sa taille avec OmniVoice, Higgs Audio v3,
+kateryna, la locutrice la moins représentée, ne pâtit pas de ce faible volume avec OmniVoice, Higgs Audio v3,
 VoXtream3 et mova-tts, mais HolosTTS échoue sur 8\,\% de ses phrases. HolosTTS fait également parler les voix masculines
 plus vite que les locuteurs : la durée médiane de sa synthèse représente 84\,\% (mykyta) et 87\,\% (oleksa) de
 celle de l'enregistrement.
@@ -723,7 +723,7 @@ Aesthetics pour chaque énoncé \citep{opentts_aesthetics}, et des versions de t
 et des transcriptions en API \citep{opentts_stressed}.
 La licence suit celle des voix sources (tableau~\ref{tab:speakers}) : lada, mykyta, oleksa et tetiana sont
 publiées sous Apache~2.0 ; kateryna sous CC BY-NC, l'usage commercial devant faire l'objet d'un accord avec la
-comédienne de doublage.
+comédienne.
 Le code de traitement s'appuie sur des outils sous licence ouverte : w2v-bert-v6 (Apache~2.0), ipa-uk (MIT),
 ukrainian-itn (MIT) et l'étiqueteur naholos (Apache~2.0, code sous MIT).
 
@@ -742,13 +742,13 @@ multilocuteurs.
 Chaque énoncé est accompagné du texte accentué, d'une forme écrite, du texte d'origine, d'une transcription
 automatique et de son CER.
 Sur sa partition de test, OmniVoice avec un LoRA ukrainien est le plus intelligible et le plus robuste des
-modèles de clonage évalués, HolosTTS le plus naturel selon UTMOS, et Higgs Audio v3 les suit de près sur
+modèles de clonage évalués, HolosTTS le plus naturel selon UTMOS, et Higgs Audio v3 deuxième sur
 toutes les métriques ; tous trois dépassent les enregistrements réels en UTMOS, tandis que de petits modèles
 dépendants du locuteur entraînés sur le corpus restent en deçà ; un test d'écoute avec des locuteurs natifs
 reste à mener.
 
 \section*{Remerciements}
-Nous remercions les comédiens de doublage qui ont enregistré et publié les voix, ainsi que les auteurs
+Nous remercions les comédiens qui ont enregistré et publié les voix, ainsi que les auteurs
 d'ipa-uk, d'ukrainian-itn, de w2v-bert-v6 et de naholos.
 
 {\small\raggedright

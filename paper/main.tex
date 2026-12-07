@@ -55,7 +55,7 @@ error rate.
 We report the acoustic, prosodic and phonetic properties of the corpus, including a phoneme-pair coverage
 analysis, and discuss its limitations for TTS.
 As a benchmark, we evaluate five open voice-cloning models and a set of speaker-dependent models on the test
-split: the best cloning models reach a predicted MOS (UTMOS) of 3.96 and a CER of 0.8\%, above the recordings
+split: the best cloning models reach a predicted MOS (UTMOS) of 3.96 (HolosTTS) and a CER of 0.8\% (OmniVoice), above the recordings
 in UTMOS.
 The corpus, the processing code and the figures are freely available on Hugging Face, and audio samples of the
 evaluated systems at \url{https://egorsmkv.github.io/opentts-paper/}.
@@ -333,8 +333,9 @@ ASR-based filtering (24.5~h).}
 
 \subsection{Splits}
 
-The five speakers read largely the same sentences: the corpus contains 9,420 distinct sentences, of which 1,635
-are read by one speaker, 3,328 by two, 3,118 by three, 1,181 by four and 158 by all five.
+The five speakers read largely the same sentences: the corpus contains 9,413 distinct sentences, of which 1,633
+are read by one speaker, 3,322 by two, 3,117 by three, 1,183 by four and 158 by all five; 565 sentences are read
+more than once by the same speaker.
 Splitting each speaker independently would therefore put sentences of one speaker's test set into another
 speaker's training set.
 We assign each sentence, identified by its letters in lower case, to a split by a hash: 5\% to test, 5\% to
@@ -449,7 +450,7 @@ the allophones of \uk{в} (\ipa{ʋ}, \ipa{w}, \ipa{ʍ}), the non-syllabic \ipa{i
 The corpus contains 797,498 phonemes of 83 types (Figure~\ref{fig:phonemes}).
 
 All vowels and plain consonants occur thousands of times.
-The rarest sounds are the affricates \ipa{d͡zʲ} (158), \ipa{d͡z} (259) and \ipa{d͡ʒʲ} (17), \ipa{fʲ} (167) and
+The rarest sounds are the affricates \ipa{d͡ʒʲ} (17), \ipa{d͡zʲ} (158) and \ipa{d͡z} (259), \ipa{fʲ} (167) and
 most long consonants.
 The seven rarest types (2--4 occurrences) are long consonants and one spurious phoneme; some of them come from
 unusual spellings in the source texts (the typo \uk{троьх} gives \ipa{ɔʲ}, the dialectal \uk{куппанія} gives
@@ -511,7 +512,7 @@ recordings of the same sentences, are available at \url{https://egorsmkv.github.
 \subsection{Systems}
 \textbf{mova-tts} \citep{mova_tts} is NeuTTS Air \citep{neutts_air}, a 0.7B Qwen-based codec language model,
 fully fine-tuned on about 1,460 hours of Ukrainian speech. It generates NeuCodec tokens autoregressively from
-IPA produced by its own front end (number verbalisation, an automatic stress model and ipa-uk). We used the
+IPA produced by its own front end (number verbalisation, an automatic stress model and ipa-uk). We use the
 Q8\_0 GGUF weights through the mova-tts package (version 0.2.3).
 \textbf{OmniVoice + Ukrainian LoRA} \citep{omnivoice,omnivoice_lora_uk} is the OmniVoice model, a
 non-autoregressive model with a Qwen3-0.6B backbone that generates audio tokens by iterative masked
@@ -576,7 +577,7 @@ for HolosTTS, 1.65\% and 2.8\% for VoXtream3 and 2.28\% and 5.1\% for mova-tts. 
 3.96, closely followed by Higgs Audio v3 (3.94), then OmniVoice (3.77), VoXtream3 (3.68) and mova-tts (3.33), and it is also by far the fastest: it synthesised the 1,198 sentences in about three minutes on
 one GPU. Its speaker similarity, however, is the lowest (0.933 against 0.948--0.959), which fits a voice
 represented by a single 256-dimensional vector.
-Higgs Audio v3 is the most balanced: it is second in UTMOS, CER and failure rate and second in SIM (0.953),
+Higgs Audio v3 is the most balanced: it is second in UTMOS, CER, failure rate and SIM (0.953),
 and it keeps the tempo of the speakers (median duration 95--110\% of the recording), but at about 3.5~s per
 sentence it is the slowest.
 VoXtream3 reaches the same SIM (0.953) and keeps the tempo as well (98\% overall), but ranks fourth in UTMOS
@@ -592,16 +593,16 @@ content; values at the level of two recordings of the same speaker (0.944) only 
 speaker, not which system is closer.
 
 lada gets the lowest UTMOS from every cloning model, as it does among the real recordings (2.98); it is also the fastest and highest-pitched voice
-(Section~\ref{sec:stats}). VoXtream3 and mova-tts stay below her recordings (2.91 and 2.52), and mova-tts fails
+(Section~\ref{sec:stats}). VoXtream3 and mova-tts stay below its recordings (2.91 and 2.52), and mova-tts fails
 most often on oleksa (7.7\% of the sentences), as does VoXtream3 (5.4\%).
-kateryna, the smallest speaker, does not suffer from its size with OmniVoice, Higgs Audio v3, VoXtream3 and mova-tts, but
+kateryna, the speaker with the least data, does not suffer from it with OmniVoice, Higgs Audio v3, VoXtream3 and mova-tts, but
 HolosTTS fails on 8\% of its sentences. HolosTTS also speaks the male voices faster than the speakers: the median duration of
 its synthesis is 84\% (mykyta) and 87\% (oleksa) of the recording.
 
 The GrainSpeech voices, trained on these recordings, reach a UTMOS of 3.43 and a CER of 2.01\% on the
 sentences of their three speakers, against 3.86 and 1.25\% for the recordings of the same sentences, although
 they saw 95\% of these sentences in training and receive the phones and pauses of the recordings. Their SIM
-(0.968) is the highest in the table, as expected for models of the speaker itself. Such small models are
+(0.968) is the highest in the table, as expected for models trained on that speaker alone. Such small models are
 therefore still clearly below the recordings and the large zero-shot models in naturalness and
 intelligibility.
 
@@ -666,7 +667,7 @@ silence trimming removed a third of the original audio, almost all of it silence
 usable for multi-speaker models.
 Each utterance comes with stressed text, a written form, the original text, an ASR transcript and its CER.
 On its test split, OmniVoice with a Ukrainian LoRA is the most intelligible and robust of the evaluated
-cloning models, HolosTTS the most natural by UTMOS and Higgs Audio v3 close behind both on every metric,
+cloning models, HolosTTS the most natural by UTMOS and Higgs Audio v3 second on every metric,
 all three above the real recordings in UTMOS, while small
 speaker-dependent models trained on the corpus stay below them; a listening test with native speakers remains
 future work.

@@ -58,11 +58,11 @@ Das veröffentlichte Korpus umfasst 24,45 Stunden Sprache in 23\,738 Äußerunge
 Validierungs- und Test-Splits, die über die Sprecher hinweg nie einen Satz gemeinsam haben, und stellt für jede
 Äußerung den normalisierten Text, den Text mit Wortakzent, eine Schriftform mit Ziffern, den Originaltext, ein
 ASR-Transkript und dessen Zeichenfehlerrate bereit.
-Wir berichten die akustischen, prosodischen und phonetischen Eigenschaften des Korpus, einschließlich einer
+Wir berichten über die akustischen, prosodischen und phonetischen Eigenschaften des Korpus, einschließlich einer
 Analyse der Phonempaar-Abdeckung, und erörtern seine Einschränkungen für TTS.
 Als Benchmark evaluieren wir fünf offene Modelle zum Stimmklonen und eine Reihe sprecherabhängiger Modelle auf
-dem Test-Split: Die besten Klonmodelle erreichen einen vorhergesagten MOS (UTMOS) von 3,96 und eine CER von
-0,8\,\% und liegen beim UTMOS über den Aufnahmen.
+dem Test-Split: Die besten Klonmodelle erreichen einen vorhergesagten MOS (UTMOS) von 3,96 (HolosTTS) und eine CER von
+0,8\,\% (OmniVoice) und liegen beim UTMOS über den Aufnahmen.
 Das Korpus, der Verarbeitungscode und die Abbildungen sind frei auf Hugging Face verfügbar, Hörbeispiele der
 evaluierten Systeme unter \url{https://egorsmkv.github.io/opentts-paper/}.
 \end{abstract}
@@ -125,7 +125,7 @@ CSS10 \citep{park2019css10} und der M-AILABS-Datensatz \citep{mailabs2019} haben
 Hörbuchaufnahmen auf weitere Sprachen übertragen.
 KazakhTTS \citep{mussakhojayeva2021kazakhtts} und KazakhTTS2 \citep{mussakhojayeva2022kazakhtts2} zeigen, wie ein
 eigenes Korpus für eine ressourcenärmere Sprache aufgebaut und dokumentiert wird; wir folgen der Struktur des
-letzteren.
+Letzteren.
 
 \paragraph{TTS-Architekturen und Datenbedarf.}
 Aktuelle TTS-Systeme folgen drei Linien.
@@ -254,7 +254,7 @@ keine Regel einen Buchstaben hinzufügt oder entfernt.
         Bindestriche werden für eine feste Liste wiederhergestellt (\uk{все таки} $\rightarrow$ \uk{все-таки},
         \uk{зпоміж} $\rightarrow$ \uk{з-поміж}).
   \item \textbf{Betonungszeichen}: Zeichen auf Konsonanten und wiederholte Zeichen werden entfernt. Wörter mit
-        mehr als einem Zeichen (Betonungsvarianten und Homografen, z.\,B. \uk{ма́бу́ть}) verlieren ihre Zeichen,
+        mehr als einem Zeichen (Betonungsvarianten und Homografe, z.\,B. \uk{ма́бу́ть}) verlieren ihre Zeichen,
         da sich die Lesart nicht aus dem Text bestimmen lässt; 9,6\,\% der mehrsilbigen Wörter bleiben ohne
         Zeichen.
   \item \textbf{Betonungsprüfung}: Die Zeichen werden anschließend mit dem naholos-Tagger \citep{naholos}
@@ -301,8 +301,8 @@ Jede Datei wird in 48~kHz mono dekodiert und wie folgt verarbeitet.
         Originale verwendeten je nach Stimme 40--130~kbit/s). Zwei Stereodateien wurden entfernt.
 \end{itemize}
 In einer Stichprobe von 100 Dateien (20 pro Stimme) reicht das Spektrum bis etwa 20~kHz, der
-Vollband-Grenze von Opus; die Abtastrate von 48~kHz ist also echt und nicht aus einer niedrigeren Rate
-hochgerechnet.
+Vollband-Grenze von Opus; die Abtastrate von 48~kHz ist also echt und nicht durch Upsampling aus einer niedrigeren
+Rate entstanden.
 
 \subsection{ASR-basierte Filterung}
 
@@ -358,9 +358,9 @@ Stille (24,6~h) und nach der ASR-basierten Filterung (24,5~h).}
 
 \subsection{Splits}
 
-Die fünf Sprecher lesen weitgehend dieselben Sätze: Das Korpus enthält 9\,420 verschiedene Sätze, von denen
-1\,635 von einem Sprecher gelesen werden, 3\,328 von zweien, 3\,118 von dreien, 1\,181 von vieren und 158 von
-allen fünf.
+Die fünf Sprecher lesen weitgehend dieselben Sätze: Das Korpus enthält 9\,413 verschiedene Sätze, von denen
+1\,633 von einem Sprecher gelesen werden, 3\,322 von zweien, 3\,117 von dreien, 1\,183 von vieren und 158 von
+allen fünf; 565 Sätze werden vom selben Sprecher mehr als einmal gelesen.
 Eine unabhängige Aufteilung jedes Sprechers würde daher Sätze aus der Testmenge eines Sprechers in die
 Trainingsmenge eines anderen Sprechers bringen.
 Wir ordnen jeden Satz, identifiziert durch seine Buchstaben in Kleinschreibung, per Hash einem Split zu: 5\,\%
@@ -595,7 +595,7 @@ ARM64-Handheld, sowie auf Linux- und macOS-Hosts.
 \subsection{Evaluation}
 Alle 1\,198 Testäußerungen werden von jedem Klonmodell synthetisiert und die 753 verfügbaren Testäußerungen
 ihrer drei Sprecher von den GrainSpeech-Stimmen; jede Synthese wird mit der echten Aufnahme desselben Satzes
-verglichen. Wir berichten ausschließlich automatische Metriken:
+verglichen. Wir geben ausschließlich automatische Metriken an:
 \begin{itemize}\setlength\itemsep{0pt}
   \item \textbf{UTMOS}: vorhergesagte Natürlichkeit auf einer Skala von 1--5, der UTMOS22 strong learner
         \citep{saeki2022utmos}, mit 95-\%-Konfidenzintervallen;
@@ -719,9 +719,9 @@ ASR-basierte Filterung hat 245 nicht passende oder abgeschnittene Äußerungen e
 die allen Sprechern gemeinsam sind, machen die Testmengen für Modelle mit mehreren Sprechern nutzbar.
 Jede Äußerung wird mit betontem Text, einer Schriftform, dem Originaltext, einem ASR-Transkript und dessen CER
 geliefert.
-Auf seinem Test-Split ist OmniVoice mit einer ukrainischen LoRA das verständlichste und robusteste der
-evaluierten Klonmodelle, HolosTTS nach UTMOS das natürlichste, und Higgs Audio v3 liegt bei jeder Metrik dicht
-hinter beiden; alle drei liegen beim UTMOS über den echten Aufnahmen, während kleine sprecherabhängige Modelle,
+Auf dem Test-Split des Korpus ist OmniVoice mit einer ukrainischen LoRA das verständlichste und robusteste der
+evaluierten Klonmodelle, HolosTTS nach UTMOS das natürlichste, und Higgs Audio v3 liegt bei jeder Metrik an
+zweiter Stelle; alle drei liegen beim UTMOS über den echten Aufnahmen, während kleine sprecherabhängige Modelle,
 die auf dem Korpus trainiert wurden, darunter bleiben; ein Hörtest mit Muttersprachlern steht noch aus.
 
 \section*{Danksagung}
