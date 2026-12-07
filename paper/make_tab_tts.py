@@ -12,7 +12,8 @@ RES = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / 'work/eval_mova/
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / 'tab_tts.tex'
 VOICES = ['kateryna', 'lada', 'mykyta', 'oleksa', 'tetiana']
 CLONING = [('mova', 'mova-tts'), ('omnivoice', 'OmniVoice + LoRA'), ('holos', 'HolosTTS'),
-           ('higgs', 'Higgs Audio v3'), ('voxtream', 'VoXtream3')]
+           ('higgs', 'Higgs Audio v3'), ('voxtream', 'VoXtream3'),
+           ('firered', 'FireRedTTS3')]
 DEPENDENT = [('grainspeech', 'GrainSpeech voices'), ('robinhad', 'Ukrainian TTS')]
 # (key, format, better is higher)
 SPK = [('utmos', '{:.2f}', True), ('cer', '{:.1f}', False)]

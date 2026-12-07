@@ -62,7 +62,7 @@ pour chaque énoncé le texte normalisé, le texte avec l'accent lexical, une fo
 d'origine, une transcription automatique et son taux d'erreur sur les caractères.
 Nous décrivons les propriétés acoustiques, prosodiques et phonétiques du corpus, y compris une analyse de la
 couverture des paires de phonèmes, et discutons de ses limites pour la TTS.
-À titre de référence, nous évaluons cinq modèles ouverts de clonage de voix et deux ensembles de modèles
+À titre de référence, nous évaluons six modèles ouverts de clonage de voix et deux ensembles de modèles
 dépendants du locuteur sur la partition de test : les meilleurs modèles de clonage atteignent un MOS prédit
 (UTMOS) de 3,96 (HolosTTS) et un CER de 0,8\,\% (OmniVoice), au-dessus des enregistrements en UTMOS.
 Le corpus, le code de traitement et les figures sont librement accessibles sur Hugging Face, et des exemples
@@ -107,7 +107,7 @@ suivantes :
         texte d'origine, transcription automatique et son taux d'erreur sur les caractères (CER) ;
   \item une analyse du corpus : durée, débit de parole, fréquence fondamentale, concordance entre texte et
         audio, et couverture des phonèmes et des paires de phonèmes ;
-  \item une évaluation comparative de cinq modèles de TTS ouverts à clonage de voix et de deux ensembles de
+  \item une évaluation comparative de six modèles de TTS ouverts à clonage de voix et de deux ensembles de
         modèles dépendants du locuteur sur la partition de test, à l'aide de métriques automatiques
         (section~\ref{sec:experiments}).
 \end{enumerate}
@@ -550,8 +550,8 @@ ipa-uk sur le texte accentué.}
 
 \input{tab_tts}
 
-La partition de test sert de banc d'essai pour la TTS ukrainienne. Nous l'utilisons pour évaluer sept systèmes
-diffusés sous licence ouverte qui prennent en charge l'ukrainien : cinq modèles de clonage de voix
+La partition de test sert de banc d'essai pour la TTS ukrainienne. Nous l'utilisons pour évaluer huit systèmes
+diffusés sous licence ouverte qui prennent en charge l'ukrainien : six modèles de clonage de voix
 \emph{zero-shot} et deux ensembles de modèles dépendants du locuteur entraînés sur les enregistrements du corpus.
 Aucun modèle n'a été entraîné pour cet article. Des exemples audio de chaque système, accompagnés des
 enregistrements des mêmes phrases, sont disponibles à l'adresse
@@ -583,8 +583,15 @@ du texte et fonctionne en temps réel sur un seul cœur de CPU ; le texte ukrain
 et la voix est fournie par un plongement de locuteur et les trames de codec de l'invite. Nous utilisons le
 paquet voxtream~0.3.0 avec sa configuration de génération par défaut (température de 0,9, top-k de 50, top-p
 de 0,9), sur un GPU, à partir du texte brut.
+\textbf{FireRedTTS3} \citep{fireredtts3} est un modèle multilingue couvrant 24~langues, dont l'ukrainien, qui
+génère les latents continus de son auto-encodeur RedAE à l'aide d'une ossature Qwen3 et d'un transformeur de
+diffusion, et clone la voix à partir d'une invite et de sa transcription. Nous utilisons le modèle Base
+(Apache-2.0) avec le code d'inférence et les réglages d'une démo publique (\emph{classifier-free guidance} de 2,0,
+10~étapes de \emph{flow matching}), la balise de langue Ukrainian et le texte brut, que son prétraitement
+transmet tel quel pour l'ukrainien ; les poids de l'ossature Qwen3, que le code de référence exécute en
+\emph{autocast} bf16, sont chargés en bf16 pour tenir sur un GPU partagé.
 
-Les cinq modèles clonent la voix à partir d'un seul enregistrement de référence, fourni avec sa
+Les six modèles clonent la voix à partir d'un seul enregistrement de référence, fourni avec sa
 transcription à tous sauf HolosTTS et VoXtream3, qui n'ont besoin que de l'audio. Pour lada, mykyta,
 oleksa et tetiana, nous utilisons les enregistrements de référence des préréglages fournis avec mova-tts, qui
 proviennent des partitions d'entraînement et de validation du corpus ; pour kateryna, qui n'a pas de
@@ -639,17 +646,20 @@ de deux locuteurs différents du corpus 0,657.
 Le tableau~\ref{tab:tts} présente les résultats.
 Parmi les modèles de clonage, OmniVoice avec le LoRA ukrainien est le plus intelligible et le plus robuste : son
 CER est de 0,83\,\% et il échoue sur 0,4\,\% des phrases, contre 1,02\,\% et 1,5\,\% pour Higgs Audio v3,
-1,22\,\% et 2,3\,\% pour HolosTTS, 1,65\,\% et 2,8\,\% pour VoXtream3 et 2,28\,\% et 5,1\,\% pour mova-tts. HolosTTS obtient le naturel prédit le
-plus élevé, avec un UTMOS de 3,96, suivi de près par Higgs Audio v3 (3,94), puis par OmniVoice (3,77), VoXtream3 (3,68) et
-mova-tts (3,33), et c'est aussi de loin le plus rapide : il a synthétisé les 1\,198~phrases en trois minutes
+1,22\,\% et 2,3\,\% pour HolosTTS, 1,33\,\% et 1,9\,\% pour FireRedTTS3, 1,65\,\% et 2,8\,\% pour VoXtream3 et 2,28\,\% et 5,1\,\% pour mova-tts. HolosTTS obtient le naturel prédit le
+plus élevé, avec un UTMOS de 3,96, suivi de près par Higgs Audio v3 (3,94), puis par OmniVoice (3,77), VoXtream3 (3,68),
+FireRedTTS3 (3,49) et mova-tts (3,33), et c'est aussi de loin le plus rapide : il a synthétisé les 1\,198~phrases en trois minutes
 environ sur un seul GPU. Sa similarité de locuteur est en revanche la plus faible (0,933 contre 0,948 à 0,959),
 ce qui est cohérent avec une voix représentée par un unique vecteur de dimension~256.
-Higgs Audio v3 est le plus équilibré : il est deuxième en UTMOS, en CER et en taux d'échec, et deuxième en SIM
+Higgs Audio v3 est le plus équilibré : il est deuxième en UTMOS, en CER et en taux d'échec, et troisième en SIM
 (0,953), et il conserve le tempo des locuteurs (durée médiane de 95 à 110\,\% de celle de l'enregistrement),
 mais, avec environ 3,5~s par phrase, c'est le plus lent.
 VoXtream3 atteint la même SIM (0,953) et conserve lui aussi le tempo (98\,\% au total), mais se classe
 quatrième en UTMOS (3,68), en CER (1,65\,\%) et en taux d'échec (2,8\,\%), devant mova-tts seulement ; il a
 nécessité environ 1~s par phrase sur un GPU partagé.
+FireRedTTS3 a la deuxième SIM la plus élevée (0,954) et conserve le tempo (101\,\% au total), avec le
+troisième taux d'échec le plus bas (1,9\,\%) et le quatrième CER le plus bas (1,33\,\%), mais il n'est que
+cinquième en UTMOS (3,49) ; il a nécessité environ 4,9~s par phrase sur un GPU partagé.
 L'UTMOS d'OmniVoice, de HolosTTS et de Higgs Audio v3 est supérieur à celui des enregistrements réels (3,59)
 pour chaque locuteur, ce qui est courant pour la parole de synthèse, plus propre et plus uniforme qu'un
 enregistrement humain.
@@ -661,11 +671,13 @@ contenu commun ; des valeurs du niveau de deux enregistrements d'un même locute
 qu'un système préserve le locuteur, et non quel système en est le plus proche.
 
 lada obtient l'UTMOS le plus bas avec chaque modèle de clonage, comme parmi les enregistrements réels (2,98) ;
-c'est aussi la voix la plus rapide et la plus aiguë (section~\ref{sec:stats}). VoXtream3 et mova-tts restent en dessous de ses
-enregistrements (2,91 et 2,52), et mova-tts échoue le plus souvent sur oleksa (7,7\,\% des phrases), de même
+c'est aussi la voix la plus rapide et la plus aiguë (section~\ref{sec:stats}). VoXtream3, FireRedTTS3 et mova-tts restent en dessous de ses
+enregistrements (2,91, 2,91 et 2,52), et mova-tts échoue le plus souvent sur oleksa (7,7\,\% des phrases), de même
 que VoXtream3 (5,4\,\%).
 kateryna, la locutrice la moins représentée, ne pâtit pas de ce faible volume avec OmniVoice, Higgs Audio v3,
-VoXtream3 et mova-tts, mais HolosTTS échoue sur 8\,\% de ses phrases. HolosTTS fait également parler les voix masculines
+VoXtream3 et mova-tts, mais HolosTTS échoue sur 8\,\% de ses phrases, et FireRedTTS3 lui donne un UTMOS inférieur à ses
+enregistrements (3,44 contre 3,66) et la fait parler lentement (durée médiane de 126\,\% de celle de
+l'enregistrement). HolosTTS fait également parler les voix masculines
 plus vite que les locuteurs : la durée médiane de sa synthèse représente 84\,\% (mykyta) et 87\,\% (oleksa) de
 celle de l'enregistrement.
 
@@ -682,8 +694,8 @@ pour les enregistrements) est le plus bas de tous les systèmes : lada obtient d
 
 La comparaison des modèles de clonage appelle trois réserves. Les systèmes ne reçoivent pas le même texte :
 OmniVoice reçoit l'accentuation du corpus (antérieure à la vérification par l'étiqueteur décrite à la
-section~\ref{sec:corpus}), HolosTTS celle d'un modèle de dictionnaire, VoXtream3 celle d'espeak-ng, tandis que mova-tts et Higgs Audio v3
-prédisent eux-mêmes l'accent, de sorte qu'une partie de l'écart de CER peut provenir de la prédiction de
+section~\ref{sec:corpus}), HolosTTS celle d'un modèle de dictionnaire, VoXtream3 celle d'espeak-ng, tandis que mova-tts, Higgs Audio v3
+et FireRedTTS3 prédisent eux-mêmes l'accent, de sorte qu'une partie de l'écart de CER peut provenir de la prédiction de
 l'accent.
 Aucune fiche de modèle ne détaille ses données d'entraînement, et les voix de ce corpus sont librement
 accessibles, si bien que les phrases de test ont pu être vues à l'entraînement. Enfin, UTMOS est un prédicteur
@@ -755,8 +767,8 @@ multilocuteurs.
 Chaque énoncé est accompagné du texte accentué, d'une forme écrite, du texte d'origine, d'une transcription
 automatique et de son CER.
 Sur sa partition de test, OmniVoice avec un LoRA ukrainien est le plus intelligible et le plus robuste des
-modèles de clonage évalués, HolosTTS le plus naturel selon UTMOS, et Higgs Audio v3 deuxième sur
-toutes les métriques ; tous trois dépassent les enregistrements réels en UTMOS, tandis que les modèles
+modèles de clonage évalués, HolosTTS le plus naturel selon UTMOS, et Higgs Audio v3 deuxième en
+UTMOS, en CER et en taux d'échec ; tous trois dépassent les enregistrements réels en UTMOS, tandis que les modèles
 dépendants du locuteur entraînés sur le corpus restent en deçà en UTMOS mais reproduisent le plus fidèlement les voix ; un test d'écoute avec des locuteurs natifs
 reste à mener.
 

@@ -18,7 +18,8 @@ EVAL = ROOT / 'work/eval_mova/out'
 VOICES = ['kateryna', 'lada', 'mykyta', 'oleksa', 'tetiana']
 SYSTEMS = [('gt', 'Recording', 'Запис'), ('omnivoice', 'OmniVoice + LoRA', 'OmniVoice + LoRA'),
            ('holos', 'HolosTTS', 'HolosTTS'), ('higgs', 'Higgs Audio v3', 'Higgs Audio v3'),
-           ('mova', 'mova-tts', 'mova-tts'), ('voxtream', 'VoXtream3', 'VoXtream3'), ('grainspeech', 'GrainSpeech*', 'GrainSpeech*'),
+           ('mova', 'mova-tts', 'mova-tts'), ('voxtream', 'VoXtream3', 'VoXtream3'), ('firered', 'FireRedTTS3', 'FireRedTTS3'),
+           ('grainspeech', 'GrainSpeech*', 'GrainSpeech*'),
            ('robinhad', 'Ukrainian TTS*', 'Ukrainian TTS*')]
 PV = 'https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/'
 # (name, author, en, uk, [(link text, url)]); group 'eval' = evaluated in the paper, 'built' = trained on these voices
@@ -31,6 +32,7 @@ REC = {'en': 'Recording', 'uk': 'Запис', 'de': 'Aufnahme', 'fr': 'Enregistr
 MODEL_DESC = {
     'ja': {
         'VoXtream3': '80 言語に対応したストリーミング型ゼロショット音声合成。CPU 1 コアでリアルタイム動作（非商用ライセンス）。',
+        'FireRedTTS3': '24 言語に対応した多言語ゼロショット音声合成。Qwen3 と RedAE 潜在表現上の拡散 Transformer。声のデザインと音声編集にも対応。',
         'mova-tts': '約 1,460 時間のウクライナ語でファインチューニングした NeuTTS Air。音声クローンと、これらの声のプリセット。',
         'OmniVoice + LoRA': 'ゼロショットモデル OmniVoice 用のウクライナ語 LoRA。アクセント記号付きのテキストを読む。',
         'HolosTTS': 'IPA 音素にもとづく高速なウクライナ語音声合成、音声クローン対応。PyTorch、ONNX、MLX、Android。',
@@ -43,6 +45,7 @@ MODEL_DESC = {
     },
     'zh': {
         'VoXtream3': '支持 80 种语言的流式零样本语音合成，单个 CPU 核心即可实时运行（非商业许可）。',
+        'FireRedTTS3': '支持 24 种语言的多语种零样本语音合成：Qwen3 主干 + 基于 RedAE 潜变量的扩散 Transformer；还支持音色设计和语音编辑。',
         'mova-tts': '在约 1460 小时乌克兰语上微调的 NeuTTS Air；支持声音克隆，并提供这些声音的预设。',
         'OmniVoice + LoRA': '零样本模型 OmniVoice 的乌克兰语 LoRA，可朗读带重音标记的文本。',
         'HolosTTS': '基于 IPA 音素的快速乌克兰语语音合成，支持声音克隆；提供 PyTorch、ONNX、MLX 和 Android 版本。',
@@ -55,6 +58,7 @@ MODEL_DESC = {
     },
     'hi': {
         'VoXtream3': '80 भाषाओं में स्ट्रीमिंग ज़ीरो-शॉट TTS, एक CPU कोर पर रीयल टाइम में (गैर-व्यावसायिक लाइसेंस)।',
+        'FireRedTTS3': '24 भाषाओं में बहुभाषी ज़ीरो-शॉट TTS: Qwen3 बैकबोन + RedAE लेटेंट पर डिफ़्यूज़न ट्रांसफ़ॉर्मर; आवाज़ डिज़ाइन और वाक् संपादन भी।',
         'mova-tts': 'लगभग 1,460 घंटे यूक्रेनी पर फ़ाइन-ट्यून किया गया NeuTTS Air; आवाज़ क्लोनिंग और इन आवाज़ों के प्रीसेट।',
         'OmniVoice + LoRA': 'ज़ीरो-शॉट मॉडल OmniVoice के लिए यूक्रेनी LoRA, बलाघात चिह्नों वाला पाठ पढ़ता है।',
         'HolosTTS': 'IPA स्वनिमों पर तेज़ यूक्रेनी वाक् संश्लेषण, आवाज़ क्लोनिंग के साथ; PyTorch, ONNX, MLX, Android।',
@@ -67,6 +71,7 @@ MODEL_DESC = {
     },
     'ar': {
         'VoXtream3': 'تركيب كلام متدفق دون أمثلة بـ80 لغة، في الزمن الحقيقي على نواة معالج واحدة (رخصة غير تجارية).',
+        'FireRedTTS3': 'تركيب كلام صفري متعدد اللغات بـ24 لغة: عمود Qwen3 الفقري ومحوّل انتشار على تمثيلات RedAE الكامنة؛ ويدعم أيضًا تصميم الصوت وتحرير الكلام.',
         'mova-tts': 'NeuTTS Air بعد ضبطه على نحو 1460 ساعة من الأوكرانية؛ استنساخ الصوت وإعدادات مسبقة لهذه الأصوات.',
         'OmniVoice + LoRA': 'محوِّل LoRA أوكراني لنموذج OmniVoice للاستنساخ دون أمثلة، يقرأ نصًّا مُعلَّمًا بالنبر.',
         'HolosTTS': 'تركيب كلام أوكراني سريع على فونيمات IPA مع استنساخ الصوت؛ PyTorch وONNX وMLX وAndroid.',
@@ -79,6 +84,7 @@ MODEL_DESC = {
     },
     'de': {
         'VoXtream3': 'Streaming-Zero-Shot-TTS in 80 Sprachen, Echtzeit auf einem CPU-Kern (nicht kommerzielle Lizenz).',
+        'FireRedTTS3': 'Mehrsprachiges Zero-Shot-TTS in 24 Sprachen: Qwen3-Backbone + Diffusion-Transformer über RedAE-Latents; auch Stimmdesign und Sprachbearbeitung.',
         'mova-tts': 'NeuTTS Air, nachtrainiert auf ~1.460 h Ukrainisch; Stimmklonen, Presets dieser Stimmen.',
         'OmniVoice + LoRA': 'Ukrainische LoRA für das Zero-Shot-Modell OmniVoice, liest Text mit Betonungszeichen.',
         'HolosTTS': 'Schnelle ukrainische Sprachsynthese auf IPA-Phonemen mit Stimmklonen; PyTorch, ONNX, MLX, Android.',
@@ -91,6 +97,7 @@ MODEL_DESC = {
     },
     'fr': {
         'VoXtream3': 'TTS zero-shot en streaming dans 80 langues, en temps réel sur un seul cœur CPU (licence non commerciale).',
+        'FireRedTTS3': 'TTS zero-shot multilingue en 24 langues : Qwen3 + transformeur de diffusion sur les latents RedAE ; aussi conception de voix et édition de la parole.',
         'mova-tts': 'NeuTTS Air affiné sur ~1 460 h d’ukrainien ; clonage de voix, préréglages de ces voix.',
         'OmniVoice + LoRA': 'LoRA ukrainienne pour le modèle zero-shot OmniVoice, lit un texte accentué.',
         'HolosTTS': 'Synthèse ukrainienne rapide sur phonèmes API avec clonage de voix ; PyTorch, ONNX, MLX, Android.',
@@ -130,7 +137,7 @@ AUTHOR_URL = {
     'Serhiy Stetskovych': 'https://huggingface.co/patriotyk', 'Boson AI': 'https://www.boson.ai/', 'Nikita Torgashov': 'https://huggingface.co/herimor',
     'Dmytro Makovieiev': 'https://huggingface.co/dmytro-m', 'Rhasspy': 'https://github.com/rhasspy',
     'Clement Ruhm': 'https://huggingface.co/clementruhm',
-    'Yurii Paniv': 'https://huggingface.co/robinhad',
+    'Yurii Paniv': 'https://huggingface.co/robinhad', 'FireRed Team': 'https://huggingface.co/FireRedTeam',
 }
 MODELS = {
     'eval': [
@@ -151,6 +158,9 @@ MODELS = {
          'Потоковий zero-shot синтез 80 мовами, у реальному часі на одному ядрі CPU (некомерційна ліцензія).',
          [('Hugging Face', 'https://huggingface.co/herimor/voxtream3'), ('Demo', 'https://huggingface.co/spaces/herimor/voxtream3'),
           ('GitHub', 'https://github.com/herimor/voxtream')]),
+        ('FireRedTTS3', 'FireRed Team', 'Multilingual zero-shot TTS in 24 languages: Qwen3 backbone + diffusion transformer over RedAE latents; also voice design and speech editing.',
+         'Багатомовний zero-shot синтез 24 мовами: Qwen3 + дифузійний трансформер над латентами RedAE; також дизайн голосу й редагування мовлення.',
+         [('Hugging Face', 'https://huggingface.co/FireRedTeam/FireRedTTS3'), ('Demo', 'https://huggingface.co/spaces/patriotyk/firered-tts3')]),
     ],
     'built': [
         ('GrainSpeech voices', 'Dmytro Makovieiev', 'Tiny on-device models (267k-parameter acoustic model + HiFi-GAN), one per voice.',
@@ -193,7 +203,7 @@ SOCIAL = [
 ]
 
 TR = json.load(open(HERE / 'translations.json'))  # English translations of the sample sentences
-CLONING = ['mova', 'omnivoice', 'holos', 'higgs', 'voxtream']
+CLONING = ['mova', 'omnivoice', 'holos', 'higgs', 'voxtream', 'firered']
 FIGS = ['hours', 'duration', 'speaking_rate', 'f0', 'cer', 'phonemes', 'phoneme_matrix']
 HF = 'https://huggingface.co/datasets/Yehor/opentts-uk'
 SITE = 'https://egorsmkv.github.io/opentts-paper/'
@@ -600,7 +610,7 @@ h2{font-size:22px;margin:44px 0 12px;padding-bottom:6px;border-bottom:1px solid 
 .glance span{color:var(--mute);font-size:14px}
 .note{color:var(--mute);font-size:14px}
 .scroll{overflow-x:auto}
-.wide{width:min(1280px,calc(100vw - 32px));position:relative;left:50%;transform:translateX(-50%)}
+.wide{width:min(1440px,calc(100vw - 32px));position:relative;left:50%;transform:translateX(-50%)}
 table{width:100%;font-size:14px}
 table{border:1px solid var(--line);border-radius:8px;border-collapse:separate;border-spacing:0;overflow:hidden}
 th,td{padding:6px 8px;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
@@ -610,7 +620,8 @@ th{font-weight:600;white-space:nowrap}
 td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
 tr.block td{background:var(--soft);font-style:italic;color:var(--mute)}
 .samples td,.samples th{padding:8px 6px}
-.samples td.txt{min-width:190px;max-width:230px;padding:8px 10px}
+.samples td.txt{min-width:180px;max-width:220px;padding:8px 10px}
+.samples thead th{white-space:normal;line-height:1.3}
 .spk{font-weight:600;background:var(--soft)}
 .recvid{margin:0;display:flex;align-items:center;gap:18px;padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:12px;max-width:560px}
 .vbox{position:relative;flex:0 0 132px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#000;cursor:pointer}
@@ -644,7 +655,7 @@ h3.grp{font-size:16px;margin:22px 0 10px;color:var(--mute);font-weight:600}
 .pl.on button{background:var(--acc);color:var(--bg)}
 .pl svg{width:14px;height:14px;fill:currentColor}
 .pl .pause{display:none}.pl.on .play{display:none}.pl.on .pause{display:block}
-.pl .bar{width:40px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;cursor:pointer}
+.pl .bar{width:32px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;cursor:pointer}
 .pl .bar i{display:block;height:100%;width:0;background:var(--acc)}
 .pl time{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:28px;text-align:start}
 .slider{position:relative;outline:none}
