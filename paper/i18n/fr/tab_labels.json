@@ -1,0 +1,15 @@
+{
+  "Automatic evaluation on the test split.": "Évaluation automatique sur la partition de test.",
+  "Per speaker: UTMOS (mean) and CER (\\%); All: UTMOS, pooled CER (\\%), Fail = sentences with CER $>$ 10\\% (\\%), and SIM = speaker similarity to the real recording of the same sentence.": "Par locuteur : UTMOS (moyenne) et CER (\\%) ; Tous : UTMOS, CER agrégé (\\%), Fail = phrases avec un CER $>$ 10\\,\\% (\\%), et SIM = similarité de locuteur avec l'enregistrement réel de la même phrase.",
+  "CER is measured with w2v-bert-v6.": "Le CER est mesuré avec w2v-bert-v6.",
+  "The 95\\% confidence interval of UTMOS is at most $\\pm$0.07 per speaker and $\\pm$0.04 for All.": "L'intervalle de confiance à 95\\,\\% de l'UTMOS est d'au plus $\\pm$0,07 par locuteur et $\\pm$0,04 pour Tous.",
+  "Bold: best system of each block.": "En gras : meilleur système de chaque bloc.",
+  "SIM of two recordings of the same speaker is 0.944 on average, of two different speakers 0.657.": "La SIM entre deux enregistrements d'un même locuteur est de 0,944 en moyenne, et de 0,657 entre deux locuteurs différents.",
+  "All": "Tous",
+  "System": "Système",
+  "Recordings": "Enregistrements",
+  "Zero-shot voice cloning from one reference recording": "Clonage de voix zero-shot à partir d'un seul enregistrement de référence",
+  "Trained on these recordings; the test sentences were seen in training": "Entraînés sur ces enregistrements ; les phrases de test ont été vues à l'entraînement",
+  "Recordings, same sentences": "Enreg., mêmes phrases",
+  "GrainSpeech voices": "Voix GrainSpeech"
+}

@@ -1,0 +1,481 @@
+% OpenTTS-UK paper draft, Japanese translation. Compile: xelatex main && bibtex main && xelatex main && xelatex main
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+\usepackage[margin=2cm,columnsep=0.7cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont[Scale=0.85]{DejaVu Sans Mono}
+\usepackage{xeCJK}
+\setCJKmainfont[ItalicFont=Noto Serif CJK JP]{Noto Serif CJK JP}
+\setCJKsansfont{Noto Sans CJK JP}
+\setCJKmonofont{Noto Sans Mono CJK JP}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
+\raggedbottom
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\captionsetup{skip=4pt}
+
+\AtBeginDocument{%
+  \renewcommand{\abstractname}{概要}%
+  \renewcommand{\refname}{参考文献}%
+  \renewcommand{\figurename}{図}%
+  \renewcommand{\tablename}{表}%
+}
+
+% placeholders the authors must fill in before submission
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\uk}[1]{\textit{#1}}          % Ukrainian example
+\newcommand{\ipa}[1]{/#1/}                % IPA
+
+\title{\textbf{OpenTTS-UK：クリーニングと注釈付与を施した\\多話者ウクライナ語音声合成コーパス}}
+\author{Yehor Smoliakov\\[2pt]
+{\small ウクライナ国立科学アカデミー 情報技術・システム研究所}\\
+{\small 〒03187 ウクライナ、キーウ、アカデミカ・グルシコワ大通り40}\\
+{\small\texttt{egorsmkv@gmail.com}}\\
+{\small ORCID: \href{https://orcid.org/0000-0002-8272-2095}{0000-0002-8272-2095}}\\[4pt]
+{\footnotesize 本稿は英語原文からの翻訳である。内容に相違がある場合は英語版が優先する。}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本稿では、ウクライナ語の小説を朗読した5つの公開音声（女性3名、男性2名）から構築した多話者ウクライナ語音声合成（text-to-speech; TTS）コーパスOpenTTS-UKを提示する。
+元の録音は23,983発話、37.4時間からなり、書籍に記載されたままのテキスト（対話のダッシュ、旧綴り）、ファイル両端の長い無音、不均一なラウドネスを伴い、評価用の分割なしで公開されていた。
+本稿では再現可能なクリーニングパイプラインを記述する。すなわち、強勢記号の位置を保ったまま行うルールベースのテキスト正規化、無音のトリミングとラウドネス正規化、そして自動音声認識（ASR）モデルによるテキストと音声の不一致のフィルタリングである。
+公開するコーパスは48~kHzの23,738発話、24.45時間の音声を含み、話者をまたいでも同じ文が異なる分割に現れることのない学習・検証・テスト分割を備え、各発話について正規化テキスト、語強勢付きテキスト、数字を用いた表記形、元のテキスト、ASR書き起こしおよびその文字誤り率を提供する。
+音素ペアの網羅率分析を含めてコーパスの音響的・韻律的・音声学的特性を報告し、TTSに用いる際の限界を論じる。
+ベンチマークとして、5つの公開音声クローンモデルと一連の話者依存モデルをテスト分割で評価した。
+最良のクローンモデルは予測MOS（UTMOS）3.96、CER 0.8\%に達し、UTMOSでは実録音を上回る。
+コーパス、処理コードおよび図はHugging Faceで自由に利用でき、評価したシステムの音声サンプルは\url{https://egorsmkv.github.io/opentts-paper/}で公開している。
+\end{abstract}
+
+\section{はじめに}
+
+Tacotron~2 \citep{shen2018tacotron2}、FastSpeech~2 \citep{ren2021fastspeech2}、VITS \citep{kim2021vits}などのニューラルTTSシステムは、1名の話者が一貫した条件で収録した、正確な書き起こし付きのクリーンな音声を数時間から数十時間学習すれば、自然な音声を生成する。
+この種のコーパスは英語（例えばLJ Speech \citep{ito2017lj}）や、増えつつある他の言語\citep{park2019css10,mussakhojayeva2021kazakhtts,mussakhojayeva2022kazakhtts2}については利用可能であるが、ウクライナ語の資源は依然として乏しい。
+
+ウクライナのオープンソースコミュニティは、声優が小説を朗読した5つの単一話者音声を公開している\citep{uk_tts_datasets}。
+これらの音声はオープンなTTSシステムで使われており（Piper \citep{piper}ではlada、Balacoon \citep{balacoon_uk}ではlada、mykyta、tetiana）、後にHugging Face上の1つのデータセットにまとめられた\citep{opentts_uk}。
+しかし、このコレクションは学習・評価用コーパスとしてそのまま使える状態ではなかった。
+\begin{itemize}\setlength\itemsep{0pt}
+  \item テキストは書籍の組版に従っている。45\%は対話のダッシュで始まり、地の文（作者の注記）は読み上げられないダッシュで区切られている。
+  \item 4つの音声では、音声の32--45\%がファイル両端の無音である。
+  \item 音声ごとのラウドネスの中央値は$-37$から$-20$~LUFSまでばらついている。
+  \item 一部の録音は途中で途切れているか、テキストと一致しない。
+  \item 検証分割やテスト分割がなく、同じ文が複数の話者によって読まれている。
+\end{itemize}
+
+本稿では、このコレクションをクリーニングし注釈を付与した版であるOpenTTS-UKについて述べる。本稿の貢献は以下のとおりである。
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item 48~kHz、5話者、24.45時間のウクライナ語TTSコーパス。全話者で共通の、文が重複しない学習・検証・テスト分割を備える。
+  \item 再現可能なクリーニングパイプライン（テキスト正規化、無音トリミング、ラウドネス正規化、ASRに基づくフィルタリング）。コーパスとともに公開する。
+  \item 発話ごとの注釈：正規化テキスト、語強勢付きテキスト、数字を用いた表記形、元のテキスト、ASR書き起こしおよびその文字誤り率（CER）。
+  \item コーパスの分析：発話長、発話速度、基本周波数、テキストと音声の一致度、音素および音素ペアの網羅率。
+  \item 5つの公開音声クローンTTSモデルと一連の話者依存モデルの、テスト分割における自動評価指標によるベンチマーク（\ref{sec:experiments}節）。
+\end{enumerate}
+
+本稿の構成は以下のとおりである。\ref{sec:related}節で関連する資源を概観する。
+\ref{sec:corpus}節で元録音とクリーニングパイプラインを、\ref{sec:stats}節で得られたコーパスを記述する。
+\ref{sec:phonetic}節ではその音素の網羅性を分析する。
+\ref{sec:experiments}節でTTS実験を、\ref{sec:limitations}節で限界を示し、\ref{sec:conclusion}節で結論を述べる。
+
+\section{関連研究}
+\label{sec:related}
+
+\paragraph{単一話者TTSコーパス。}
+LJ Speech \citep{ito2017lj}は、1名の英語話者がノンフィクションを朗読した約24時間のコーパスであり、短い発話、単一話者、正確な書き起こしという、多くのオープンTTSコーパスが踏襲する形式を確立した。
+CSS10 \citep{park2019css10}とM-AILABSデータセット\citep{mailabs2019}は、オーディオブックの録音を用いてこの形式を他の言語に拡張した。
+KazakhTTS \citep{mussakhojayeva2021kazakhtts}とKazakhTTS2 \citep{mussakhojayeva2022kazakhtts2}は、低資源言語のための専用コーパスをいかに構築し文書化するかを示しており、本稿は後者の構成に従う。
+
+\paragraph{TTSアーキテクチャと必要なデータ。}
+近年のTTSシステムは3つの系統に分けられる。
+コーデック言語モデルは、音声をニューラル音声コーデック\citep{defossez2023encodec}のトークンとして表現し、多くの場合テキストLLMで初期化したTransformerによってそれを自己回帰的に生成する\citep{wang2023valle,ye2025llasa}。これらは数秒の参照音声から声をクローンする。
+非自己回帰モデルは、フローマッチングや拡散\citep{le2023voicebox,mehta2024matcha,eskimez2024e2tts,chen2024f5tts}、あるいはマスクトークン予測\citep{wang2025maskgct}によって発話全体を生成する。例えばF5-TTSは、音素や外部のアライナーを用いずに文字を直接読み込む。
+ハイブリッドシステムは、意味トークンの自己回帰モデルとフローマッチングによる音響デコーダを組み合わせる\citep{anastassiou2024seedtts,du2024cosyvoice2}。
+これらのモデルは数千から数十万時間の多話者音声で事前学習されるが、そのような音声はほとんどの言語では入手できない。ウクライナ語については、NeuTTS Air \citep{neutts_air}を約1,460時間でファインチューニングすることにより、この種のオープンなモデルが得られている\citep{mova_tts}。
+VITS \citep{kim2021vits}やStyleTTS~2 \citep{li2023styletts2}のような小規模な単一話者・多話者モデルは、現在でもOpenTTS-UK程度の規模のコーパスでゼロから学習される。
+いずれの用途においても、規模よりも、正確な書き起こしと既知の話者を伴うクリーンな録音が重要である。そうした録音は、ファインチューニング用データ、音声プロンプト、そして評価用の参照セットとして役立つ。
+
+\paragraph{ウクライナ語音声資源。}
+Common Voice \citep{ardila2020common}、FLEURS \citep{conneau2023fleurs}、EuroSpeech \citep{pfisterer2025eurospeech}などの多言語コーパスはウクライナ語を含み、放送音声のウクライナ語ASRコーパス\citep{voa_uk}や方言録音\citep{ukr_dialects}も同様である。これらは多数の話者により統制されない条件で録音されており、TTSの学習には適さない。
+大規模なオーディオブックのコレクション\citep{audiobooks_xxl}は、TTS向けに自動で分割・音質改善・書き起こしされている\citep{audiobooks_24khz}。これらは数千時間を提供するが、書き起こしは機械によるもので、語強勢の注釈はない。
+
+人間の話者による公開されたウクライナ語TTSコーパスは少なく、ほぼすべてが単一話者である（表~\ref{tab:related}）。
+最大のものは男性話者1名の24~kHzコーパス\citep{filatov24000}であり、語強勢の確認、IPA表記、ASRによる全書き起こしの検査を加えた改訂版が公開されている\citep{serhiy_stressed}。
+同じ処理は後に、本稿で用いる音声のうち3つにも適用された\citep{opentts_stressed}。
+他のコーパスとしては、Whisperによる書き起こしを伴う16~kHzのオーディオブック朗読からの分割\citep{pani_nina}や、非商用利用に限定された話者1名の表現豊かなアニメ風音声\citep{expressive_uk}がある。
+さらに合成音声を用いる系統の研究もあり、例えば商用TTSサービスで生成した2.3時間のコーパスがある\citep{elevenlabs_uk}。
+本稿で用いる5つの音声は、パブリックドメインの作品および翻訳小説のテキスト\citep{uk_tts_text}とともに個別に公開された\citep{uk_tts_datasets,lada_zenodo}。
+コミュニティが管理するウクライナ語の音声認識・音声合成資源のカタログ\citep{speech_recognition_uk}には、これらを用いて構築されたTTSシステムが掲載されている。その中には、lada、tetiana、mykytaのRAD-TTSモデル、Balacoonの音声\citep{balacoon_uk}、StyleTTS~2およびP-Flowのモデル、ladaのPiper音声\citep{piper}があり、他のデータで学習したモデル（例えばMMS-TTS \citep{mms_tts_ukr}）も含まれる。このカタログは、そうしたシステムで用いられるウクライナ語の語強勢モデル、書記素音素変換器、テキスト正規化器も収集している。
+OpenTTS-UKは、両性の複数話者を48~kHzで収め、人手で確認した語強勢、共通の文非重複分割、および発話ごとの品質注釈を兼ね備える点で、上記のコーパスとは異なる。
+
+\begin{table}[t]
+\centering\small
+\caption{人間の話者による公開ウクライナ語TTSコーパス。規模は各著者の記載による。}
+\label{tab:related}
+\setlength\tabcolsep{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrl}
+\toprule
+コーパス & 話者数 & 発話数 & 周波数 & 語強勢 \\
+\midrule
+filatov\_24000 \citep{filatov24000} & 1 & 48.6k & 24k & -- \\
+Serhiy \citep{serhiy_stressed} & 1 & 47.8k & 22k & 確認済み \\
+Pani Nina \citep{pani_nina} & 1 & -- & 16k & -- \\
+Expressive \citep{expressive_uk} & 1 & 5.5k & -- & -- \\
+OpenTTS-UK（本研究） & 5 & 23.7k & 48k & 確認済み \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{コーパスの構築}
+\label{sec:corpus}
+
+\subsection{元録音}
+
+本コーパスは、Open Source Ukrainian TTS datasets \citep{uk_tts_datasets}の5つの音声を、Hugging Faceデータセット\citep{opentts_uk}のバージョン~1に収録された形で用いて構築した。
+表~\ref{tab:speakers}に話者を示す。
+各声優はウクライナ語の小説（ウクライナ語の古典作品および翻訳、例えばA.~デュマの作品）の文を、1ファイルにつき1文ずつ朗読した。
+全話者がスタジオ用マイクで収録し、全員が録音の公開に同意している。
+録音は48~kHzのOpusファイルとして、書き起こしおよび語強勢記号付きの書き起こしとともに公開された。
+強勢記号は、まず自動語強勢モデルによって付与され、その後ウクライナ語教師によって確認・修正された。
+
+\begin{table}[t]
+\centering\small
+\caption{OpenTTS-UKの話者。時間と発話数はクリーニング前の元の公開版のものである。}
+\label{tab:speakers}
+\begin{tabular}{llrrl}
+\toprule
+話者 & 性別 & 発話数 & 時間 & ライセンス \\
+\midrule
+kateryna & 女性 & 1,803 & 2.84 & CC BY-NC \\
+lada     & 女性 & 6,962 & 10.62 & Apache 2.0 \\
+mykyta   & 男性   & 6,436 & 9.15 & Apache 2.0 \\
+oleksa   & 男性   & 3,555 & 6.22 & Apache 2.0 \\
+tetiana  & 女性 & 5,227 & 8.57 & Apache 2.0 \\
+\midrule
+合計    &        & 23,983 & 37.40 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{テキスト正規化}
+
+テキストは一部の書籍の旧綴りや地域的な綴りも含めて読まれたとおりに保持するが、発音されない組版上の慣習は除去する。
+規則は通常のテキストと語強勢付きテキストに同一に適用する。語強勢付きテキストは強勢記号を除いた状態で正規化し、文字を追加・削除する規則は存在しないため、記号を同じ文字の後に再挿入する。
+\begin{itemize}\setlength\itemsep{0pt}
+  \item \textbf{対話のダッシュ}は、文頭のもの（10,867発話）と地の文の前後のもののいずれも除去する。
+        \uk{— Так, — відповів Атос, — він…}は\uk{Так, відповів Атос, він…}となる。
+        2語の間のダッシュ（\uk{шабля — чоловіча сила}）は保持し、582発話にそれが残る。
+  \item \textbf{空白と句読点}：句読点の前の空白を除去し、コンマの後に欠けている空白を補う。\uk{,.}は\uk{.}に、\uk{!?}は\uk{?!}にし、文末句読点がなければ付加し、先頭文字を大文字にする（47発話は小文字で始まる断片である）。
+  \item \textbf{単語}：旧正書法で連結されている小辞を分離し（\uk{Невжеж} $\rightarrow$ \uk{Невже ж}、\uk{Алеж} $\rightarrow$ \uk{Але ж}）、元テキストで失われたハイフンを固定リストに基づいて復元する（\uk{все таки} $\rightarrow$ \uk{все-таки}、\uk{зпоміж} $\rightarrow$ \uk{з-поміж}）。
+  \item \textbf{強勢記号}：子音に付けられた記号と重複した記号を除去する。複数の記号を持つ語（語強勢の揺れや同綴異義語、例えば\uk{ма́бу́ть}）は、テキストから読みを決定できないため記号を外す。多音節語の9.6\%が記号なしとなる。
+  \item \textbf{語強勢の検査}：次に、naholosタガー\citep{naholos}で強勢記号を検査する。これは文中のすべての母音にスコアを与えるByT5エンコーダであり、語内の母音に対するsoftmaxが各強勢位置の確率を与える。このタガーは強勢記号の98.0\%と一致する。ほぼ確実な変更（確率0.99以上）のみを適用する。ukrainian-word-stress辞書もタガーの強勢のみを許容する場合に273個の記号を移動し（\uk{засто́гнав} $\rightarrow$ \uk{застогна́в}）、記号のない語（主に固有名詞と代名詞。\uk{д'Артанья́н}、\uk{її́}）に6,673個の記号を追加する。タガーは\uk{йому}について確信をもって誤る（\uk{йо́му}）ため、この語と\uk{його}、および同綴異義語\uk{тому}は変更しない。多音節語の3.2\%は記号なしのまま残り、タガーが異議を示す約1,650個の記号（主に同綴異義語、固有名詞、方言形）は人手による確認に回す。
+\end{itemize}
+公開する23,738テキストのうち計11,172（47\%）が元のテキストと異なる。元のテキストは別のフィールドに保持する。
+
+\paragraph{表記形。}
+テキストには数字が含まれておらず、数、時刻、単位は読まれたとおりに綴られている。
+書かれたテキストの読み方を学習すべきモデルのために、ukrainian-itn \citep{ukrainian_itn}のWFST文法を用いた逆テキスト正規化によって表記形を作成し、追加する（\uk{О десятій} $\rightarrow$ \uk{О 10-й}、\uk{п'ять хвилин} $\rightarrow$ \uk{5 хв}）。
+文法の出力に対して2つの修正を加える。文法が書き換えない語に生じた大文字・小文字の変化を元に戻し、文法が誤読する句や通常と異なる形に変換する句は語のまま保持する（\uk{другого дня}「翌日」は\uk{14:00}と読まれる、\uk{півгодини} $\rightarrow$ \uk{0.5 год}、\uk{десятьох}のような集合数詞）。
+283発話でテキストと異なる表記形が得られる。
+
+\subsection{音声処理}
+
+各ファイルを48~kHzモノラルにデコードし、以下のように処理する。
+\begin{itemize}\setlength\itemsep{0pt}
+  \item \textbf{無音のトリミング。}エネルギーがファイル内の最大フレームから40~dB以内にある10~msフレームを音声として検出する。最初の音声フレームより前と最後の音声フレームより後を、0.15~sを残して切り取る。
+        トリミング前の音声ごとの先頭無音の中央値は0.35--1.57~s、末尾無音の中央値は0.60--2.00~sであった。
+  \item \textbf{長いポーズ。}発話内の2~sより長いポーズを、5~msのフェードを付けて0.75~sに短縮する（95ファイル、主にkateryna）。
+  \item \textbf{ラウドネス。}pyloudnorm \citep{steinmetz2021pyloudnorm}で測定した積分ラウドネス\citep{itu1770}を$-20$~LUFSに正規化し、サンプルピークを$-1$~dBFSに制限する。小音量の1,492ファイルはピーク制限に達し、目標値を下回ったままとなる。
+  \item \textbf{エンコード。}ファイルをOpus \citep{valin2012opus}で64~kbit/sに再エンコードする（元のファイルは音声により40--130~kbit/s）。ステレオファイル2つを除去した。
+\end{itemize}
+100ファイル（音声ごとに20）のサンプルでは、スペクトルはOpusの全帯域の上限である約20~kHzまで達しており、48~kHzのサンプリング周波数は低い周波数からのアップサンプリングではなく本物である。
+
+\subsection{ASRに基づくフィルタリング}
+
+すべてのファイルを、処理の前後でw2v-bert-v6 \citep{w2vbert_v6}を用いて貪欲デコードにより書き起こした。これはウクライナ語、ロシア語、英語を対象にCTC \citep{graves2006ctc}で学習したWav2Vec2-BERT \citep{chung2021w2vbert}モデルである。
+テキストと書き起こしは、小文字化し句読点とアポストロフィを除去した後に比較する。書き起こし中の数字は語に展開する。
+両者のレーベンシュタイン距離\citep{levenshtein1966}をテキスト長で割ったCERを計算し、さらにアラインメントから、書き起こしの先頭と末尾で欠落しているテキストの文字数を求める。
+
+両方の書き起こしでCERが0.25を超える場合、またはいずれかの書き起こしの端で5文字以上が欠落している場合に、その発話を除去する。
+第1の規則は、テキストと一致しない録音を除去する（191発話。例えば\uk{Ха, ха, ха! — засміялася вона}の笑い声は音声に含まれていない）。両方の書き起こしで不合格となることを条件とすることで、1回の書き起こし誤りがCERを押し上げただけの発話は保持される。
+第2の規則は、元の公開版で途切れている録音を除去する（52発話）。このような場合、ASR書き起こしは通常、語の途中で終わっている。
+処理によって認識性能は低下しなかった。全23,983発話にわたる平均CERは、処理前が0.0194、処理後が0.0188である。12発話では処理後にのみ端で文字が欠落していたが、そのほとんどでは元の録音がすでに途切れており、5文字以上が欠落しているものは第2の規則で除去される。
+表~\ref{tab:cleaning}と図~\ref{fig:cleaning}にクリーニングの効果をまとめる。
+除去した発話とその理由の一覧はコーパスとともに公開する。
+
+\begin{table}[t]
+\centering\small
+\caption{話者別・理由別の除去発話数。}
+\label{tab:cleaning}
+\begin{tabular}{lrrrr}
+\toprule
+話者 & 不一致 & 途切れ & ステレオ & 合計 \\
+\midrule
+kateryna & 47 & 2 & -- & 49 \\
+lada     & 29 & 3 & -- & 32 \\
+mykyta   & 31 & 31 & 2 & 64 \\
+oleksa   & 67 & 11 & -- & 78 \\
+tetiana  & 17 & 5 & -- & 22 \\
+\midrule
+合計    & 191 & 52 & 2 & 245 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cleaning.pdf}
+\caption{話者ごとの時間：元の公開版（合計37.4~h）、無音トリミング後（24.6~h）、ASRに基づくフィルタリング後（24.5~h）。}
+\label{fig:cleaning}
+\end{figure}
+
+\subsection{データ分割}
+
+5名の話者は大部分で同じ文を読んでいる。コーパスには9,420の異なる文が含まれ、そのうち1,635文は1名、3,328文は2名、3,118文は3名、1,181文は4名、158文は5名全員によって読まれている。
+したがって、話者ごとに独立に分割すると、ある話者のテストセットの文が別の話者の学習セットに入ってしまう。
+そこで、小文字にした文字列で同定される各文を、ハッシュによって分割に割り当てる。テストに5\%、検証に5\%、学習に90\%である。
+割り当ては全話者で共通であるため、テストセットや検証セットの文がいずれかの学習セットに現れることはなく、各話者は2つの評価用セットのそれぞれに発話の4.8--5.7\%を持つ。
+この重複により、コーパスは部分的にパラレルコーパスにもなっており、同一テキストで話者を比較するのに利用できる。
+
+\subsection{形式}
+
+コーパスは話者と分割ごとに1つのParquetファイルとして、音声を埋め込んだ形で配布され、Hugging Faceの\texttt{datasets}ライブラリで読み込むことができる。
+各発話はフィールド\texttt{audio}（Opusのバイト列と元のファイル名）、\texttt{text}、\texttt{text\_stressed}、\texttt{text\_itn}、\texttt{text\_original}、\texttt{duration}、\texttt{asr\_text}、\texttt{cer}を持つ。
+
+\section{コーパスの統計}
+\label{sec:stats}
+
+表~\ref{tab:stats}に話者ごとのコーパスの規模を、図~\ref{fig:hours}に分割ごとの内訳を示す。
+発話は短く、平均3.7~s、7語であり、最長で10.6~s、18語である（図~\ref{fig:duration}）。
+語彙は総語数167,440語のうち異なり語形14,811である。
+
+\begin{table*}[t]
+\centering\small
+\caption{クリーニング後のOpenTTS-UK。長さの単位は秒。単語数は正規化テキストで数えた。}
+\label{tab:stats}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+\multirow{2}{*}{話者} & \multicolumn{3}{c}{発話数} & \multirow{2}{*}{時間} & \multicolumn{3}{c}{長さ（秒）} & \multicolumn{3}{c}{単語数} \\
+\cmidrule(lr){2-4}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+ & 学習 & 検証 & テスト & & 平均 & 最小 & 最大 & 合計 & 平均 & 異なり \\
+\midrule
+kateryna & 1,554 & 100 & 100 & 1.88 & 3.85 & 0.98 & 8.45 & 12,488 & 7.1 & 4,555 \\
+lada     & 6,205 & 383 & 342 & 5.88 & 3.05 & 0.93 & 6.30 & 48,247 & 7.0 & 11,175 \\
+mykyta   & 5,717 & 330 & 325 & 7.69 & 4.35 & 1.14 & 10.64 & 44,404 & 7.0 & 10,755 \\
+oleksa   & 3,126 & 183 & 168 & 3.90 & 4.04 & 1.04 & 9.47 & 24,885 & 7.2 & 7,478 \\
+tetiana  & 4,664 & 278 & 263 & 5.11 & 3.53 & 0.98 & 8.22 & 37,416 & 7.2 & 9,932 \\
+\midrule
+合計    & 21,266 & 1,274 & 1,198 & 24.45 & 3.71 & 0.93 & 10.64 & 167,440 & 7.1 & 14,811 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/hours.pdf}
+\caption{話者別・分割別の音声の時間。各棒の合計長を棒の端に示す。}
+\label{fig:hours}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/duration.pdf}
+\caption{トリミング後の話者ごとの発話長の分布（0.25~s刻み）。両端に0.15~sの無音を残している。縦線：中央値。}
+\label{fig:duration}
+\end{figure}
+
+\paragraph{発話速度。}
+発話速度は、音素数（\ref{sec:phonetic}節）を発話長で割ったものとして測定する（図~\ref{fig:rate}）。中央値は7.7音素/s（mykyta）から10.7音素/s（lada）の範囲にある。
+発話長は両端の0.15~sの無音を含むため、短い発話の速度はわずかに過小評価される。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/speaking_rate.pdf}
+\caption{話者ごとの発話速度：ipa-ukの音素数を発話長で割ったもの。箱：四分位数、線とラベル：中央値、ひげ：1.5 IQR。外れ値は描画していない。}
+\label{fig:rate}
+\end{figure}
+
+\paragraph{基本周波数。}
+各発話について、WORLD \citep{morise2016world}のDIOおよびStoneMaskアルゴリズムでF0を抽出した（10~msフレーム、探索範囲60--500~Hz）。
+図~\ref{fig:f0}に有声フレームにおけるその分布を示す。中央値は188~Hz（kateryna）、289~Hz（lada）、114~Hz（mykyta）、121~Hz（oleksa）、189~Hz（tetiana）である。
+katerynaの低域側の裾（中央値の約半分付近）は、一部は句末のきしみ声、一部はオクターブ誤りによるものである。WORLDのHarvestアルゴリズムでも、発話のサンプルにおいて同じ中央値と類似した裾が得られた。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/f0.pdf}
+\caption{話者ごとの有声10~msフレームにおけるF0の分布（WORLD DIO + StoneMask、対数軸）。縦線：中央値。}
+\label{fig:f0}
+\end{figure}
+
+\paragraph{テキストと音声の一致。}
+図~\ref{fig:cer}に、公開する音声のASR書き起こしのCERを示す。
+発話の60--75\%では書き起こしがテキストと一致し、89--94\%ではCERが0.05以下である。
+人手で調べた発話では、残る差異は録音ではなく主にASRモデルに起因していた（旧綴り、\uk{Д'Артаньян}のような外国の固有名詞、短い感嘆詞）。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cer.pdf}
+\caption{テキストに対するw2v-bert-v6書き起こしのCER（大文字・小文字、句読点、アポストロフィは無視）の、話者ごとの発話の割合。ラベルはCER~=~0の割合を示す。}
+\label{fig:cer}
+\end{figure}
+
+\section{音素の網羅性}
+\label{sec:phonetic}
+
+音素表記は、ウクライナ語版ウィクショナリーの発音モジュールの移植であるipa-uk \citep{ipa_uk}を用いて、語強勢付きテキストから得た。
+これは逆行同化（例えば\uk{щастя} \ipa{ʃt͡ʃɐsʲtʲɐ}）、無強勢母音の弱化、\uk{в}の異音（\ipa{ʋ}、\ipa{w}、\ipa{ʍ}）、非音節的な\ipa{i̯}と\ipa{u̯}、および長子音をモデル化する。
+コーパスは83種類、797,498個の音素を含む（図~\ref{fig:phonemes}）。
+
+すべての母音と通常の子音は数千回出現する。
+最も稀な音は、破擦音\ipa{d͡zʲ}（158）、\ipa{d͡z}（259）、\ipa{d͡ʒʲ}（17）、\ipa{fʲ}（167）、およびほとんどの長子音である。
+最も稀な7種類（出現2--4回）は長子音と1つの誤った音素であり、その一部は元テキストの特殊な綴りに由来する（誤字\uk{троьх}は\ipa{ɔʲ}を、方言的な\uk{куппанія}は\ipa{pː}を生む）。
+
+図~\ref{fig:matrix}に、語内で隣接する音素のペアのうちどれが出現するかを示す。
+可能な7,055ペアのうち1,486ペアが出現する。その他の多くは、例えば長子音の連続のように、ウクライナ語では出現し得ない。
+網羅率は話者間で大きく異なる（表~\ref{tab:coverage}）。コーパス全体で10回以上出現するペアのうち、katerynaでは238ペア、oleksaでは112ペアが3回未満しか出現しないのに対し、ladaでは17ペアである。
+
+\begin{table}[t]
+\centering\small
+\caption{話者ごとの音素ペアの網羅率。「希少」：コーパス全体では10回以上出現するが、その話者では3回未満のペア。}
+\label{tab:coverage}
+\begin{tabular}{lrrr}
+\toprule
+話者 & 出現ペア & 10回以上出現ペア & 希少 \\
+\midrule
+kateryna & 1,208 & 660 & 238 \\
+lada     & 1,415 & 920 & 17 \\
+mykyta   & 1,404 & 908 & 35 \\
+oleksa   & 1,319 & 808 & 112 \\
+tetiana  & 1,404 & 877 & 49 \\
+\midrule
+全体      & 1,486 & 1,174 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth,height=0.4\textheight,keepaspectratio]{figures/phonemes.pdf}
+\caption{コーパスにおける83音素の頻度（797,498音素。語強勢付きテキストにipa-ukを適用）。頻度の高い順に並べ、対数軸で示す。}
+\label{fig:phonemes}
+\end{figure*}
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/phoneme_matrix.pdf}
+\caption{全話者における語内の隣接音素ペア：可能な7,055ペアのうち1,486ペアが出現する。
+行：音素、列：後続音素。\#は語境界を表す。線は語境界、母音、子音を区切る。灰色のセルは出現しないペアである。音素は語強勢付きテキストにipa-ukを適用して得た。}
+\label{fig:matrix}
+\end{figure*}
+
+\section{音声合成実験}
+\label{sec:experiments}
+
+\input{tab_tts}
+
+テスト分割はウクライナ語TTSのベンチマークとして機能する。これを用いて、ウクライナ語に対応した6つの公開システムを評価する。すなわち、5つのゼロショット音声クローンモデルと、本コーパスの録音で学習された1組の話者依存モデルである。本稿のために学習したモデルはない。各システムの音声サンプルは、同じ文の録音と並べて\url{https://egorsmkv.github.io/opentts-paper/}で公開している。
+
+\subsection{システム}
+\textbf{mova-tts} \citep{mova_tts}は、Qwenベースの0.7Bコーデック言語モデルであるNeuTTS Air \citep{neutts_air}を、約1,460時間のウクライナ語音声で全パラメータファインチューニングしたものである。独自のフロントエンド（数の読み上げ形への変換、自動語強勢モデル、ipa-uk）が生成したIPAから、NeuCodecトークンを自己回帰的に生成する。mova-ttsパッケージ（バージョン0.2.3）を介してQ8\_0 GGUFの重みを用いた。
+\textbf{OmniVoice + Ukrainian LoRA} \citep{omnivoice,omnivoice_lora_uk}は、Qwen3-0.6Bをバックボーンとし、反復的なマスク予測（32ステップ）によって音声トークンを生成する非自己回帰モデルOmniVoiceに、強勢記号付きの約350時間のウクライナ語音声で学習したLoRAアダプタ\citep{hu2022lora}を加えたものである。入力にはコーパスの語強勢付きテキストを与える。
+\textbf{HolosTTS} \citep{holos_tts}は、24~kHzの小規模な非自己回帰ウクライナ語モデルであり、IPA音素を読み込み、音声エンコーダが録音から計算する256次元ベクトルで声を表現する。デモのフロントエンド（ukrainian-word-stressによる語強勢とipa-uk \citep{ipa_uk}による音素）を用い、コーパスの通常のテキストから入力を作成する（パッケージholos-tts~0.3、PyTorch）。
+\textbf{Higgs Audio v3} \citep{higgs_audio_v3}は、Qwen3バックボーン上の多言語4Bコーデック言語モデルであり、毎秒25フレームで8つのコードブックの音声トークンを生成する。ウクライナ語は対応する102言語の1つである。transformersへの移植版\citep{higgs_transformers}を介して重みを変更せずに用い、bfloat16、温度0.7、top-p 0.95で、通常のテキストから合成する。
+\textbf{VoXtream3} \citep{voxtream3}は、80言語に対応した完全ストリーミング型の多言語モデルであり、音素からMimiコーデックのフレームを予測し、テキストの最初の数語の後に発話を開始し、CPU 1コア上で実時間で動作する。ウクライナ語のテキストはespeak-ngによって音素化され、声は話者埋め込みとプロンプトのコーデックフレームによって与えられる。パッケージvoxtream~0.3.0をデフォルトの生成器設定（温度0.9、top-k 50、top-p 0.9）で、GPU上で用い、通常のテキストから合成する。
+
+5つのモデルはいずれも1つの参照録音から声をクローンする。参照録音には書き起こしを添えて与えるが、音声のみを必要とするHolosTTSとVoXtream3は例外である。lada、mykyta、oleksa、tetianaについては、mova-ttsに同梱されたプリセットの参照録音を用いる。これらはコーパスの学習分割および検証分割に由来する。プリセットのないkaterynaについては、長さ4--8~sでCER~0の最初の学習発話を用いる。全システムは話者ごとに同一の参照を受け取る。各テスト文は固定シードで1回ずつ合成し、mova-ttsの電子透かしは無効にした。
+
+\paragraph{話者依存モデル。}
+一部のシステムは、本稿の分割が存在する以前に本コーパスの録音そのもので学習されているため、その学習データにはテスト文が含まれる。したがって、それらのスコアは既出文に対する話者依存合成の参考値であり、未知データでの評価ではない。
+\textbf{GrainSpeech voices} \citep{grainspeech_uk}は、mykyta、oleksa、tetianaの各話者につき1つのモデルである。EfficientSpeech \citep{atienza2023efficientspeech}の派生である267kパラメータのGrainSpeech音響モデル\citep{liang2026grainspeech}をSerhiyコーパス\citep{serhiy_stressed}のモデルからファインチューニングしたもので、話者でファインチューニングしたHiFi-GANボコーダ\citep{kong2020hifigan}と組み合わせ、22.05~kHzで動作する。モデルは強勢付きの音素を読み込む。フロントエンドが公開されていないため、それらの学習データ\citep{opentts_stressed}から音素を取得した。これは録音の強制アラインメントによって得られたもので、録音中に見られるポーズを含む。したがってモデルは、正解の音素とポーズ位置を受け取ることになる。本稿のテスト発話の95\%はこれらの音声の学習分割に含まれる。3話者の756テスト発話のうち3発話はそれらのデータに存在しないため、除外する。
+これらの小規模モデルは低消費電力デバイス上でオフラインで動作する。同じ作者によるアプリケーションTalkToMe \citep{talktome}は、ARM64携帯端末であるM5Stack Cardputer Zero上、およびLinuxやmacOSのホスト上で、これらをウクライナ語の音声として用いている。
+
+\subsection{評価}
+1,198のテスト発話すべてを各クローンモデルで合成し、GrainSpeech voicesについてはその3話者の利用可能な753テスト発話を合成する。各合成音声は、同じ文の実録音と比較する。自動評価指標のみを報告する。
+\begin{itemize}\setlength\itemsep{0pt}
+  \item \textbf{UTMOS}：UTMOS22 strong learner \citep{saeki2022utmos}による1--5段階の予測自然性。95\%信頼区間を付す。
+  \item \textbf{CER}：テキストに対するw2v-bert-v6書き起こしの文字誤り率。\ref{sec:corpus}節と同様に正規化し、発話をプールして計算する。また、CERが10\%を超える発話の割合も示す。これは失敗した合成（語の脱落、繰り返し、崩れ）を数えるものである。
+  \item \textbf{SIM}：合成音声と同じ文の実録音との間の、WavLM-base-plus-sv \citep{chen2022wavlm}によるxベクトルのコサイン類似度。
+\end{itemize}
+SIMについては、同一話者の2つの実録音は平均0.944、本コーパスの異なる2話者の録音は0.657となる。
+
+\subsection{結果}
+表~\ref{tab:tts}に結果を示す。
+クローンモデルの中では、Ukrainian LoRAを適用したOmniVoiceが最も明瞭で頑健である。そのCERは0.83\%、失敗率は0.4\%であり、Higgs Audio v3の1.02\%と1.5\%、HolosTTSの1.22\%と2.3\%、VoXtream3の1.65\%と2.8\%、mova-ttsの2.28\%と5.1\%を下回る。予測自然性はHolosTTSが最も高く、UTMOSは3.96であり、Higgs Audio v3（3.94）が僅差で続き、その後にOmniVoice（3.77）、VoXtream3（3.68）、mova-tts（3.33）が続く。HolosTTSは群を抜いて高速でもあり、1,198文を1基のGPUで約3分で合成した。ただし、その話者類似度は最も低く（0.948--0.959に対して0.933）、これは声を単一の256次元ベクトルで表現していることと整合する。
+Higgs Audio v3は最もバランスが良い。UTMOS、CER、失敗率で2位、SIM（0.953）でも2位であり、話者のテンポを保つ（発話長の中央値は録音の95--110\%）が、1文あたり約3.5~sと最も遅い。
+VoXtream3は同じSIM（0.953）に達し、テンポも同様に保つ（全体で98\%）が、UTMOS（3.68）、CER（1.65\%）、失敗率（2.8\%）では4位であり、mova-ttsを上回るのみである。共有GPU上で1文あたり約1~sを要した。
+OmniVoice、HolosTTS、Higgs Audio v3のUTMOSは、すべての話者で実録音（3.59）を上回っている。これは、人間の録音よりもクリーンで均質な合成音声ではよく見られることである。
+これら3モデルのCERも録音と同程度かそれ以下である。合成音声はテキストに正確に従い認識しやすいのに対し、朗読者はときどきテキストから逸脱するためである。したがってCERは明瞭性を測るものであり、声への忠実性を測るものではない。
+SIMは参照録音と同じ文に対して測定されるため、共通の内容によって高めに出る。同一話者の2つの録音と同程度（0.944）の値は、システムが話者性を保っていることを示すだけで、どのシステムがより近いかを示すものではない。
+
+ladaは、実録音の場合（2.98）と同様に、すべてのクローンモデルで最も低いUTMOSとなる。ladaは最も速く、最も声の高い音声でもある（\ref{sec:stats}節）。VoXtream3とmova-ttsはladaの録音を下回り（2.91および2.52）、mova-ttsはoleksaで最も多く失敗し（文の7.7\%）、VoXtream3も同様である（5.4\%）。
+最もデータの少ない話者であるkaterynaは、OmniVoice、Higgs Audio v3、VoXtream3、mova-ttsではその規模の影響を受けないが、HolosTTSはその文の8\%で失敗する。HolosTTSはまた男性の声を話者本人より速く話す。合成音声の発話長の中央値は録音の84\%（mykyta）および87\%（oleksa）である。
+
+本コーパスの録音で学習したGrainSpeech voicesは、その3話者の文でUTMOS 3.43、CER 2.01\%に達する。同じ文の録音では3.86と1.25\%であり、これらのモデルは学習時にこれらの文の95\%を見ており、録音の音素とポーズを受け取っているにもかかわらず、録音を下回っている。そのSIM（0.968）は表中で最も高く、話者本人のモデルとして予想どおりである。したがって、このような小規模モデルは、自然性と明瞭性において、録音や大規模なゼロショットモデルを依然として明らかに下回る。
+
+クローンモデルの比較には3つの注意点がある。第1に、システムは異なるテキストを受け取る。OmniVoiceはコーパスの語強勢（\ref{sec:corpus}節のタガーによる検査前のもの）を、HolosTTSは辞書モデルによる語強勢を、VoXtream3はespeak-ngによる語強勢を受け取り、mova-ttsとHiggs Audio v3は語強勢を自ら予測する。したがって、CERの差の一部は語強勢予測に由来する可能性がある。
+第2に、学習データを詳細に記載したモデルカードはなく、本コーパスの音声は公開されているため、テスト文が学習時に見られていた可能性がある。最後に、UTMOSは英語の聴取試験で学習された予測器であり、順位を確認するには母語話者による聴取試験が必要である。
+
+
+\section{限界と今後の課題}
+\label{sec:limitations}
+
+\paragraph{数字・ラテン文字・略語を含まない。}
+正規化テキストはキリル文字、アポストロフィ、基本的な句読点のみを含む。
+これで学習したモデルは数字、ラテン文字、略語を見ていないため、入力を話し言葉の形に正規化する必要がある。表記形は、単純な数、時刻、単位を含む283発話のみをカバーする。
+
+\paragraph{短い発話。}
+最長で10.6~s、18語である。より長い入力は推論時に文に分割すべきである。
+
+\paragraph{ドメインと綴り。}
+本コーパスは対話の多い小説の朗読であり、ニュース、技術文、会話文はドメイン外である。
+一部の書籍は旧綴りやガリツィア方言の綴りを保持しており（\uk{се}、\uk{иншими}、\uk{ґімназія}）、いくつかの誤字も残っている。
+
+\paragraph{データの少ない話者。}
+kateryna（1.9~h）とoleksa（3.9~h）は網羅する音素ペアが少なく、他の話者と一緒に学習するのが望ましい。
+
+\paragraph{自動検査。}
+不一致はASRモデルによって検出したため、モデルとテキストに共通する誤りや、CERの閾値を下回る不一致は残り得る。多音節語の3.2\%には強勢記号がなく、語強勢タガーが異議を示す約1,650個の記号（主に同綴異義語、固有名詞、方言形）は確認されていない。
+
+今後の課題として、テスト書き起こしの人手による確認、自動スコアを較正するための母語話者による聴取試験、曖昧な語強勢の解消、そして数字・略語・ラテン文字を含むテキストの録音およびさらなる話者の録音が挙げられる。
+
+\section{公開とライセンス}
+
+本コーパスは、処理スクリプト、除去した発話の一覧、語強勢の修正一覧、本稿の図とともに、\url{https://huggingface.co/datasets/Yehor/opentts-uk} \citep{opentts_uk}で公開している。プロジェクトページ\url{https://egorsmkv.github.io/opentts-paper/}には、本稿、評価したシステムの音声サンプル、および本コーパスを用いて構築したモデルへのリンクがある。
+本コーパスの以前のバージョンは、すでに派生資源の構築に用いられている。すなわち、全発話に対するAudiobox Aestheticsスコア\citep{opentts_aesthetics}と、語強勢を確認しIPA表記を加えた3音声の版\citep{opentts_stressed}である。
+ライセンスは元の音声に従う（表~\ref{tab:speakers}）。lada、mykyta、oleksa、tetianaはApache~2.0で、katerynaはCC BY-NCで公開し、商用利用については声優との合意を要する。
+処理コードはオープンなライセンスのツールに依拠している。w2v-bert-v6（Apache~2.0）、ipa-uk（MIT）、ukrainian-itn（MIT）、naholosタガー（Apache~2.0、コードはMIT）である。
+
+\section{おわりに}
+\label{sec:conclusion}
+
+本稿では、48~kHz、24.45時間の、クリーニングを施した5話者ウクライナ語TTSコーパスOpenTTS-UKを提示した。
+テキスト正規化は語強勢注釈の位置を保ったまま元の書籍の組版を除去し、語強勢タガーは約7,000個の強勢記号を修正または補完した。
+無音トリミングは元の音声の3分の1（そのほぼすべてが無音）を除去し、ASRに基づくフィルタリングは不一致または途切れた245発話を除去した。さらに、全話者で共通の文非重複分割により、テストセットを多話者モデルに利用できるようにした。
+各発話には、語強勢付きテキスト、表記形、元のテキスト、ASR書き起こしおよびそのCERが付属する。
+そのテスト分割において、評価したクローンモデルのうち、Ukrainian LoRAを適用したOmniVoiceが最も明瞭で頑健であり、UTMOSではHolosTTSが最も自然で、Higgs Audio v3はすべての指標で両者に迫った。3モデルともUTMOSでは実録音を上回る一方、本コーパスで学習した小規模な話者依存モデルはそれらを下回る。母語話者による聴取試験は今後の課題である。
+
+\section*{謝辞}
+声を録音し公開してくださった声優の方々、ならびにipa-uk、ukrainian-itn、w2v-bert-v6、naholosの作者に感謝する。
+
+{\small\raggedright
+\setlength{\bibsep}{2pt plus 1pt}
+\bibliographystyle{plainnat}
+\bibliography{references}}
+
+\end{document}

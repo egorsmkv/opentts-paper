@@ -1,0 +1,18 @@
+{
+  "_note": "The tabular is wrapped in \\begin{english}...\\end{english} (LTR context, Latin font for numbers and system names); Arabic labels are wrapped in \\A{...} (= \\textarabic) and the caption stays in the Arabic (RTL) context with Latin material in \\E{...} (= \\textenglish). Arabic text in parentheses uses \\pa{...}. The block subheaders use \\sffamily instead of \\itshape (Noto Naskh Arabic has no italic). Speaker names, system names (mova-tts, OmniVoice + LoRA, HolosTTS, Higgs Audio v3, VoXtream3) and metric abbreviations (MOS, CER, SIM) are not translated. In the caption, ' = ' became ' \\E{=} '.",
+  "_wrappers": {
+    "tabular_begin": "\\begin{english}",
+    "tabular_end": "\\end{english}",
+    "label": "\\A{%s}"
+  },
+  "All": "الكل",
+  "System": "النظام",
+  "Fail": "إخفاق",
+  "Recordings": "التسجيلات",
+  "\\itshape Zero-shot voice cloning from one reference recording": "\\sffamily\\A{استنساخ الصوت الصفري \\pa{\\E{zero-shot}} من تسجيل مرجعي واحد}",
+  "\\itshape Trained on these recordings; the test sentences were seen in training": "\\sffamily\\A{مدرَّبة على هذه التسجيلات؛ وقد رُئيت جمل الاختبار أثناء التدريب}",
+  "Recordings, same sentences": "التسجيلات، الجمل نفسها",
+  "GrainSpeech voices": "أصوات \\E{GrainSpeech}",
+  "Automatic evaluation on the test split. Per speaker: UTMOS (mean) and CER (\\%); All: UTMOS, pooled CER (\\%), Fail = sentences with CER $>$ 10\\% (\\%), and SIM = speaker similarity to the real recording of the same sentence. CER is measured with w2v-bert-v6. The 95\\% confidence interval of UTMOS is at most $\\pm$0.07 per speaker and $\\pm$0.04 for All. Bold: best system of each block. ": "التقييم الآلي على تقسيم الاختبار. لكل متحدث: \\E{UTMOS} \\pa{المتوسط} و\\E{CER} \\pa{\\E{\\%}}؛ الكل: \\E{UTMOS}، و\\E{CER} المجمَّع \\pa{\\E{\\%}}، والإخفاق \\E{=} الجمل التي يكون فيها \\E{CER > 10\\%} \\pa{\\E{\\%}}، و\\E{SIM} \\E{=} تشابه المتحدث مع التسجيل الحقيقي للجملة نفسها. يُقاس \\E{CER} باستخدام \\E{w2v-bert-v6}. ولا تتجاوز فترة الثقة \\E{95\\%} لـ\\E{UTMOS} \\E{±0.07} لكل متحدث و\\E{±0.04} للكل. الخط العريض: أفضل نظام في كل مجموعة. ",
+  "SIM of two recordings of the same speaker is {sim_same:.3f} on average, of two different speakers {sim_other:.3f}.": "يبلغ \\E{SIM} لتسجيلين للمتحدث نفسه \\E{{sim_same:.3f}} في المتوسط، ولمتحدثَين مختلفَين \\E{{sim_other:.3f}}."
+}

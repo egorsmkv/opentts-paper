@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering\small
+\caption{测试集上的自动评测。按说话人：UTMOS（均值）和CER（\%）；总体：UTMOS、汇总CER（\%）、失败率 = CER $>$ 10\%的句子占比（\%），以及SIM = 与同一句子真实录音之间的说话人相似度。CER使用w2v-bert-v6测量。UTMOS的95\%置信区间在每个说话人上至多为$\pm$0.07，在总体上至多为$\pm$0.04。粗体：各组中最好的系统。同一说话人两条录音之间的SIM平均为0.944，两个不同说话人之间为0.657。}
+\label{tab:tts}
+\setlength\tabcolsep{3.6pt}
+\begin{tabular}{lrrrrrrrrrr@{\hspace{10pt}}rrrr}
+\toprule
+ & \multicolumn{2}{c}{kateryna} & \multicolumn{2}{c}{lada} & \multicolumn{2}{c}{mykyta} & \multicolumn{2}{c}{oleksa} & \multicolumn{2}{c}{tetiana} & \multicolumn{4}{c}{总体} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(l){12-15}
+系统 & MOS & CER & MOS & CER & MOS & CER & MOS & CER & MOS & CER & MOS & CER & 失败率 & SIM \\
+\midrule
+真实录音 & 3.66 & 1.7 & 2.98 & 1.2 & 3.82 & 1.0 & 3.84 & 1.0 & 3.91 & 1.9 & 3.59 & 1.33 & 1.6 & -- \\
+\midrule
+\multicolumn{15}{l}{\itshape 基于单条参考录音的零样本声音克隆} \\
+\quad mova-tts & 3.79 & 1.5 & 2.52 & 2.3 & 3.74 & 2.2 & 3.34 & 3.6 & 3.69 & 1.8 & 3.33 & 2.28 & 5.1 & 0.948 \\
+\quad OmniVoice + LoRA & 4.00 & \textbf{0.5} & 3.22 & \textbf{0.9} & 3.99 & \textbf{0.8} & 3.94 & \textbf{0.9} & 4.03 & \textbf{0.9} & 3.77 & \textbf{0.83} & \textbf{0.4} & \textbf{0.959} \\
+\quad HolosTTS & \textbf{4.10} & 2.2 & \textbf{3.56} & 1.3 & 4.11 & 1.0 & \textbf{4.15} & 1.2 & \textbf{4.14} & 1.0 & \textbf{3.96} & 1.22 & 2.3 & 0.933 \\
+\quad Higgs Audio v3 & 4.04 & 1.5 & 3.53 & 1.0 & \textbf{4.13} & \textbf{0.8} & 4.07 & 1.2 & \textbf{4.14} & 1.0 & 3.94 & 1.02 & 1.5 & 0.953 \\
+\quad VoXtream3 & 3.86 & 1.1 & 2.91 & 1.9 & 4.05 & 1.4 & 3.95 & 2.0 & 3.97 & 1.5 & 3.68 & 1.65 & 2.8 & 0.953 \\
+\midrule
+\multicolumn{15}{l}{\itshape 在这些录音上训练；测试句子在训练中出现过} \\
+\quad 真实录音（相同句子） & -- & -- & -- & -- & 3.82 & 1.0 & 3.84 & 1.0 & 3.91 & 1.9 & 3.86 & 1.25 & 1.1 & -- \\
+\quad GrainSpeech音色 & -- & -- & -- & -- & 3.45 & 1.9 & 3.34 & 1.7 & 3.46 & 2.4 & 3.43 & 2.01 & 4.0 & 0.968 \\
+\bottomrule
+\end{tabular}
+\end{table*}

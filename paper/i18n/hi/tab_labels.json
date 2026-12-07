@@ -1,0 +1,18 @@
+{
+  "All": "सभी",
+  "System": "प्रणाली",
+  "Fail": "विफल",
+  "Recordings": "रिकॉर्डिंग",
+  "Zero-shot voice cloning from one reference recording": "एक संदर्भ रिकॉर्डिंग से ज़ीरो-शॉट वॉइस क्लोनिंग",
+  "Trained on these recordings; the test sentences were seen in training": "इन रिकॉर्डिंग पर प्रशिक्षित; परीक्षण वाक्य प्रशिक्षण में देखे गए थे",
+  "Recordings, same sentences": "रिकॉर्डिंग, वही वाक्य",
+  "GrainSpeech voices": "GrainSpeech आवाज़ें",
+  "_caption_fragments": {
+    "Automatic evaluation on the test split. Per speaker: UTMOS (mean) and CER (\\%); ": "परीक्षण विभाजन पर स्वचालित मूल्यांकन। प्रति वक्ता: UTMOS (माध्य) और CER (\\%); ",
+    "All: UTMOS, pooled CER (\\%), Fail = sentences with CER $>$ 10\\% (\\%), and SIM = speaker similarity to ": "सभी: UTMOS, संयोजित (pooled) CER (\\%), विफल = CER $>$ 10\\% वाले वाक्य (\\%), और SIM = ",
+    "the real recording of the same sentence. CER is measured with w2v-bert-v6. The 95\\% confidence ": "उसी वाक्य की वास्तविक रिकॉर्डिंग से वक्ता-समानता। CER को w2v-bert-v6 से मापा गया है। UTMOS का 95\\% विश्वास्यता ",
+    "interval of UTMOS is at most $\\pm$0.07 per speaker and $\\pm$0.04 for All. ": "अंतराल प्रति वक्ता अधिकतम $\\pm$0.07 और ‘सभी’ के लिए $\\pm$0.04 है। ",
+    "Bold: best system of each block. ": "मोटे अक्षर: प्रत्येक खंड की सर्वश्रेष्ठ प्रणाली। ",
+    "SIM of two recordings of the same speaker is {sim:.3f} on average, of two different speakers {other:.3f}.": "एक ही वक्ता की दो रिकॉर्डिंग का SIM औसतन {sim:.3f} है, और दो भिन्न वक्ताओं का {other:.3f}।"
+  }
+}

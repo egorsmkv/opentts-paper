@@ -1,0 +1,17 @@
+{
+  "Automatic evaluation on the test split.": "测试集上的自动评测。",
+  "Per speaker: UTMOS (mean) and CER (\\%);": "按说话人：UTMOS（均值）和CER（\\%）；",
+  "All: UTMOS, pooled CER (\\%), Fail = sentences with CER $>$ 10\\% (\\%), and SIM = speaker similarity to the real recording of the same sentence.": "总体：UTMOS、汇总CER（\\%）、失败率 = CER $>$ 10\\%的句子占比（\\%），以及SIM = 与同一句子真实录音之间的说话人相似度。",
+  "CER is measured with w2v-bert-v6.": "CER使用w2v-bert-v6测量。",
+  "The 95\\% confidence interval of UTMOS is at most $\\pm$0.07 per speaker and $\\pm$0.04 for All.": "UTMOS的95\\%置信区间在每个说话人上至多为$\\pm$0.07，在总体上至多为$\\pm$0.04。",
+  "Bold: best system of each block.": "粗体：各组中最好的系统。",
+  "SIM of two recordings of the same speaker is {same} on average, of two different speakers {other}.": "同一说话人两条录音之间的SIM平均为{same}，两个不同说话人之间为{other}。",
+  "All": "总体",
+  "System": "系统",
+  "Fail": "失败率",
+  "Recordings": "真实录音",
+  "Zero-shot voice cloning from one reference recording": "基于单条参考录音的零样本声音克隆",
+  "Trained on these recordings; the test sentences were seen in training": "在这些录音上训练；测试句子在训练中出现过",
+  "Recordings, same sentences": "真实录音（相同句子）",
+  "GrainSpeech voices": "GrainSpeech音色"
+}

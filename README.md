@@ -50,9 +50,29 @@ print(row["text"], row["text_stressed"])
 | Path | Contents |
 |---|---|
 | `index.html`, `<lang>/index.html` | English; Ukrainian, German, French, Arabic (RTL), Chinese, Hindi and Japanese |
-| `opentts-uk.pdf`, `opentts-uk.<lang>.pdf` | the paper and its translations (uk, de, fr, zh, hi, ja) |
+| `opentts-uk.pdf`, `opentts-uk.<lang>.pdf` | the paper and its translations (uk, de, fr, ar, zh, hi, ja) |
 | `samples/<system>/<id>.mp3` | audio samples: recordings (`gt`) and synthesis of each system |
-| `figures/` | corpus statistics |
+| `figures/`, `figures/<lang>/` | corpus statistics, with labels in each language |
+| `paper/` | LaTeX source of the paper: `main.tex`, `references.bib`, the generated results table and the figures |
+| `paper/i18n/<lang>/` | LaTeX sources of the translations, with translated tables and figures |
+| `scripts/dataset/` | corpus processing: text normalisation, audio trimming, ASR filtering, stress fixes, figures |
+| `scripts/eval/` | benchmark: synthesis with each system, ASR, UTMOS/CER/SIM and aggregation |
+| `scripts/site/` | the generator of this website |
+
+## Building the paper
+
+```bash
+cd paper
+xelatex main && bibtex main && xelatex main && xelatex main
+```
+
+The translations build the same way inside `paper/i18n/<lang>/` (XeLaTeX, polyglossia). They need the Noto fonts
+(Noto Naskh Arabic, Noto Serif/Sans CJK SC/JP, Noto Serif/Sans Devanagari), the `xecjk` and `bidi` packages, and
+hyphenation patterns for French, German, Ukrainian and Hindi. `ctexhook.sty` in the Chinese and Japanese folders
+is a minimal stand-in for the file of the same name from ctex, which xeCJK loads. The results table comes from
+`paper/make_tab_tts.py` (`scripts/eval/aggregate.py` writes the `results.json` it reads); the figures come from
+`scripts/dataset/dataset_figures.py` and `phoneme_matrix.py`, with `PAPER=1` for the paper size and
+`FIG_LANG=<lang>` for translated labels (`figure_labels.json`).
 
 ## Citation
 

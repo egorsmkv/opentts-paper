@@ -1,0 +1,21 @@
+% Minimal stand-in for ctex's ctexhook.sty (ctex is not installed), sufficient for xeCJK
+% on LaTeX >= 2020-10-01. Uses the kernel hook system.
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\RequirePackage{expl3}
+\ProvidesExplPackage{ctexhook}{2023/01/01}{0.0-local}{Minimal ctexhook replacement}
+\prg_new_conditional:Npnn \ctex_if_format_at_least:n #1 { p, T, F, TF }
+  { \IfFormatAtLeastTF {#1} { \prg_return_true: } { \prg_return_false: } }
+\cs_new_protected:Npn \ctex_at_end_preamble:n #1
+  { \AddToHook { begindocument / before } {#1} }
+\cs_new_protected:Npn \ctex_after_end_preamble:n #1
+  { \AddToHook { begindocument / end } {#1} }
+\cs_new_protected:Npn \ctex_at_begin_package:nn #1#2
+  { \AddToHook { package / #1 / before } {#2} }
+\cs_new_protected:Npn \ctex_at_end_package:nn #1#2
+  { \@ifpackageloaded {#1} {#2} { \AddToHook { package / #1 / after } {#2} } }
+\cs_new_protected:Npn \ctex_disable_package:n #1
+  { \cs_gset:cpn { ver@ #1 . sty } { 2099/01/01 } }
+\cs_new_protected:Npn \ctex_replace_package:nn #1#2
+  { \declare@file@substitution { #1 . sty } { #2 . sty } }
+\cs_new_protected:Npn \ctex_gadd_ltxhook:nn #1#2
+  { \AddToHook {#1} {#2} }

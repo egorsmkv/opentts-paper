@@ -1,0 +1,33 @@
+{
+  "caption": {
+    "Automatic evaluation on the test split.": "Automatische Evaluation auf dem Test-Split.",
+    "Per speaker: UTMOS (mean) and CER (\\%);": "Pro Sprecher: UTMOS (Mittelwert) und CER (\\%);",
+    "All: UTMOS, pooled CER (\\%), Fail = sentences with CER $>$ 10\\% (\\%), and SIM = speaker similarity to the real recording of the same sentence.": "Gesamt: UTMOS, gepoolte CER (\\%), Fail = Sätze mit CER $>$ 10\\% (\\%) und SIM = Sprecherähnlichkeit zur echten Aufnahme desselben Satzes.",
+    "CER is measured with w2v-bert-v6.": "Die CER wird mit w2v-bert-v6 gemessen.",
+    "The 95\\% confidence interval of UTMOS is at most $\\pm$0.07 per speaker and $\\pm$0.04 for All.": "Das 95-\\%-Konfidenzintervall von UTMOS beträgt höchstens $\\pm$0.07 pro Sprecher und $\\pm$0.04 für Gesamt.",
+    "Bold: best system of each block.": "Fett: bestes System jedes Blocks.",
+    "SIM of two recordings of the same speaker is {sim_same:.3f} on average, of two different speakers {sim_other:.3f}.": "Die SIM zweier Aufnahmen desselben Sprechers beträgt im Mittel {sim_same:.3f}, die zweier verschiedener Sprecher {sim_other:.3f}."
+  },
+  "block_labels": {
+    "Zero-shot voice cloning from one reference recording": "Zero-Shot-Stimmklonen aus einer Referenzaufnahme",
+    "Trained on these recordings; the test sentences were seen in training": "Auf diesen Aufnahmen trainiert; die Testsätze wurden im Training gesehen"
+  },
+  "header": {
+    "All": "Gesamt",
+    "System": "System",
+    "MOS": "MOS",
+    "CER": "CER",
+    "Fail": "Fail",
+    "SIM": "SIM"
+  },
+  "row_labels": {
+    "Recordings": "Aufnahmen",
+    "Recordings, same sentences": "Aufnahmen, dieselben Sätze",
+    "GrainSpeech voices": "GrainSpeech-Stimmen",
+    "mova-tts": "mova-tts",
+    "OmniVoice + LoRA": "OmniVoice + LoRA",
+    "HolosTTS": "HolosTTS",
+    "Higgs Audio v3": "Higgs Audio v3",
+    "VoXtream3": "VoXtream3"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "Automatic evaluation on the test split.": "Автоматичне оцінювання на тестовій вибірці.",
+  "Per speaker: UTMOS (mean) and CER (\\%);": "Для кожного диктора: UTMOS (середнє) і CER (\\%);",
+  "All: UTMOS, pooled CER (\\%), Fail = sentences with CER $>$ 10\\% (\\%), and SIM = speaker similarity to the real recording of the same sentence.": "Усі: UTMOS, агрегований CER (\\%), Fail = частка речень із CER $>$ 10\\% (\\%) і SIM = подібність диктора до реального запису того самого речення.",
+  "CER is measured with w2v-bert-v6.": "CER виміряно за допомогою w2v-bert-v6.",
+  "The 95\\% confidence interval of UTMOS is at most $\\pm$0.07 per speaker and $\\pm$0.04 for All.": "95-відсотковий довірчий інтервал UTMOS не перевищує $\\pm$0.07 для окремого диктора і $\\pm$0.04 для стовпця «Усі».",
+  "Bold: best system of each block.": "Жирним шрифтом: найкраща система в кожному блоці.",
+  "SIM of two recordings of the same speaker is {same:.3f} on average, of two different speakers {other:.3f}.": "SIM двох записів того самого диктора становить у середньому {same:.3f}, двох різних дикторів~--- {other:.3f}.",
+  "Zero-shot voice cloning from one reference recording": "Клонування голосу без донавчання (zero-shot) за одним референсним записом",
+  "Trained on these recordings; the test sentences were seen in training": "Навчені на цих записах; тестові речення траплялися під час навчання",
+  "Recordings, same sentences": "Записи, ті самі речення",
+  "Recordings": "Записи",
+  "GrainSpeech voices": "Голоси GrainSpeech",
+  "System": "Система",
+  "All": "Усі",
+  "MOS": "MOS",
+  "CER": "CER",
+  "Fail": "Fail",
+  "SIM": "SIM",
+  "_note": "Caption sentence with SIM values is a template: {same} = gt['all']['sim'], {other} = sim_other_speaker (as in make_tab_tts.py). Decimal points are kept in the table. MOS/CER/Fail/SIM and system names (mova-tts, OmniVoice + LoRA, HolosTTS, Higgs Audio v3, VoXtream3, ...) are not translated."
+}

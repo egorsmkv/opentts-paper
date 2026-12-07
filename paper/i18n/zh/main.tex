@@ -1,0 +1,480 @@
+% OpenTTS-UK paper draft (Simplified Chinese translation). Compile: xelatex main && bibtex main && xelatex main && xelatex main
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+\usepackage[margin=2cm,columnsep=0.7cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont[Scale=0.85]{DejaVu Sans Mono}
+\usepackage{xeCJK}
+\setCJKmainfont[ItalicFont=Noto Serif CJK SC]{Noto Serif CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\xeCJKDeclareCharClass{Default}{"2014,"2026}  % em dash and ellipsis only occur in Ukrainian examples
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
+\raggedbottom
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\captionsetup{skip=4pt}
+
+\AtBeginDocument{%
+  \renewcommand{\abstractname}{摘要}%
+  \renewcommand{\refname}{参考文献}%
+  \renewcommand{\figurename}{图}%
+  \renewcommand{\tablename}{表}%
+}
+
+% placeholders the authors must fill in before submission
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\uk}[1]{\textit{#1}}          % Ukrainian example
+\newcommand{\ipa}[1]{/#1/}                % IPA
+
+\title{\textbf{OpenTTS-UK：经过清洗和标注的\\多说话人乌克兰语语音合成语料库}}
+\author{Yehor Smoliakov\\[2pt]
+{\small 乌克兰国家科学院信息技术与系统研究所}\\
+{\small 乌克兰基辅市阿卡杰米卡·格卢什科瓦大道40号，邮编03187}\\
+{\small\texttt{egorsmkv@gmail.com}}\\
+{\small ORCID: \href{https://orcid.org/0000-0002-8272-2095}{0000-0002-8272-2095}}\\[4pt]
+{\footnotesize 本文译自英文原文；如有出入，以英文版为准。}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+我们提出OpenTTS-UK，这是一个多说话人乌克兰语语音合成（TTS）语料库，由五个公开发布的音色（三女两男）朗读乌克兰语文学作品的录音构建而成。
+原始录音共37.4小时、23,983条语句，其发布时的文本保留了书籍中的原样（对话破折号、旧式拼写），文件首尾存在较长的静音，响度不均，且没有评测用的数据划分。
+我们描述了一套可复现的清洗流程：保持重音标记对齐的基于规则的文本规范化、静音裁剪与响度归一化，以及利用自动语音识别（ASR）模型过滤文本与音频不匹配的语句。
+发布的语料库包含23,738条语句、共24.45小时的48~kHz语音，提供训练集、验证集和测试集划分，且不同说话人之间的划分从不共享同一句子；语料库为每条语句提供规范化文本、带词重音的文本、含数字的书面形式、原始文本、ASR转写及其字符错误率。
+我们报告了语料库的声学、韵律和语音学特性，包括音素对覆盖分析，并讨论了其用于TTS时的局限性。
+作为基准测试，我们在测试集上评测了五个开源声音克隆模型和一组说话人相关模型：最好的克隆模型的预测MOS（UTMOS）达到3.96，CER达到0.8\%，其UTMOS高于真实录音。
+语料库、处理代码和图表均在Hugging Face上免费提供，所评测系统的音频样例见\url{https://egorsmkv.github.io/opentts-paper/}。
+\end{abstract}
+
+\section{引言}
+
+Tacotron~2 \citep{shen2018tacotron2}、FastSpeech~2 \citep{ren2021fastspeech2}和VITS \citep{kim2021vits}等神经TTS系统，在使用单一说话人几小时到几十小时、录制条件一致、干净且具有准确转写的语音进行训练时，能够生成自然的语音。
+此类语料库在英语中已有提供，例如LJ Speech \citep{ito2017lj}，在越来越多的其他语言中也已出现\citep{park2019css10,mussakhojayeva2021kazakhtts,mussakhojayeva2022kazakhtts2}，但乌克兰语的资源仍然匮乏。
+
+乌克兰开源社区发布了五个由专业配音员朗读文学作品的单说话人音色\citep{uk_tts_datasets}。
+这些音色被用于开源TTS系统（Piper \citep{piper}中的lada，Balacoon \citep{balacoon_uk}中的lada、mykyta和tetiana），后来又被汇集为Hugging Face上的一个数据集\citep{opentts_uk}。
+然而，该数据集尚不能直接用作训练和评测语料库：
+\begin{itemize}\setlength\itemsep{0pt}
+  \item 文本沿用书籍的排版：其中45\%以对话破折号开头，作者的旁白由不被朗读的破折号隔开；
+  \item 四个音色中有32--45\%的音频是文件首尾的静音；
+  \item 各音色的响度中位数在$-37$到$-20$~LUFS之间；
+  \item 部分录音被截断或与其文本不匹配；
+  \item 没有验证集或测试集划分，且相同的句子由多位说话人朗读。
+\end{itemize}
+
+本文介绍OpenTTS-UK，即该数据集经过清洗和标注的版本。我们的贡献如下：
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item 一个24.45小时、五位说话人、48~kHz的乌克兰语TTS语料库，具有所有说话人共享的、按句子互不重叠的训练集、验证集和测试集划分；
+  \item 一套可复现的清洗流程（文本规范化、静音裁剪、响度归一化和基于ASR的过滤），随语料库一同发布；
+  \item 逐语句标注：规范化文本、带词重音的文本、含数字的书面形式、原始文本、ASR转写及其字符错误率（CER）；
+  \item 对语料库的分析：时长、语速、基频、文本与音频的一致性，以及音素和音素对覆盖情况；
+  \item 使用自动指标在测试集上对五个开源声音克隆TTS模型和一组说话人相关模型进行的基准评测（第\ref{sec:experiments}节）。
+\end{enumerate}
+
+本文其余部分安排如下。第\ref{sec:related}节回顾相关资源。
+第\ref{sec:corpus}节介绍源录音和清洗流程，第\ref{sec:stats}节介绍所得语料库。
+第\ref{sec:phonetic}节分析其音素覆盖情况。
+第\ref{sec:experiments}节介绍TTS实验，第\ref{sec:limitations}节讨论局限性，第\ref{sec:conclusion}节进行总结。
+
+\section{相关工作}
+\label{sec:related}
+
+\paragraph{单说话人TTS语料库。}
+LJ Speech \citep{ito2017lj}包含约24小时由一位英语说话人朗读非虚构作品的语音，确立了大多数开源TTS语料库所遵循的格式：短语句、单一说话人、准确的转写。
+CSS10 \citep{park2019css10}和M-AILABS数据集\citep{mailabs2019}利用有声书录音将这一格式扩展到其他语言。
+KazakhTTS \citep{mussakhojayeva2021kazakhtts}和KazakhTTS2 \citep{mussakhojayeva2022kazakhtts2}展示了如何为低资源语言构建并记录专用语料库；我们沿用了后者的结构。
+
+\paragraph{TTS架构与数据需求。}
+近期的TTS系统沿三条路线发展。
+编解码器语言模型将语音表示为神经音频编解码器\citep{defossez2023encodec}的token，并用Transformer以自回归方式生成这些token，该Transformer通常由文本大语言模型初始化\citep{wang2023valle,ye2025llasa}；它们可以从几秒钟的参考音频中克隆声音。
+非自回归模型通过流匹配或扩散\citep{le2023voicebox,mehta2024matcha,eskimez2024e2tts,chen2024f5tts}或掩码token预测\citep{wang2025maskgct}生成整条语句；例如，F5-TTS直接读取字符，不需要音素或外部对齐器。
+混合系统将语义token的自回归模型与流匹配声学解码器相结合\citep{anastassiou2024seedtts,du2024cosyvoice2}。
+这些模型在数千到数十万小时的多说话人语音上进行预训练，而大多数语言并不具备如此规模的数据；对于乌克兰语，此类开源模型是通过在约1,460小时数据上微调NeuTTS Air \citep{neutts_air}获得的\citep{mova_tts}。
+VITS \citep{kim2021vits}和StyleTTS~2 \citep{li2023styletts2}等小型单说话人和多说话人模型，仍然在OpenTTS-UK这种规模的语料库上从头训练。
+对于这两种用途，具有准确转写和已知说话人的干净录音比规模更为重要：它们可用作微调数据、声音提示以及评测参考集。
+
+\paragraph{乌克兰语语音资源。}
+Common Voice \citep{ardila2020common}、FLEURS \citep{conneau2023fleurs}和EuroSpeech \citep{pfisterer2025eurospeech}等多语言语料库包含乌克兰语，广播语音\citep{voa_uk}和方言录音\citep{ukr_dialects}的乌克兰语ASR语料库同样如此。它们由众多说话人在非受控条件下录制，不适合用于训练TTS。
+大规模有声书集合\citep{audiobooks_xxl}已被自动切分、增强和转写，用于TTS \citep{audiobooks_24khz}；它们提供数千小时的数据，但使用的是机器转写，且没有重音标注。
+
+公开发布的、由真人说话人录制的乌克兰语TTS语料库数量很少，且几乎都是单说话人语料库（表\ref{tab:related}）。
+其中规模最大的是一位男性说话人的24~kHz语料库\citep{filatov24000}，它后来以修订版的形式发布，附有经过审核的词重音、IPA转写以及对每条转写的基于ASR的检查\citep{serhiy_stressed}；之后，同样的处理也被应用于本文所用音色中的三个\citep{opentts_stressed}。
+其他语料库或是从有声书朗读中切分而来，使用16~kHz的Whisper转写\citep{pani_nina}，或是包含一位说话人的富有表现力的动画风格语音，仅供非商业使用\citep{expressive_uk}。
+另一类工作使用合成语音，例如用商业TTS服务生成的2.3小时语音\citep{elevenlabs_uk}。
+本文使用的五个音色曾单独发布\citep{uk_tts_datasets,lada_zenodo}，其文本取自公有领域作品和翻译文学作品\citep{uk_tts_text}。
+一份由社区维护的乌克兰语语音识别与合成资源目录\citep{speech_recognition_uk}列出了基于这些音色构建的TTS系统，其中包括lada、tetiana和mykyta的RAD-TTS模型、Balacoon音色\citep{balacoon_uk}、StyleTTS~2和P-Flow模型、lada的Piper音色\citep{piper}，以及在其他数据上训练的模型，例如MMS-TTS \citep{mms_tts_ukr}；该目录还收录了此类系统所使用的乌克兰语重音模型、字素到音素转换器和文本规范化器。
+OpenTTS-UK与上述语料库的不同之处在于，它结合了男女两种性别的多位说话人、48~kHz采样率、经人工检查的重音、共享的按句子互不重叠的划分以及逐语句的质量标注。
+
+\begin{table}[t]
+\centering\small
+\caption{由真人说话人录制的开源乌克兰语TTS语料库。规模以作者所述为准。}
+\label{tab:related}
+\setlength\tabcolsep{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrl}
+\toprule
+语料库 & 说话人 & 语句 & 采样率 & 重音 \\
+\midrule
+filatov\_24000 \citep{filatov24000} & 1 & 48.6k & 24k & -- \\
+Serhiy \citep{serhiy_stressed} & 1 & 47.8k & 22k & 已审核 \\
+Pani Nina \citep{pani_nina} & 1 & -- & 16k & -- \\
+Expressive \citep{expressive_uk} & 1 & 5.5k & -- & -- \\
+OpenTTS-UK（本文） & 5 & 23.7k & 48k & 已审核 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{语料库构建}
+\label{sec:corpus}
+
+\subsection{源录音}
+
+本语料库由Open Source Ukrainian TTS datasets \citep{uk_tts_datasets}中的五个音色构建，取自Hugging Face数据集\citep{opentts_uk}第1版中所汇集的版本。
+表\ref{tab:speakers}列出了各位说话人。
+每位配音员朗读乌克兰语文学作品（乌克兰语原创经典作品和译作，例如A.~Dumas作品的译本）中的句子，每个文件一句。
+所有说话人均使用录音棚麦克风录制，并且都同意发布这些录音。
+录音以48~kHz的Opus文件形式发布，附有转写文本以及一份带词重音标记的转写文本。
+重音标记先由自动重音模型标注，再由一位乌克兰语教师检查和修正。
+
+\begin{table}[t]
+\centering\small
+\caption{OpenTTS-UK的说话人。小时数和语句数为原始发布版本（清洗前）的数据。}
+\label{tab:speakers}
+\begin{tabular}{llrrl}
+\toprule
+说话人 & 性别 & 语句 & 小时 & 许可证 \\
+\midrule
+kateryna & 女 & 1,803 & 2.84 & CC BY-NC \\
+lada     & 女 & 6,962 & 10.62 & Apache 2.0 \\
+mykyta   & 男 & 6,436 & 9.15 & Apache 2.0 \\
+oleksa   & 男 & 3,555 & 6.22 & Apache 2.0 \\
+tetiana  & 女 & 5,227 & 8.57 & Apache 2.0 \\
+\midrule
+总计    &        & 23,983 & 37.40 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{文本规范化}
+
+文本保持朗读时的原样，包括某些书籍中的旧式或地区性拼写，但去除了不发音的排版惯例。
+规则同样地应用于普通文本和带重音文本：带重音文本在去掉重音标记后进行规范化，然后将标记重新插入到相同字母之后，因为没有任何规则会增加或删除字母。
+\begin{itemize}\setlength\itemsep{0pt}
+  \item \textbf{对话破折号}被删除，包括句首的破折号（10,867条语句）和作者旁白两侧的破折号：
+        \uk{— Так, — відповів Атос, — він…}变为\uk{Так, відповів Атос, він…}。
+        两个词之间的破折号（\uk{шабля — чоловіча сила}）予以保留；有582条语句保留了一个这样的破折号。
+  \item \textbf{空格和标点}：删除标点前的空格，补上逗号后缺失的空格，\uk{,.}变为\uk{.}，\uk{!?}变为\uk{?!}，在缺失处补充句末标点，并将首字母大写（有47条语句是以小写开头的片段）。
+  \item \textbf{词语}：将旧正字法中粘连的小品词分开（\uk{Невжеж} $\rightarrow$ \uk{Невже ж}，\uk{Алеж} $\rightarrow$ \uk{Але ж}），并对一个固定列表恢复源文本中缺失的连字符（\uk{все таки} $\rightarrow$ \uk{все-таки}，\uk{зпоміж} $\rightarrow$ \uk{з-поміж}）。
+  \item \textbf{重音标记}：删除标在辅音上的标记和重复的标记。带有多个标记的词（重音变体和同形异义词，例如\uk{ма́бу́ть}）的标记被移除，因为无法从文本中确定其读法；9.6\%的多音节词因此没有标记。
+  \item \textbf{重音检查}：随后使用naholos标注器\citep{naholos}检查这些标记，它是一个对句子中每个元音打分的ByT5编码器；对一个词内各元音做softmax即可得到每个重音位置的概率。它与98.0\%的标记一致。只应用近乎确定的修改（概率至少为0.99）：在ukrainian-word-stress词典也只允许标注器所给重音的情况下，移动了273个标记（\uk{засто́гнав} $\rightarrow$ \uk{застогна́в}），并为未标记的词添加了6,673个标记，主要是人名和代词（\uk{д'Артанья́н}，\uk{її́}）。标注器在\uk{йому}上会给出高置信度的错误结果（\uk{йо́му}）；该词、\uk{його}以及同形异义词\uk{тому}保持不变。3.2\%的多音节词仍未标记，另有约1,650个被标注器质疑的标记（主要是同形异义词、人名和方言形式）留待人工审核。
+\end{itemize}
+在发布的23,738条文本中，共有11,172条（47\%）与原文不同；原文保存在单独的字段中。
+
+\paragraph{书面形式。}
+文本中不含数字：数字、时间和单位都按朗读方式拼写出来。
+对于需要学会朗读书面文本的模型，我们添加了一种书面形式，它由ukrainian-itn \citep{ukrainian_itn}的WFST语法通过逆文本规范化生成（\uk{О десятій} $\rightarrow$ \uk{О 10-й}，\uk{п'ять хвилин} $\rightarrow$ \uk{5 хв}）。
+在语法之上还进行了两项修正：撤销语法未改写的词上的大小写变化；对语法误读或以不常见形式呈现的短语保留其文字形式（\uk{другого дня}“第二天”被读作\uk{14:00}；\uk{півгодини} $\rightarrow$ \uk{0.5 год}；以及\uk{десятьох}等集合数词）。
+有283条语句的书面形式与文本不同。
+
+\subsection{音频处理}
+
+每个文件被解码为48~kHz单声道，并按如下方式处理。
+\begin{itemize}\setlength\itemsep{0pt}
+  \item \textbf{静音裁剪。}将能量与文件中最响帧相差不超过40~dB的10~ms帧检测为语音。第一个语音帧之前和最后一个语音帧之后的内容都被裁掉，只保留0.15~s。
+        裁剪前，各音色的句首静音中位数为0.35--1.57~s，句尾静音中位数为0.60--2.00~s。
+  \item \textbf{长停顿。}语句内部超过2~s的停顿被缩短为0.75~s，并带有5~ms的淡入淡出（95个文件，大多属于kateryna）。
+  \item \textbf{响度。}使用pyloudnorm \citep{steinmetz2021pyloudnorm}测量的积分响度\citep{itu1770}被归一化到$-20$~LUFS，采样峰值限制在$-1$~dBFS。有1,492个较安静的文件达到峰值上限，仍低于目标响度。
+  \item \textbf{编码。}文件使用Opus \citep{valin2012opus}以64~kbit/s重新编码（原始文件根据音色不同使用40--130~kbit/s）。删除了两个立体声文件。
+\end{itemize}
+在100个文件（每个音色20个）的样本中，频谱延伸至约20~kHz，即Opus全频带的上限，因此48~kHz采样率是真实的，并非由较低采样率上采样而来。
+
+\subsection{基于ASR的过滤}
+
+每个文件在处理前后都使用w2v-bert-v6 \citep{w2vbert_v6}进行了转写，它是一个针对乌克兰语、俄语和英语、以CTC \citep{graves2006ctc}训练的Wav2Vec2-BERT \citep{chung2021w2vbert}模型，采用贪心解码。
+文本和转写在转为小写并去除标点和撇号后进行比较；转写中的数字被拼写为文字。
+我们计算CER，即两者之间的Levenshtein距离\citep{levenshtein1966}除以文本长度，并根据对齐结果计算转写开头和结尾缺失的文本字母数。
+
+如果一条语句在两份转写上的CER都超过0.25，或者任一转写的某一端缺失五个或更多字母，则将其删除。
+第一条规则删除与文本不匹配的录音（191条语句，例如\uk{Ха, ха, ха! — засміялася вона}中的笑声在音频中并不存在）；要求两份转写都不通过，可以保留那些因单次转写错误而导致CER偏高的语句。
+第二条规则删除在原始发布中被截断的录音（52条语句）；在这些情况下，ASR转写通常在一个词的中间结束。
+处理并未降低识别效果：在全部23,983条语句上，处理前的平均CER为0.0194，处理后为0.0188。有12条语句仅在处理后出现了某一端的字母缺失；其中大多数的原始录音本已被截断，缺失五个或更多字母的语句已被第二条规则删除。
+表\ref{tab:cleaning}和图\ref{fig:cleaning}总结了清洗的效果。
+被删除语句的列表及删除原因随语料库一同发布。
+
+\begin{table}[t]
+\centering\small
+\caption{按说话人和原因统计的被删除语句。}
+\label{tab:cleaning}
+\begin{tabular}{lrrrr}
+\toprule
+说话人 & 不匹配 & 截断 & 立体声 & 合计 \\
+\midrule
+kateryna & 47 & 2 & -- & 49 \\
+lada     & 29 & 3 & -- & 32 \\
+mykyta   & 31 & 31 & 2 & 64 \\
+oleksa   & 67 & 11 & -- & 78 \\
+tetiana  & 17 & 5 & -- & 22 \\
+\midrule
+合计    & 191 & 52 & 2 & 245 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cleaning.pdf}
+\caption{各说话人在原始发布版本中（共37.4~h）、静音裁剪后（24.6~h）以及基于ASR的过滤后（24.5~h）的小时数。}
+\label{fig:cleaning}
+\end{figure}
+
+\subsection{数据划分}
+
+五位说话人朗读的句子大部分相同：语料库包含9,420个不同的句子，其中1,635个由一位说话人朗读，3,328个由两位朗读，3,118个由三位朗读，1,181个由四位朗读，158个由全部五位朗读。
+因此，若对每位说话人单独划分，就会把一位说话人测试集中的句子放入另一位说话人的训练集。
+我们以小写字母形式标识每个句子，并通过哈希将其分配到某个划分：5\%分配给测试集，5\%分配给验证集，90\%分配给训练集。
+该分配对所有说话人都相同，因此测试集或验证集中的任何句子都不会出现在任何训练集中，并且每位说话人在两个留出集中各获得其语句的4.8--5.7\%。
+这种重叠也使语料库部分成为平行语料，可用于在相同文本上比较不同说话人。
+
+\subsection{格式}
+
+语料库以Parquet文件形式分发，每位说话人和每个划分各一个文件，音频内嵌其中，可以用Hugging Face \texttt{datasets}库加载。
+每条语句包含字段\texttt{audio}（Opus字节和原始文件名）、\texttt{text}、\texttt{text\_stressed}、\texttt{text\_itn}、\texttt{text\_original}、\texttt{duration}、\texttt{asr\_text}和\texttt{cer}。
+
+\section{语料库统计}
+\label{sec:stats}
+
+表\ref{tab:stats}给出了各说话人的语料规模，图\ref{fig:hours}给出了其在各划分中的分布。
+语句较短：平均3.7~s、7个词，最长10.6~s、18个词（图\ref{fig:duration}）。
+词表在167,440个词中包含14,811个不同的词形。
+
+\begin{table*}[t]
+\centering\small
+\caption{清洗后的OpenTTS-UK。时长以秒为单位；词数在规范化文本上统计。}
+\label{tab:stats}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+\multirow{2}{*}{说话人} & \multicolumn{3}{c}{语句} & \multirow{2}{*}{小时} & \multicolumn{3}{c}{时长，s} & \multicolumn{3}{c}{词} \\
+\cmidrule(lr){2-4}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+ & 训练 & 验证 & 测试 & & 平均 & 最小 & 最大 & 总数 & 平均 & 不同词 \\
+\midrule
+kateryna & 1,554 & 100 & 100 & 1.88 & 3.85 & 0.98 & 8.45 & 12,488 & 7.1 & 4,555 \\
+lada     & 6,205 & 383 & 342 & 5.88 & 3.05 & 0.93 & 6.30 & 48,247 & 7.0 & 11,175 \\
+mykyta   & 5,717 & 330 & 325 & 7.69 & 4.35 & 1.14 & 10.64 & 44,404 & 7.0 & 10,755 \\
+oleksa   & 3,126 & 183 & 168 & 3.90 & 4.04 & 1.04 & 9.47 & 24,885 & 7.2 & 7,478 \\
+tetiana  & 4,664 & 278 & 263 & 5.11 & 3.53 & 0.98 & 8.22 & 37,416 & 7.2 & 9,932 \\
+\midrule
+总计    & 21,266 & 1,274 & 1,198 & 24.45 & 3.71 & 0.93 & 10.64 & 167,440 & 7.1 & 14,811 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/hours.pdf}
+\caption{各说话人和各划分的语音小时数；每个条形的总长度标注在其末端。}
+\label{fig:hours}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/duration.pdf}
+\caption{裁剪后各说话人的语句时长分布（以0.25~s为区间）；每端保留0.15~s的静音。竖线：中位数。}
+\label{fig:duration}
+\end{figure}
+
+\paragraph{语速。}
+我们将语速定义为音素数（第\ref{sec:phonetic}节）除以时长（图\ref{fig:rate}）。中位数从7.7音素/s（mykyta）到10.7音素/s（lada）不等。
+由于时长包含每端0.15~s的静音，短语句的语速会被略微低估。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/speaking_rate.pdf}
+\caption{各说话人的语速：ipa-uk音素数除以语句时长。箱体：四分位数；线和标签：中位数；须线：1.5倍IQR；未绘制离群值。}
+\label{fig:rate}
+\end{figure}
+
+\paragraph{基频。}
+使用WORLD \citep{morise2016world}的DIO和StoneMask算法为每条语句提取F0（10~ms帧，搜索范围60--500~Hz）。
+图\ref{fig:f0}显示了其在浊音帧上的分布；中位数分别为188~Hz（kateryna）、289~Hz（lada）、114~Hz（mykyta）、121~Hz（oleksa）和189~Hz（tetiana）。
+kateryna的低频尾部约为其中位数的一半，部分来自短语末尾的嘎裂声，部分来自倍频错误；在一个语句样本上，WORLD的Harvest算法给出了相同的中位数和类似的尾部。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/f0.pdf}
+\caption{各说话人在10~ms浊音帧上的F0分布（WORLD DIO + StoneMask，对数刻度）。竖线：中位数。}
+\label{fig:f0}
+\end{figure}
+
+\paragraph{文本与音频的一致性。}
+图\ref{fig:cer}显示了发布音频的ASR转写的CER。
+对于60--75\%的语句，转写与文本完全相同；对于89--94\%的语句，CER至多为0.05。
+在人工检查的语句中，其余差异主要来自ASR模型（旧式拼写、\uk{Д'Артаньян}等外国人名、简短的感叹词），而不是录音本身。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cer.pdf}
+\caption{w2v-bert-v6转写相对于文本的CER（忽略大小写、标点和撇号），按说话人统计的语句占比；标签给出CER~=~0的占比。}
+\label{fig:cer}
+\end{figure}
+
+\section{音素覆盖}
+\label{sec:phonetic}
+
+音素转写由ipa-uk \citep{ipa_uk}从带重音文本中获得，它是乌克兰语维基词典发音模块的移植版本。
+它对逆同化（例如\uk{щастя} \ipa{ʃt͡ʃɐsʲtʲɐ}）、非重读元音弱化、\uk{в}的音位变体（\ipa{ʋ}、\ipa{w}、\ipa{ʍ}）、非成节的\ipa{i̯}和\ipa{u̯}以及长辅音进行建模。
+语料库共包含83种类型的797,498个音素（图\ref{fig:phonemes}）。
+
+所有元音和普通辅音都出现了数千次。
+最罕见的音是塞擦音\ipa{d͡zʲ}（158）、\ipa{d͡z}（259）和\ipa{d͡ʒʲ}（17）、\ipa{fʲ}（167）以及大多数长辅音。
+最罕见的七种类型（出现2--4次）是长辅音和一个虚假音素；其中一些来自源文本中不寻常的拼写（拼写错误\uk{троьх}产生了\ipa{ɔʲ}，方言形式\uk{куппанія}产生了\ipa{pː}）。
+
+图\ref{fig:matrix}显示了词内哪些相邻音素对会出现。
+在7,055个可能的音素对中出现了1,486个；其余许多在乌克兰语中不可能出现，例如两个连续的长辅音。
+不同说话人之间的覆盖情况差异很大（表\ref{tab:coverage}）：在整个语料库中出现十次或以上的音素对中，有238个在kateryna中出现少于三次，在oleksa中为112个，而在lada中仅为17个。
+
+\begin{table}[t]
+\centering\small
+\caption{各说话人的音素对覆盖情况。“罕见”：在语料库中出现$\geq$10次、但在该说话人中出现$<$3次的音素对。}
+\label{tab:coverage}
+\begin{tabular}{lrrr}
+\toprule
+说话人 & 出现的音素对 & 出现$\geq$10次的音素对 & 罕见 \\
+\midrule
+kateryna & 1,208 & 660 & 238 \\
+lada     & 1,415 & 920 & 17 \\
+mykyta   & 1,404 & 908 & 35 \\
+oleksa   & 1,319 & 808 & 112 \\
+tetiana  & 1,404 & 877 & 49 \\
+\midrule
+全部      & 1,486 & 1,174 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth,height=0.4\textheight,keepaspectratio]{figures/phonemes.pdf}
+\caption{语料库中83个音素的频率（共797,498个音素；在带重音文本上使用ipa-uk），按频率从高到低排列，对数刻度。}
+\label{fig:phonemes}
+\end{figure*}
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/phoneme_matrix.pdf}
+\caption{所有说话人的词内相邻音素对：在7,055个可能的音素对中出现了1,486个。
+行：音素，列：后接音素；\#表示词边界；线条分隔词边界、元音和辅音；灰色单元格表示未出现。音素由ipa-uk在带重音文本上生成。}
+\label{fig:matrix}
+\end{figure*}
+
+\section{语音合成实验}
+\label{sec:experiments}
+
+\input{tab_tts}
+
+测试集可作为乌克兰语TTS的基准。我们用它评测六个支持乌克兰语的公开发布系统：五个零样本声音克隆模型，以及一组在本语料库录音上训练的说话人相关模型。本文没有为此训练任何模型。每个系统的音频样例与相同句子的真实录音并列提供，见\url{https://egorsmkv.github.io/opentts-paper/}。
+
+\subsection{系统}
+\textbf{mova-tts} \citep{mova_tts}即NeuTTS Air \citep{neutts_air}，一个基于Qwen的0.7B编解码器语言模型，在约1,460小时的乌克兰语语音上进行了全量微调。它根据自身前端（数字文字化、自动重音模型和ipa-uk）生成的IPA，以自回归方式生成NeuCodec token。我们通过mova-tts软件包（0.2.3版）使用Q8\_0 GGUF权重。
+\textbf{OmniVoice + 乌克兰语LoRA} \citep{omnivoice,omnivoice_lora_uk}即OmniVoice模型，这是一个以Qwen3-0.6B为骨干的非自回归模型，通过迭代掩码预测（32步）生成音频token，并配有一个在约350小时带重音标记的乌克兰语语音上训练的LoRA适配器\citep{hu2022lora}。输入为语料库的带重音文本。
+\textbf{HolosTTS} \citep{holos_tts}是一个24~kHz的小型非自回归乌克兰语模型，它读取IPA音素，并用其声音编码器从一条录音计算出的256维向量来表示一个音色。我们使用其演示程序的前端：由ukrainian-word-stress标注重音，由ipa-uk \citep{ipa_uk}生成音素，输入为语料库的普通文本（软件包holos-tts~0.3，PyTorch）。
+\textbf{Higgs Audio v3} \citep{higgs_audio_v3}是一个以Qwen3为骨干的多语言4B编解码器语言模型，以每秒25帧生成8个码本的音频token；乌克兰语是其支持的102种语言之一。我们通过transformers移植版\citep{higgs_transformers}以bfloat16使用未经修改的权重，温度为0.7，top-p为0.95，输入为普通文本。
+\textbf{VoXtream3} \citep{voxtream3}是一个支持80种语言的全流式多语言模型，它根据音素预测Mimi编解码器帧，在读到文本的前几个词后即开始发声，并可在单个CPU核心上实时运行；乌克兰语文本由espeak-ng转换为音素，音色由说话人嵌入和提示音频的编解码器帧给出。我们使用voxtream~0.3.0软件包及其默认生成器配置（温度0.9，top-k为50，top-p为0.9），在GPU上运行，输入为普通文本。
+
+五个模型都从一条参考录音中克隆声音；除HolosTTS和VoXtream3外，其余模型都同时获得参考录音的转写，HolosTTS和VoXtream3只需要音频。对于lada、mykyta、oleksa和tetiana，我们使用mova-tts自带预设的参考录音，它们来自本语料库的训练集和验证集；对于没有预设的kateryna，则使用第一条时长为4--8~s且CER为0的训练语句。所有系统对每位说话人使用相同的参考录音。每个测试句子使用固定随机种子合成一次，并关闭mova-tts的水印。
+
+\paragraph{说话人相关模型。}
+有些系统是在本语料库的录音上训练的，训练时本文的数据划分尚不存在，因此其训练数据包含测试句子。所以，它们的得分只能作为对已见句子进行说话人相关合成的参考，而不是留出集评测。
+\textbf{GrainSpeech音色} \citep{grainspeech_uk}为mykyta、oleksa和tetiana每位说话人各提供一个模型：一个267k参数的GrainSpeech声学模型\citep{liang2026grainspeech}，它是EfficientSpeech \citep{atienza2023efficientspeech}的衍生模型，由Serhiy语料库\citep{serhiy_stressed}上的模型微调而来，并配有在该说话人上微调的HiFi-GAN声码器\citep{kong2020hifigan}，采样率为22.05~kHz。这些模型读取带重音的音子；由于没有公开的前端，我们从其训练数据\citep{opentts_stressed}中获取音子，这些音子由对录音进行强制对齐得到，并包含其中检测到的停顿。因此，模型接收的是理想（oracle）音子和停顿位置。我们的测试语句中有95\%位于这些音色的训练集中；三位说话人的756条测试语句中有3条不在其数据中，因而被跳过。
+这些小模型可以在低功耗设备上离线运行：同一作者开发的应用TalkToMe \citep{talktome}在M5Stack Cardputer Zero（一款ARM64手持设备）以及Linux和macOS主机上将它们用作乌克兰语音色。
+
+\subsection{评测}
+每个克隆模型合成全部1,198条测试语句，GrainSpeech音色合成其三位说话人可用的753条测试语句；每条合成语音都与相同句子的真实录音进行比较。我们只报告自动指标：
+\begin{itemize}\setlength\itemsep{0pt}
+  \item \textbf{UTMOS}：在1--5分量表上预测的自然度，采用UTMOS22 strong learner \citep{saeki2022utmos}，并给出95\%置信区间；
+  \item \textbf{CER}：w2v-bert-v6转写相对于文本的字符错误率，按第\ref{sec:corpus}节的方式规范化并在所有语句上汇总，以及CER超过10\%的语句占比，用于统计失败的合成结果（跳词、重复词或含混不清的词）；
+  \item \textbf{SIM}：合成语音与相同句子的真实录音之间WavLM-base-plus-sv \citep{chen2022wavlm} x-vector的余弦相似度。
+\end{itemize}
+对于SIM，同一说话人的两条真实录音平均达到0.944，而本语料库中两位不同说话人的录音为0.657。
+
+\subsection{结果}
+表\ref{tab:tts}给出了结果。
+在克隆模型中，配备乌克兰语LoRA的OmniVoice可懂度最高、鲁棒性最强：其CER为0.83\%，在0.4\%的句子上失败，相比之下Higgs Audio v3为1.02\%和1.5\%，HolosTTS为1.22\%和2.3\%，VoXtream3为1.65\%和2.8\%，mova-tts为2.28\%和5.1\%。HolosTTS的预测自然度最高，UTMOS为3.96，紧随其后的是Higgs Audio v3（3.94），然后是OmniVoice（3.77）、VoXtream3（3.68）和mova-tts（3.33）；它也是迄今为止速度最快的：在一块GPU上约三分钟即合成了1,198个句子。然而，它的说话人相似度最低（0.933，其他模型为0.948--0.959），这与其仅用单个256维向量表示音色相符。
+Higgs Audio v3是最均衡的：它在UTMOS、CER和失败率上排名第二，在SIM（0.953）上也排名第二，并保持了说话人的语速（时长中位数为录音的95--110\%），但每句约需3.5~s，是速度最慢的。
+VoXtream3达到了相同的SIM（0.953），也保持了语速（总体为98\%），但在UTMOS（3.68）、CER（1.65\%）和失败率（2.8\%）上均排名第四，仅领先于mova-tts；它在一块共享GPU上每句约需1~s。
+OmniVoice、HolosTTS和Higgs Audio v3的UTMOS在每位说话人上都高于真实录音（3.59），这在合成语音中很常见，因为合成语音比人类录音更干净、更均匀。
+这三个模型的CER也接近或低于录音的CER：合成语音严格遵循文本且易于识别，而朗读者偶尔会偏离文本。因此，CER衡量的是可懂度，而不是对声音的忠实度。
+SIM是在与参考录音相同的句子上测量的，因此会因共享内容而偏高；达到同一说话人两条录音水平（0.944）的值只能说明系统保持了说话人特征，而不能说明哪个系统更接近。
+
+lada在每个克隆模型上的UTMOS都最低，在真实录音中也是如此（2.98）；它也是语速最快、音调最高的音色（第\ref{sec:stats}节）。VoXtream3和mova-tts的得分仍低于她的录音（分别为2.91和2.52），mova-tts在oleksa上失败最多（7.7\%的句子），VoXtream3也是如此（5.4\%）。
+kateryna是数据量最少的说话人，但在OmniVoice、Higgs Audio v3、VoXtream3和mova-tts上并未受其规模影响，而HolosTTS在其8\%的句子上失败。HolosTTS合成男声时的语速也比说话人本人更快：其合成语音的时长中位数为录音的84\%（mykyta）和87\%（oleksa）。
+
+在这些录音上训练的GrainSpeech音色，在其三位说话人的句子上UTMOS为3.43，CER为2.01\%，而相同句子的录音分别为3.86和1.25\%，尽管它们在训练中见过其中95\%的句子，并且接收了录音的音子和停顿。它们的SIM（0.968）是表中最高的，这对于说话人本人的模型而言在意料之中。因此，这类小模型在自然度和可懂度上仍明显低于真实录音和大型零样本模型。
+
+克隆模型之间的比较有三点需要注意。各系统接收的文本不同：OmniVoice获得语料库的重音（第\ref{sec:corpus}节标注器检查之前的版本），HolosTTS获得词典模型给出的重音，VoXtream3获得espeak-ng给出的重音，而mova-tts和Higgs Audio v3自行预测重音，因此CER差距的一部分可能来自重音预测。
+没有任何模型卡详细列出其训练数据，而本语料库的音色是公开可得的，因此测试句子可能在训练中出现过。最后，UTMOS是在英语听力测试上训练的预测器；需要由母语者参与的听力测试来确认这一排名。
+
+
+\section{局限性与未来工作}
+\label{sec:limitations}
+
+\paragraph{没有数字、拉丁字母或缩写。}
+规范化文本只包含西里尔字母、撇号和基本标点。
+在其上训练的模型没有见过数字、拉丁字母或缩写，因此其输入必须被规范化为口语形式。书面形式仅覆盖283条含简单数字、时间和单位的语句。
+
+\paragraph{语句较短。}
+最长10.6~s、18个词；较长的输入在推理时应切分为句子。
+
+\paragraph{领域与拼写。}
+语料库为朗读的文学作品，包含大量对话；新闻、技术和对话类文本属于领域外。
+一些书籍保留了旧式或加利西亚拼写（\uk{се}、\uk{иншими}、\uk{ґімназія}），并且仍残留少量拼写错误。
+
+\paragraph{数据量较少的说话人。}
+kateryna（1.9~h）和oleksa（3.9~h）覆盖的音素对较少，最好与其他说话人一起训练。
+
+\paragraph{自动检查。}
+不匹配是通过ASR模型发现的；模型与文本共有的错误以及低于CER阈值的不匹配可能仍然存在。3.2\%的多音节词没有重音标记，另有约1,650个被重音标注器质疑的标记（主要是同形异义词、人名和方言形式）尚未经过审核。
+
+未来的工作包括：人工检查测试集转写，开展由母语者参与的听力测试以校准自动评分，消解有歧义的重音，录制包含数字、缩写和拉丁字母的文本，以及增加更多说话人。
+
+\section{可用性与许可}
+
+语料库可在\url{https://huggingface.co/datasets/Yehor/opentts-uk} \citep{opentts_uk}获取，同时提供处理脚本、被删除语句列表、重音修正列表以及本文的图表。项目页面\url{https://egorsmkv.github.io/opentts-paper/}提供了本文、所评测系统的音频样例以及基于本语料库构建的模型的链接。
+该语料库的早期版本已被用于构建衍生资源：为每条语句计算的Audiobox Aesthetics分数\citep{opentts_aesthetics}，以及三个音色带有经过审核的重音和IPA转写的版本\citep{opentts_stressed}。
+许可证沿用源音色的许可（表\ref{tab:speakers}）：lada、mykyta、oleksa和tetiana以Apache~2.0发布；kateryna以CC BY-NC发布，商业使用需与该配音员协商。
+处理代码依赖于开放许可的工具：w2v-bert-v6（Apache~2.0）、ipa-uk（MIT）、ukrainian-itn（MIT）以及naholos标注器（Apache~2.0，代码为MIT）。
+
+\section{结论}
+\label{sec:conclusion}
+
+我们提出了OpenTTS-UK，一个经过清洗的五说话人乌克兰语TTS语料库，共24.45小时，采样率为48~kHz。
+文本规范化去除了源书籍的排版，同时保持了重音标注的对齐，重音标注器修正或补全了约7,000个重音标记；
+静音裁剪去除了三分之一的原始音频，几乎全部是静音；基于ASR的过滤删除了245条不匹配或被截断的语句；所有说话人共享的按句子互不重叠的划分使测试集可用于多说话人模型。
+每条语句都附有带重音的文本、书面形式、原始文本、ASR转写及其CER。
+在其测试集上，配备乌克兰语LoRA的OmniVoice是所评测克隆模型中可懂度最高、鲁棒性最强的，HolosTTS按UTMOS衡量最自然，Higgs Audio v3在每项指标上都紧随这两者之后，三者的UTMOS均高于真实录音，而在本语料库上训练的小型说话人相关模型仍低于它们；由母语者参与的听力测试仍有待未来开展。
+
+\section*{致谢}
+我们感谢录制并发布这些音色的配音员，以及ipa-uk、ukrainian-itn、w2v-bert-v6和naholos的作者。
+
+{\small\raggedright
+\setlength{\bibsep}{2pt plus 1pt}
+\bibliographystyle{plainnat}
+\bibliography{references}}
+
+\end{document}
