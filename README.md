@@ -8,7 +8,8 @@
 [Institute of Information Technologies and Systems of the National Academy of Sciences of Ukraine](https://iits.org.ua/)
 
 This repository hosts the website of the paper, with audio samples, benchmark results and figures, in
-[English](https://egorsmkv.github.io/opentts-paper/) and [Ukrainian](https://egorsmkv.github.io/opentts-paper/uk/).
+[English](https://egorsmkv.github.io/opentts-paper/), [Ukrainian](https://egorsmkv.github.io/opentts-paper/uk/),
+[German](https://egorsmkv.github.io/opentts-paper/de/) and [French](https://egorsmkv.github.io/opentts-paper/fr/).
 
 ## About
 
@@ -46,7 +47,7 @@ print(row["text"], row["text_stressed"])
 
 | Path | Contents |
 |---|---|
-| `index.html`, `uk/index.html` | English and Ukrainian pages |
+| `index.html`, `uk/`, `de/`, `fr/` | English, Ukrainian, German and French pages |
 | `opentts-uk.pdf` | the paper |
 | `samples/<system>/<id>.mp3` | audio samples: recordings (`gt`) and synthesis of each system |
 | `figures/` | corpus statistics |
