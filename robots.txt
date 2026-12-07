@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://egorsmkv.github.io/opentts-paper/sitemap.xml
