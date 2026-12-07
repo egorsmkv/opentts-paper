@@ -13,14 +13,16 @@
   slider.querySelector('.next').onclick = () => go(i + 1);
   thumbs.forEach((t, n) => t.onclick = () => go(n));
   slider.addEventListener('keydown', ev => {
-    if (ev.key === 'ArrowLeft') go(i - 1); else if (ev.key === 'ArrowRight') go(i + 1);
+    const f = document.dir === 'rtl' ? -1 : 1;  // visual direction: in RTL the next figure is to the left
+    if (ev.key === 'ArrowLeft') go(i - f); else if (ev.key === 'ArrowRight') go(i + f);
   });
   let x0 = null;
   slider.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX; }, {passive: true});
   slider.addEventListener('touchend', ev => {
     if (x0 === null) return;
     const dx = ev.changedTouches[0].clientX - x0; x0 = null;
-    if (Math.abs(dx) > 40) go(dx < 0 ? i + 1 : i - 1);
+    const f = document.dir === 'rtl' ? -1 : 1;
+    if (Math.abs(dx) > 40) go(dx < 0 ? i + f : i - f);
   });
   const lb = document.getElementById('lightbox'), view = lb.querySelector('.lb-view'), img = view.querySelector('img');
   const open = n => {
@@ -43,7 +45,8 @@
   lb.querySelector('.lb-close').onclick = () => lb.close();
   lb.addEventListener('keydown', ev => {
     if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
-      go(i + (ev.key === 'ArrowRight' ? 1 : -1)); open(i);
+      const f = document.dir === 'rtl' ? -1 : 1;
+      go(i + (ev.key === 'ArrowRight' ? f : -f)); open(i);
     }
   });
   view.addEventListener('click', ev => { if (ev.target === view) lb.close(); });

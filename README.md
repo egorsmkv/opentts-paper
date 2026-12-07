@@ -9,7 +9,8 @@
 
 This repository hosts the website of the paper, with audio samples, benchmark results and figures, in
 [English](https://egorsmkv.github.io/opentts-paper/), [Ukrainian](https://egorsmkv.github.io/opentts-paper/uk/),
-[German](https://egorsmkv.github.io/opentts-paper/de/) and [French](https://egorsmkv.github.io/opentts-paper/fr/).
+[German](https://egorsmkv.github.io/opentts-paper/de/), [French](https://egorsmkv.github.io/opentts-paper/fr/) and
+[Arabic](https://egorsmkv.github.io/opentts-paper/ar/) (right-to-left).
 
 ## About
 
@@ -47,7 +48,7 @@ print(row["text"], row["text_stressed"])
 
 | Path | Contents |
 |---|---|
-| `index.html`, `uk/`, `de/`, `fr/` | English, Ukrainian, German and French pages |
+| `index.html`, `uk/`, `de/`, `fr/`, `ar/` | English, Ukrainian, German, French and Arabic (RTL) pages |
 | `opentts-uk.pdf` | the paper |
 | `samples/<system>/<id>.mp3` | audio samples: recordings (`gt`) and synthesis of each system |
 | `figures/` | corpus statistics |
