@@ -93,7 +93,7 @@ Kolekcja ta nie nadawała się jednak do użycia jako korpus treningowy i~ewalua
 \begin{itemize}\setlength\itemsep{0pt}
   \item teksty zachowują typografię książek: 45\,\% z~nich zaczyna się od myślnika dialogowego, a~wtrącenia
         narratora są wydzielone myślnikami, których się nie odczytuje;
-  \item 32--45\,\% nagrań czterech głosów stanowi cisza na początku i~końcu plików;
+  \item 32--45\,\% materiału dźwiękowego czterech głosów stanowi cisza na początku i~końcu plików;
   \item mediana głośności poszczególnych głosów waha się od $-37$ do $-20$~LUFS;
   \item niektóre nagrania są ucięte lub nie odpowiadają swojemu tekstowi;
   \item nie było zbiorów walidacyjnych ani testowych, a~te same zdania czyta kilku mówców.
@@ -132,7 +132,7 @@ dokładna transkrypcja.
 CSS10 \citep{park2019css10} i~zbiór M-AILABS \citep{mailabs2019} rozszerzyły ten format na inne języki,
 wykorzystując nagrania audiobooków.
 KazakhTTS \citep{mussakhojayeva2021kazakhtts} i~KazakhTTS2 \citep{mussakhojayeva2022kazakhtts2} pokazują, jak
-buduje się i~dokumentuje dedykowany korpus dla języka o~mniejszych zasobach; wzorujemy się na strukturze
+buduje się i~dokumentuje korpus przeznaczony specjalnie dla języka o~mniejszych zasobach; wzorujemy się na strukturze
 drugiego z~nich.
 
 \paragraph{Architektury TTS i~zapotrzebowanie na dane.}
@@ -600,7 +600,7 @@ z~oznaczeniem akcentu; ponieważ nie opublikowano modułu przetwarzania wstępne
 treningowych \citep{opentts_stressed}, uzyskanych przez wymuszone dopasowanie (\emph{forced alignment}) nagrań
 i~zawierających wykryte w~nich pauzy. Model otrzymuje więc fony i~pozycje pauz z~wyroczni (\emph{oracle}).
 Do zbioru treningowego tych głosów należy 95\,\% naszych wypowiedzi testowych; 3 spośród 756 wypowiedzi
-testowych tych trzech mówców nie ma w~ich danych i~zostały pominięte.
+testowych tych trzech mówców brakuje w~ich danych, więc je pominięto.
 Te małe modele działają offline na urządzeniach o~niskim poborze mocy: TalkToMe \citep{talktome}, aplikacja
 tego samego autora, używa ich jako głosów ukraińskich na M5Stack Cardputer Zero, przenośnym urządzeniu ARM64,
 a~także na komputerach z~systemami Linux i~macOS.
