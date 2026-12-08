@@ -699,6 +699,33 @@ derlemin vurgusundan kaynaklanmaz. OmniVoice'un kendisi vurguyla pek değişmez:
 sürümün işaretleri kullanılır; etiketleyici denetiminden önceki işaretlerle (Bölüm~\ref{sec:corpus}; 314 test
 cümlesi farklıdır) yapılan bir çalıştırma aynı UTMOS ve SIM değerlerini ve \%0,83'lük bir CER verir.
 
+\paragraph{Diğer kalite ölçüleri.}
+UTMOS sıralamasının tek bir tahminciye bağlı olup olmadığını görmek için Tablo~\ref{tab:quality}, referans
+gerektirmeyen iki tahminci daha ekler: UTMOSv2 \citep{baba2024utmosv2} ve Audiobox Aesthetics
+\citep{tjandra2025aesthetics} (üretim kalitesi PQ ve içerikten alınan keyif CE, 1--10 ölçeğinde). Ayrıca
+gerçek kayıtlara göre iki ölçü ekler: aynı cümlenin kaydına göre, dinamik zaman bükmesinden (\emph{dynamic time
+warping}) sonra WORLD \citep{morise2016world} spektral zarfının enerji terimi hariç 24 mel-kepstral katsayısı
+üzerinde hesaplanan mel-kepstral bozulma (MCD) \citep{kubichek1993mcd} ve EnCodec \citep{defossez2023encodec}
+gömmelerinde tüm sentezler ile tüm kayıtlar arasındaki, sonsuz bir örnekleme ekstrapole edilmiş Fréchet ses
+uzaklığı \citep{kilgour2019fad} (FAD$_\infty$) \citep{gui2024fadtk}.
+Üç tahminci birbiriyle uyumludur: yedi sistem genelinde UTMOS22'nin sıra korelasyonu UTMOSv2 ile 0,93, hem PQ
+hem de CE ile 0,86'dır. Üçü de HolosTTS, Higgs Audio v3 ve OmniVoice'u kayıtların üzerine (her iki bootstrap
+şemasında da anlamlı; HolosTTS'nin PQ'daki farkı ise yalnızca cümleler üzerinden anlamlıdır), mova-tts'yi
+ise en alta yerleştirir ve üçü de kayıtlar arasında en düşük puanı lada'ya verir. Yalnızca HolosTTS ile Higgs
+Audio v3 yer değiştirir: UTMOSv2, PQ ve CE'de Higgs Audio v3 öndedir ve ikisi arasındaki fark yalnızca
+cümleler üzerinden anlamlıdır. Bu tahminciler de çoğunlukla başka dillerde eğitilmiştir ve kayıtlara sentezden
+düşük puan verir; dolayısıyla uyumları bir dinleme testinin yerini tutmaz.
+Kayıtlara göre ölçüler tahmincilerle kısmen çelişir. MCD'ye göre kayıtlara en yakın sistem HolosTTS, en uzak
+sistem FireRedTTS3'tür (altı klonlama modeli üzerinden UTMOS22 ile sıra korelasyonu $-0{,}89$). FAD, OmniVoice
+ve Higgs Audio v3'ü en yakına, VoXtream3 ve mova-tts'yi en uzağa koyar ve konuşmacılar arasında büyük farklar
+gösterir; kayıtların iki yarısı arasında 0,1'e ulaşır. Ekstrapolasyon cümleler üzerinden değil çerçeveler
+üzerinden yapıldığından FAD'nin belirsizliği, değerlerinin düşündürdüğünden daha büyüktür. Konuşmacıya bağımlı
+modeller MCD'ye göre en yakın olanlardır (GrainSpeech için 5,83~dB, Ukrainian TTS için 5,68~dB), ancak her
+tahmincide en düşük, FAD'ye göre de en uzak olanlardır (39,5 ve 80,4): bir cümlenin tek bir okunuşuna yakınlık,
+kaliteyle aynı şey değildir. Aynı nedenle sistemleri perde eğrisine göre sıralamıyoruz: hizalamadan sonra her
+klonlama modelinin F0'ı kaydınkinden 355--428 sentlik bir RMSE ile sapar (en düşük mova-tts'de); bu da
+hatalardan çok, bir cümlenin tonlanabileceği pek çok farklı yolu yansıtır.
+
 \begin{table*}[t]
 \centering
 \caption{1\,198 test cümlesinde ölçütlerin gürbüzlüğü: w2v-bert-v6 ve Parakeet TDT 0.6B v3 ile CER ve
@@ -719,6 +746,30 @@ Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
 VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
 FireRedTTS3     & 1.33 & 1.32 & 1.9 & 2.1 & 0.954 & 0.963 \\
 mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{1\,198 test cümlesinde diğer kalite ölçüleri: referanssız üç tahminci (1--5 ölçeğinde UTMOS22 ve
+UTMOSv2; 1--10 ölçeğinde Audiobox Aesthetics üretim kalitesi PQ ve içerikten alınan keyif CE), aynı cümlenin
+kaydına göre MCD ve tüm kayıtlara göre FAD$_\infty$ (EnCodec gömmeleri; kayıtların iki yarısı arasında 0,1'e
+ulaşır). Cümleler üzerinden \%95 güven aralıkları tahminciler için en fazla $\pm$0,02, MCD için en fazla
+$\pm$0,03~dB'dir. En iyi klonlama modeli kalın yazılmıştır.}
+\label{tab:quality}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Sistem & UTMOS22 & UTMOSv2 & PQ & CE & MCD (dB) $\downarrow$ & FAD$_\infty$ $\downarrow$ \\
+\midrule
+Kayıtlar        & 3.59 & 2.81 & 7.55 & 5.57 & ---  & ---  \\
+OmniVoice       & 3.77 & 2.98 & 7.67 & 5.69 & 6.83 & \textbf{4.1} \\
+HolosTTS        & \textbf{3.96} & 3.03 & 7.65 & 5.76 & \textbf{6.65} & 7.2 \\
+Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 4.4 \\
+VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
+FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
+mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -751,8 +802,9 @@ verilmesi CER'lerini düşürmez (yukarıdaki \emph{Vurgu girdisi} paragrafı); 
 girdisi meselesi değildir.
 Hiçbir model kartı eğitim verilerini ayrıntılı olarak listelemez ve bu derlemin sesleri açıkça erişilebilir
 olduğundan test cümleleri eğitimde görülmüş olabilir. Son olarak UTMOS, İngilizce dinleme testleriyle
-eğitilmiş bir tahmincidir; sıralamayı doğrulamak için ana dili Ukraynaca olan dinleyicilerle bir dinleme testi
-gereklidir.
+eğitilmiş bir tahmincidir; UTMOSv2 ve Audiobox Aesthetics benzer bir sıralama verir (yukarıdaki \emph{Diğer
+kalite ölçüleri} paragrafı), ancak onlar da çoğunlukla başka dillerde eğitilmiştir ve sıralamayı doğrulamak için
+ana dili Ukraynaca olan dinleyicilerle bir dinleme testi gereklidir.
 
 
 \section{Sınırlılıklar ve Gelecek Çalışmalar}

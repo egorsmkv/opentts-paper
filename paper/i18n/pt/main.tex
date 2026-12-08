@@ -704,6 +704,35 @@ acentuação: a avaliação usa as marcas da versão publicada, e uma execução
 verificação com o etiquetador (secção~\ref{sec:corpus}; diferem 314~frases de teste) dá os mesmos UTMOS e SIM
 e um CER de 0,83\,\%.
 
+\paragraph{Outras medidas de qualidade.}
+Para verificar se a ordenação por UTMOS depende de um único preditor, a tabela~\ref{tab:quality} acrescenta
+outros dois preditores que não precisam de referência, o UTMOSv2 \citep{baba2024utmosv2} e o Audiobox
+Aesthetics \citep{tjandra2025aesthetics} (qualidade de produção PQ e fruição do conteúdo CE, numa escala de
+1 a~10), e duas medidas face às gravações reais: a distorção mel-cepstral (MCD) \citep{kubichek1993mcd} face à
+gravação da mesma frase após alinhamento temporal dinâmico, calculada sobre 24~coeficientes mel-cepstrais do
+envelope espectral do WORLD \citep{morise2016world} sem o termo de energia, e a distância de áudio de Fréchet
+\citep{kilgour2019fad} entre todas as sínteses e todas as gravações em representações vetoriais do EnCodec
+\citep{defossez2023encodec}, extrapolada para uma amostra infinita (FAD$_\infty$) \citep{gui2024fadtk}.
+Os três preditores concordam: sobre os sete sistemas, a correlação de postos do UTMOS22 é de 0,93 com o
+UTMOSv2 e de 0,86 tanto com a PQ como com a CE. Os três colocam o HolosTTS, o Higgs Audio v3 e o OmniVoice
+acima das gravações (de forma significativa em ambos os esquemas de \emph{bootstrap}, exceto o HolosTTS na PQ,
+que só é significativo sobre as frases) e o mova-tts em último lugar, e os três dão a lada a pontuação mais
+baixa entre as gravações. Só o HolosTTS e o Higgs Audio v3 trocam de posição: o Higgs Audio v3 lidera em
+UTMOSv2, PQ e CE, e a diferença entre os dois só é significativa sobre as frases. Também estes preditores foram
+treinados sobretudo com outras línguas e pontuam as gravações abaixo da síntese, pelo que a sua concordância
+não substitui um teste de audição.
+As medidas face às gravações divergem em parte dos preditores. Pela MCD, o HolosTTS é o mais próximo das
+gravações e o FireRedTTS3 o mais afastado (correlação de postos com o UTMOS22 de $-0{,}89$ sobre os seis
+modelos de clonagem). A FAD coloca o OmniVoice e o Higgs Audio v3 como os mais próximos e o VoXtream3 e o
+mova-tts como os mais afastados, com grandes diferenças entre locutores; entre duas metades das gravações, a
+FAD é de 0,1. A extrapolação faz-se sobre tramas, e não sobre frases, pelo que a incerteza da FAD é maior do
+que os seus valores sugerem. Os modelos dependentes do locutor são os mais próximos pela MCD (5,83~dB para o
+GrainSpeech, 5,68~dB para o Ukrainian TTS), mas os mais baixos em todos os preditores e os mais afastados pela
+FAD (39,5 e 80,4): a proximidade a uma leitura concreta de uma frase não é o mesmo que qualidade. Pela mesma
+razão, não ordenamos os sistemas pelo contorno de altura: após o alinhamento, a F0 de cada modelo de clonagem
+desvia-se da da gravação com um RMSE de 355 a 428~cents (o mova-tts tem o menor), o que reflete sobretudo as
+muitas maneiras de entoar uma frase, e não erros.
+
 \begin{table*}[t]
 \centering
 \caption{Robustez das métricas nas 1198~frases de teste: CER e taxa de falhas (CER superior a 10\,\%) com o
@@ -725,6 +754,31 @@ Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
 VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
 FireRedTTS3     & 1.33 & 1.32 & 1.9 & 2.1 & 0.954 & 0.963 \\
 mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Outras medidas de qualidade nas 1198~frases de teste: três preditores sem referência (UTMOS22 e
+UTMOSv2 numa escala de 1 a~5; qualidade de produção PQ e fruição do conteúdo CE do Audiobox Aesthetics numa
+escala de 1 a~10), MCD face à gravação da mesma frase e FAD$_\infty$ face a todas as gravações
+(representações vetoriais do EnCodec; entre duas metades das gravações, é de 0,1). Os intervalos de confiança
+de 95\,\% sobre as frases são, no máximo, de $\pm$0,02 para os preditores e de $\pm$0,03~dB para a MCD. O
+melhor modelo de clonagem está a negrito.}
+\label{tab:quality}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Sistema & UTMOS22 & UTMOSv2 & PQ & CE & MCD (dB) $\downarrow$ & FAD$_\infty$ $\downarrow$ \\
+\midrule
+Gravações       & 3.59 & 2.81 & 7.55 & 5.57 & ---  & ---  \\
+OmniVoice       & 3.77 & 2.98 & 7.67 & 5.69 & 6.83 & \textbf{4.1} \\
+HolosTTS        & \textbf{3.96} & 3.03 & 7.65 & 5.76 & \textbf{6.65} & 7.2 \\
+Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 4.4 \\
+VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
+FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
+mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -758,8 +812,9 @@ deles não reduz o seu CER (parágrafo \emph{Acentuação na entrada} acima), pe
 explica apenas pela acentuação na entrada.
 Nenhuma ficha de modelo descreve em pormenor os dados de treino, e as vozes deste corpus estão disponíveis
 abertamente, pelo que as frases de teste podem ter sido vistas no treino. Por fim, o UTMOS é um preditor treinado
-com testes de audição em inglês; é necessário um teste de audição com falantes nativos para confirmar a
-classificação.
+com testes de audição em inglês; o UTMOSv2 e o Audiobox Aesthetics dão uma ordenação semelhante (parágrafo
+\emph{Outras medidas de qualidade} acima), mas também foram treinados sobretudo com outras línguas, e é
+necessário um teste de audição com falantes nativos para confirmar a classificação.
 
 
 \section{Limitações e trabalho futuro}

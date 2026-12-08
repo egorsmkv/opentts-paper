@@ -651,6 +651,34 @@ CER of OmniVoice does not come from the corpus stress alone. OmniVoice itself ch
 stress: the evaluation uses the marks of the release, and a run on the marks before the tagger check
 (Section~\ref{sec:corpus}; 314 test sentences differ) gives the same UTMOS and SIM and a CER of 0.83\%.
 
+\paragraph{Other quality measures.}
+To see whether the UTMOS ranking depends on one predictor, Table~\ref{tab:quality} adds two other predictors
+that need no reference, UTMOSv2 \citep{baba2024utmosv2} and Audiobox Aesthetics \citep{tjandra2025aesthetics}
+(production quality PQ and content enjoyment CE, on a 1--10 scale), and two measures against the real
+recordings: the mel-cepstral distortion (MCD) \citep{kubichek1993mcd} to the recording of the same sentence
+after dynamic time warping, on 24 mel-cepstral coefficients of the WORLD spectral envelope
+\citep{morise2016world} without the energy term, and the Fréchet audio distance \citep{kilgour2019fad} between
+all syntheses and all recordings in EnCodec embeddings \citep{defossez2023encodec}, extrapolated to an infinite
+sample (FAD$_\infty$) \citep{gui2024fadtk}.
+The three predictors agree: across the seven systems, the rank correlation of UTMOS22 is 0.93 with UTMOSv2 and
+0.86 with PQ and with CE. All three place HolosTTS, Higgs Audio v3 and OmniVoice above the recordings
+(significant under both bootstrap schemes, except HolosTTS in PQ, which is significant over sentences only)
+and mova-tts at the bottom, and all three give lada the lowest score
+among the recordings. Only HolosTTS and Higgs Audio v3 swap places: Higgs Audio v3 leads in UTMOSv2, PQ and CE,
+and the difference between the two is significant over sentences only. These predictors, too, are trained
+mostly on other languages and rate the recordings below the synthesis, so their agreement does not replace a
+listening test.
+The measures against the recordings partly disagree with the predictors. By MCD, HolosTTS is closest to the
+recordings and FireRedTTS3 farthest (rank correlation with UTMOS22 $-0.89$ over the six cloning models). FAD
+puts OmniVoice and Higgs Audio v3 closest and VoXtream3 and mova-tts farthest, with large differences between
+the speakers; the FAD between two halves of the recordings is 0.1. The extrapolation runs over frames, not sentences, so the
+uncertainty of FAD is larger than its values suggest. The speaker-dependent models are the closest by MCD (5.83 dB for
+GrainSpeech, 5.68 dB for Ukrainian TTS) but the lowest in every predictor and the farthest by FAD (39.5 and
+80.4): closeness to one reading of a sentence is not the same as quality. For the same reason we do not rank
+the systems by the pitch contour: after alignment, the F0 of every cloning model deviates from that of the
+recording by an RMSE of 355--428 cents (mova-tts lowest), which mostly reflects the many ways to intonate a
+sentence rather than errors.
+
 \begin{table*}[t]
 \centering
 \caption{Robustness of the metrics on the 1,198 test sentences: CER and failure rate (CER above 10\%) with
@@ -671,6 +699,30 @@ Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
 VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
 FireRedTTS3     & 1.33 & 1.32 & 1.9 & 2.1 & 0.954 & 0.963 \\
 mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Other quality measures on the 1,198 test sentences: three predictors without a reference (UTMOS22 and
+UTMOSv2 on a 1--5 scale, Audiobox Aesthetics production quality PQ and content enjoyment CE on a 1--10 scale),
+MCD to the recording of the same sentence and FAD$_\infty$ to all recordings (EnCodec embeddings; the FAD
+between two halves of the recordings is 0.1). The 95\% confidence intervals over sentences are at most $\pm$0.02 for the predictors and
+$\pm$0.03~dB for MCD. Best cloning model in bold.}
+\label{tab:quality}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+System & UTMOS22 & UTMOSv2 & PQ & CE & MCD (dB) $\downarrow$ & FAD$_\infty$ $\downarrow$ \\
+\midrule
+Recordings      & 3.59 & 2.81 & 7.55 & 5.57 & ---  & ---  \\
+OmniVoice       & 3.77 & 2.98 & 7.67 & 5.69 & 6.83 & \textbf{4.1} \\
+HolosTTS        & \textbf{3.96} & 3.03 & 7.65 & 5.76 & \textbf{6.65} & 7.2 \\
+Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 4.4 \\
+VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
+FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
+mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -700,7 +752,9 @@ mova-tts, Higgs Audio v3 and FireRedTTS3 predict stress themselves. Giving two o
 lower their CER (paragraph \emph{Stress input} above), so the CER gap is not only a matter of the stress input.
 No model card lists its training data in detail, and the voices of this corpus are openly available, so the
 test sentences may have been seen in training. Finally, UTMOS is a predictor trained on English listening
-tests; a listening test with native speakers is needed to confirm the ranking.
+tests; UTMOSv2 and Audiobox Aesthetics give a similar ranking (paragraph \emph{Other quality measures}
+above), but they too are trained mostly on other languages, and a listening test with native speakers is
+needed to confirm the ranking.
 
 
 \section{Limitations and Future Work}

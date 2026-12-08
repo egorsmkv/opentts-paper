@@ -433,6 +433,11 @@ SIM是相对于同一句子的真实录音测量的，因此会因共享内容�
 \paragraph{重音输入。}
 OmniVoice是唯一获得语料库重音的克隆模型。为检验这能否解释其较低的CER，我们也为Higgs Audio v3和FireRedTTS3提供了带重音的文本，包括待合成的句子和参考录音的转写。两者都没有把重音标记读出来，UTMOS略有上升（分别从3.94升至3.97、从3.49升至3.50），但CER并未下降。FireRedTTS3的CER基本持平（1.33\%和1.43\%，差异不显著），Higgs Audio v3的CER则上升（w2v-bert-v6下从1.02\%升至1.47\%，Parakeet下从0.99\%升至1.81\%，均显著）；此时Higgs Audio v3更常丢掉句子的结尾，例如问句或感叹句之后的词，主要出现在lada和tetiana上。可见，重音标记只对用它训练过的模型有帮助，OmniVoice较低的CER并不只是来自语料库的重音。OmniVoice本身受重音的影响不大：评测使用的是发布版本中的重音标记，而使用标注器检查之前的标记（第\ref{sec:corpus}节；有314个测试句子不同）运行得到的UTMOS和SIM相同，CER为0.83\%。
 
+\paragraph{其他质量指标。}
+为检验UTMOS的排名是否依赖于单一预测器，表\ref{tab:quality}增加了另外两个无需参考的预测器，即UTMOSv2 \citep{baba2024utmosv2}和Audiobox Aesthetics \citep{tjandra2025aesthetics}（制作质量PQ和内容愉悦度CE，1--10分制），以及两个以真实录音为基准的度量：一是经动态时间规整对齐后与同一句子录音之间的梅尔倒谱失真（MCD）\citep{kubichek1993mcd}，基于WORLD频谱包络 \citep{morise2016world}的24个梅尔倒谱系数计算，不含能量项；二是在EnCodec嵌入 \citep{defossez2023encodec}中全部合成语音与全部录音之间的Fréchet音频距离 \citep{kilgour2019fad}，并外推至无限样本（FAD$_\infty$）\citep{gui2024fadtk}。
+三个预测器的结论一致：在七个系统上，UTMOS22与UTMOSv2的秩相关为0.93，与PQ和CE的秩相关均为0.86。三者都将HolosTTS、Higgs Audio v3和OmniVoice排在真实录音之上（在两种自助法方案下均显著，唯有HolosTTS在PQ上仅在句子层面上显著），将mova-tts排在最后，并且在真实录音中都给lada最低的分数。只有HolosTTS和Higgs Audio v3互换了位置：Higgs Audio v3在UTMOSv2、PQ和CE上领先，两者之间的差异仅在句子层面上显著。这些预测器同样主要在其他语言上训练，而且给真实录音的评分低于合成语音，因此它们之间的一致并不能代替听力测试。
+以真实录音为基准的度量与预测器部分不一致。按MCD，HolosTTS最接近录音，FireRedTTS3最远（在六个克隆模型上与UTMOS22的秩相关为$-0.89$）。按FAD，OmniVoice和Higgs Audio v3最接近，VoXtream3和mova-tts最远，且不同说话人之间差异很大；录音的两半之间的FAD为0.1。外推是在帧上而不是在句子上进行的，因此FAD的不确定性比其数值所显示的更大。说话人相关模型按MCD最接近（GrainSpeech为5.83~dB，Ukrainian TTS为5.68~dB），但在每个预测器上得分都最低，按FAD也最远（39.5和80.4）：接近某个句子的一次朗读并不等同于质量。出于同样的原因，我们不按音高曲线对系统排序：对齐后，每个克隆模型的F0与录音F0之间偏差的RMSE为355--428音分（mova-tts最低），这主要反映的是一个句子有多种语调读法，而不是错误。
+
 \begin{table*}[t]
 \centering
 \caption{在1,198个测试句子上的指标稳健性：分别使用w2v-bert-v6和Parakeet TDT 0.6B v3得到的CER和失败率（CER超过10\%），以及相对于同一句子录音和相对于参考录音的SIM。mova-tts对五位说话人中的四位使用其自带预设，因此没有相对于参考录音的SIM。}
@@ -455,6 +460,26 @@ mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
 \end{tabular}
 \end{table*}
 
+\begin{table*}[t]
+\centering
+\caption{在1,198个测试句子上的其他质量指标：三个无需参考的预测器（UTMOS22和UTMOSv2为1--5分制，Audiobox Aesthetics的制作质量PQ和内容愉悦度CE为1--10分制），与同一句子录音之间的MCD，以及与全部录音之间的FAD$_\infty$（EnCodec嵌入；录音的两半之间为0.1）。句子层面的95\%置信区间对预测器至多为$\pm$0.02，对MCD至多为$\pm$0.03~dB。粗体：最好的克隆模型。}
+\label{tab:quality}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+系统 & UTMOS22 & UTMOSv2 & PQ & CE & MCD（dB）$\downarrow$ & FAD$_\infty$ $\downarrow$ \\
+\midrule
+真实录音        & 3.59 & 2.81 & 7.55 & 5.57 & ---  & ---  \\
+OmniVoice       & 3.77 & 2.98 & 7.67 & 5.69 & 6.83 & \textbf{4.1} \\
+HolosTTS        & \textbf{3.96} & 3.03 & 7.65 & 5.76 & \textbf{6.65} & 7.2 \\
+Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 4.4 \\
+VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
+FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
+mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 lada在每个克隆模型上的UTMOS都最低，在真实录音中也是如此（2.98）；她的音色也是语速最快、音调最高的（第\ref{sec:stats}节）；她的录音未经降噪或压缩。VoXtream3、FireRedTTS3和mova-tts的得分仍低于她的录音（分别为2.91、2.91和2.52），mova-tts在oleksa上失败最多（7.7\%的句子），VoXtream3也是如此（5.4\%）。
 kateryna是数据量最少的说话人，OmniVoice、Higgs Audio v3、VoXtream3和mova-tts合成她的语音都没有问题，但HolosTTS在她8\%的句子上失败，FireRedTTS3给出的UTMOS则低于她的录音（3.44对3.66），且让她说得较慢（时长中位数为录音的126\%）。HolosTTS与VoXtream3一样，合成男声时的语速也比说话人本人更快：其合成语音的时长中位数为录音的84\%（mykyta）和87\%（oleksa）。
 
@@ -462,7 +487,7 @@ kateryna是数据量最少的说话人，OmniVoice、Higgs Audio v3、VoXtream3�
 Ukrainian TTS的SIM为表中最高（0.969），CER为1.35\%，接近相同句子的录音（1.30\%），失败率为2.2\%；但其UTMOS（3.21，录音为3.58）是所有系统中最低的：lada的得分再次最低（2.83），而且该模型的语速比说话人本人更快（时长中位数为录音的90\%）。
 
 克隆模型之间的比较有三点需要注意。各系统接收的文本不同：OmniVoice获得语料库的重音，HolosTTS获得词典模型给出的重音，VoXtream3获得espeak-ng给出的重音，而mova-tts、Higgs Audio v3和FireRedTTS3自行预测重音。为其中两个模型提供语料库的重音并不能降低它们的CER（见上文“重音输入”段），因此CER差距并不只是重音输入的问题。
-没有任何模型卡详细列出其训练数据，而本语料库的音色是公开可得的，因此测试句子可能在训练中出现过。最后，UTMOS是在英语听力测试上训练的预测器；需要由母语者参与的听力测试来确认这一排名。
+没有任何模型卡详细列出其训练数据，而本语料库的音色是公开可得的，因此测试句子可能在训练中出现过。最后，UTMOS是在英语听力测试上训练的预测器；UTMOSv2和Audiobox Aesthetics给出的排名与之相近（见上文“其他质量指标”段），但它们同样主要在其他语言上训练，仍需要由母语者参与的听力测试来确认这一排名。
 
 
 \section{局限性与未来工作}
