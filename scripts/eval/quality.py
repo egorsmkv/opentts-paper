@@ -6,8 +6,8 @@ Audio is read with soundfile, mixed to mono and resampled to 16 kHz with scipy r
 both models take 16 kHz input.
 
 aes     : Meta Audiobox Aesthetics (package audiobox_aesthetics 0.0.4, checkpoint facebook/audiobox-aesthetics loaded
-          with from_pretrained, i.e. the released checkpoint.pt in safetensors form). Package defaults: bf16
-          precision as stored in the model config, 10 s windows with 10 s hop, zero-padded and masked, window scores
+          with from_pretrained, i.e. the released checkpoint.pt in safetensors form). Package defaults: fp32
+          inference (the config says bf16, but the package never enables autocast), 10 s windows with 10 s hop, zero-padded and masked, window scores
           averaged weighted by window length. Batch of 8 utterances (padding is masked, so the batch size does not
           change the scores). Four axes: PQ production quality, PC production complexity, CE content enjoyment,
           CU content usefulness (1-10 scale). Writes out/quality_aes.jsonl: id, voice, {pq,pc,ce,cu}_<system>.
