@@ -72,7 +72,7 @@ Ukrainian remain scarce.
 
 The Ukrainian open-source community has released five single-speaker voices of voice talents reading fiction
 \citep{uk_tts_datasets}.
-The voices are used in open TTS systems (lada in Piper \citep{piper}, lada, mykyta and tetiana in Balacoon
+The voices are used in open TTS systems (lada in Piper \citep{piper}; lada, mykyta and tetiana in Balacoon
 \citep{balacoon_uk}),
 and they were later collected into one dataset on Hugging Face \citep{opentts_uk}.
 The collection, however, was not ready for use as a training and evaluation corpus:
@@ -341,7 +341,7 @@ speaker's training set.
 We assign each sentence, identified by its letters in lower case, to a split by a hash: 5\% to test, 5\% to
 validation and 90\% to train.
 The assignment is the same for all speakers, so no sentence of a test or validation set occurs in any training set,
-and each speaker receives 4.8--5.7\% of its utterances in each of the two held-out sets.
+and each speaker has 4.8--5.7\% of their utterances in each of the two held-out sets.
 The overlap also makes the corpus partly parallel, which can be used to compare speakers on identical text.
 
 \subsection{Format}
@@ -415,7 +415,7 @@ F0 was extracted for every utterance with the DIO and StoneMask algorithms of WO
 (10~ms frames, search range 60--500~Hz).
 Figure~\ref{fig:f0} shows its distribution over voiced frames; the medians are 188~Hz (kateryna), 289~Hz (lada),
 114~Hz (mykyta), 121~Hz (oleksa) and 189~Hz (tetiana).
-The low tail of kateryna, around half of its median, is partly creaky voice at phrase ends and partly octave
+The low tail of kateryna, around half of her median, is partly creaky voice at phrase ends and partly octave
 errors; the Harvest algorithm of WORLD gave the same medians and a similar tail on a sample of utterances.
 
 \begin{figure}[t]
@@ -608,11 +608,11 @@ SIM is measured against the real recording of the same sentence and is therefore
 content; values at the level of two recordings of the same speaker (0.944) only show that a system keeps the
 speaker, not which system is closer.
 
-lada gets the lowest UTMOS from every cloning model, as it does among the real recordings (2.98); it is also the fastest and highest-pitched voice
-(Section~\ref{sec:stats}). VoXtream3, FireRedTTS3 and mova-tts stay below its recordings (2.91, 2.91 and 2.52), and mova-tts fails
+lada gets the lowest UTMOS from every cloning model, as she does among the real recordings (2.98); hers is also the fastest and highest-pitched voice
+(Section~\ref{sec:stats}). VoXtream3, FireRedTTS3 and mova-tts stay below her recordings (2.91, 2.91 and 2.52), and mova-tts fails
 most often on oleksa (7.7\% of the sentences), as does VoXtream3 (5.4\%).
 kateryna, the speaker with the least data, does not suffer from it with OmniVoice, Higgs Audio v3, VoXtream3 and mova-tts, but
-HolosTTS fails on 8\% of its sentences, and FireRedTTS3 gives it a UTMOS below its recordings (3.44 against
+HolosTTS fails on 8\% of her sentences, and FireRedTTS3 gives her a UTMOS below her recordings (3.44 against
 3.66) and makes her speak slowly (median duration 126\% of the recording). HolosTTS also makes the male voices speak faster than the speakers themselves: the median duration of
 its synthesis is 84\% (mykyta) and 87\% (oleksa) of the recording.
 
@@ -624,7 +624,7 @@ therefore still clearly below the recordings and the large zero-shot models in n
 intelligibility.
 Ukrainian TTS reaches the highest SIM in the table (0.969) and a CER of 1.35\%, close to the recordings of
 the same sentences (1.30\%), with a failure rate of 2.2\%, but its UTMOS (3.21, against 3.58 for the
-recordings) is the lowest of all systems: lada again gets the lowest score (2.83), and it speaks faster than the
+recordings) is the lowest of all systems: lada again gets the lowest score (2.83), and the model speaks faster than the real
 speakers (median duration 90\% of the recording).
 
 The comparison of the cloning models has three caveats. The systems receive different text: OmniVoice gets

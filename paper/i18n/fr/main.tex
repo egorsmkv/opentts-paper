@@ -82,7 +82,7 @@ les ressources pour l'ukrainien restent rares.
 
 La communauté open source ukrainienne a publié cinq voix monolocuteurs de comédiens lisant des
 œuvres de fiction \citep{uk_tts_datasets}.
-Ces voix sont utilisées dans des systèmes de TTS ouverts (lada dans Piper \citep{piper}, lada, mykyta et
+Ces voix sont utilisées dans des systèmes de TTS ouverts (lada dans Piper \citep{piper} ; lada, mykyta et
 tetiana dans Balacoon \citep{balacoon_uk}),
 et elles ont ensuite été réunies en un seul jeu de données sur Hugging Face \citep{opentts_uk}.
 Cette collection n'était toutefois pas prête à servir de corpus d'entraînement et d'évaluation :
@@ -672,11 +672,11 @@ contenu commun ; des valeurs comparables à celle de deux enregistrements d'un m
 qu'un système préserve le locuteur, et non quel système en est le plus proche.
 
 lada obtient l'UTMOS le plus bas avec chaque modèle de clonage, comme parmi les enregistrements réels (2,98) ;
-c'est aussi la voix la plus rapide et la plus aiguë (section~\ref{sec:stats}). VoXtream3, FireRedTTS3 et mova-tts restent en dessous de ses
+sa voix est aussi la plus rapide et la plus aiguë (section~\ref{sec:stats}). VoXtream3, FireRedTTS3 et mova-tts restent en dessous de ses
 enregistrements (2,91, 2,91 et 2,52), et mova-tts échoue le plus souvent sur oleksa (7,7\,\% des phrases), de même
 que VoXtream3 (5,4\,\%).
 kateryna, la locutrice la moins représentée, ne pâtit pas de ce faible volume avec OmniVoice, Higgs Audio v3,
-VoXtream3 et mova-tts, mais HolosTTS échoue sur 8\,\% de ses phrases, et FireRedTTS3 lui donne un UTMOS inférieur à ses
+VoXtream3 et mova-tts, mais HolosTTS échoue sur 8\,\% des phrases de kateryna, et FireRedTTS3 lui donne un UTMOS inférieur à ses propres
 enregistrements (3,44 contre 3,66) et la fait parler lentement (durée médiane de 126\,\% de celle de
 l'enregistrement). HolosTTS fait également parler les voix masculines
 plus vite que les locuteurs eux-mêmes : la durée médiane de sa synthèse représente 84\,\% (mykyta) et 87\,\% (oleksa) de

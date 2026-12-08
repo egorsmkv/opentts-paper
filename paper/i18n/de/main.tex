@@ -79,7 +79,7 @@ Ukrainische sind die Ressourcen jedoch nach wie vor knapp.
 
 Die ukrainische Open-Source-Community hat fünf Einzelsprecher-Stimmen professioneller Sprecherinnen und Sprecher
 veröffentlicht, die Belletristik vorlesen \citep{uk_tts_datasets}.
-Die Stimmen werden in offenen TTS-Systemen eingesetzt (lada in Piper \citep{piper}, lada, mykyta und tetiana in
+Die Stimmen werden in offenen TTS-Systemen eingesetzt (lada in Piper \citep{piper}; lada, mykyta und tetiana in
 Balacoon \citep{balacoon_uk}) und wurden später in einem Datensatz auf Hugging Face zusammengeführt
 \citep{opentts_uk}.
 Diese Sammlung war jedoch nicht als Trainings- und Evaluationskorpus einsatzbereit:
@@ -654,7 +654,7 @@ SIM wird gegenüber der echten Aufnahme desselben Satzes gemessen und ist daher 
 Sprecher beibehält, nicht aber, welches System näher liegt.
 
 lada erhält von jedem Klonmodell den niedrigsten UTMOS, wie auch unter den echten Aufnahmen (2,98); sie ist zudem
-die schnellste und am höchsten liegende Stimme (Abschnitt~\ref{sec:stats}). VoXtream3, FireRedTTS3 und mova-tts bleiben unter ihren Aufnahmen
+die schnellste und am höchsten liegende Stimme (Abschnitt~\ref{sec:stats}). VoXtream3, FireRedTTS3 und mova-tts bleiben unter den Aufnahmen von lada
 (2,91, 2,91 bzw. 2,52), und mova-tts scheitert am häufigsten bei oleksa (7,7\,\% der Sätze), ebenso VoXtream3
 (5,4\,\%).
 kateryna, die Sprecherin mit den wenigsten Daten, leidet bei OmniVoice, Higgs Audio v3, VoXtream3 und mova-tts nicht
@@ -671,7 +671,7 @@ kleinen Modelle liegen daher in Natürlichkeit und Verständlichkeit noch deutli
 großen Zero-Shot-Modellen.
 Ukrainian TTS erreicht die höchste SIM der Tabelle (0,969) und eine CER von 1,35\,\%, nahe an den Aufnahmen
 derselben Sätze (1,30\,\%), bei einer Fehlerrate von 2,2\,\%, doch sein UTMOS (3,21 gegenüber 3,58 für die
-Aufnahmen) ist der niedrigste aller Systeme: lada erhält erneut die niedrigste Bewertung (2,83), und es spricht
+Aufnahmen) ist der niedrigste aller Systeme: lada erhält erneut die niedrigste Bewertung (2,83), und das Modell spricht
 schneller als die Sprecher (mediane Dauer 90\,\% der Aufnahme).
 
 Der Vergleich der Klonmodelle unterliegt drei Vorbehalten. Die Systeme erhalten unterschiedlichen Text: OmniVoice

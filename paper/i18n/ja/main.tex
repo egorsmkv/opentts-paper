@@ -69,7 +69,7 @@ Tacotron~2 \citep{shen2018tacotron2}、FastSpeech~2 \citep{ren2021fastspeech2}�
 この種のコーパスは英語（例えばLJ Speech \citep{ito2017lj}）や、増えつつある他の言語\citep{park2019css10,mussakhojayeva2021kazakhtts,mussakhojayeva2022kazakhtts2}については利用可能であるが、ウクライナ語の資源は依然として乏しい。
 
 ウクライナのオープンソースコミュニティは、声優が小説を朗読した5つの単一話者音声を公開している\citep{uk_tts_datasets}。
-これらの音声はオープンなTTSシステムで使われており（Piper \citep{piper}ではlada、Balacoon \citep{balacoon_uk}ではlada、mykyta、tetiana）、後にHugging Face上の1つのデータセットにまとめられた\citep{opentts_uk}。
+これらの音声はオープンなTTSシステムで使われており（Piper \citep{piper}ではlada；Balacoon \citep{balacoon_uk}ではlada、mykyta、tetiana）、後にHugging Face上の1つのデータセットにまとめられた\citep{opentts_uk}。
 しかし、このコレクションは学習・評価用コーパスとしてそのまま使える状態ではなかった。
 \begin{itemize}\setlength\itemsep{0pt}
   \item テキストは書籍の組版に従っている。45\%は対話のダッシュで始まり、地の文（作者の注記）は読み上げられないダッシュで区切られている。
@@ -426,8 +426,8 @@ OmniVoice、HolosTTS、Higgs Audio v3のUTMOSは、すべての話者で実録�
 これら3モデルのCERも録音と同程度かそれ以下である。合成音声はテキストに正確に従い認識しやすいのに対し、朗読者はときどきテキストから逸脱するためである。したがってCERは明瞭性を測るものであり、声への忠実性を測るものではない。
 SIMは同じ文の実録音に対して測定されるため、共通の内容によって高めに出る。同一話者の2つの録音と同程度（0.944）の値は、システムが話者性を保っていることを示すだけで、どのシステムがより近いかを示すものではない。
 
-ladaは、実録音の場合（2.98）と同様に、すべてのクローンモデルで最も低いUTMOSとなる。ladaは最も速く、最も声の高い音声でもある（\ref{sec:stats}節）。VoXtream3、FireRedTTS3、mova-ttsはladaの録音を下回り（2.91、2.91、2.52）、mova-ttsはoleksaで最も多く失敗し（文の7.7\%）、VoXtream3も同様である（5.4\%）。
-最もデータの少ない話者であるkaterynaは、OmniVoice、Higgs Audio v3、VoXtream3、mova-ttsではデータ量の少なさの影響を受けないが、HolosTTSはその文の8\%で失敗し、FireRedTTS3ではkaterynaのUTMOSが録音を下回り（3.66に対して3.44）、発話も遅くなる（発話長の中央値は録音の126\%）。HolosTTSはまた、男性の声を話者本人より速く話させる。合成音声の発話長の中央値は録音の84\%（mykyta）および87\%（oleksa）である。
+ladaは、実録音の場合（2.98）と同様に、すべてのクローンモデルで最も低いUTMOSとなる。ladaの声は最も速く、最も高い声でもある（\ref{sec:stats}節）。VoXtream3、FireRedTTS3、mova-ttsはladaの録音を下回り（2.91、2.91、2.52）、mova-ttsはoleksaで最も多く失敗し（文の7.7\%）、VoXtream3も同様である（5.4\%）。
+最もデータの少ない話者であるkaterynaは、OmniVoice、Higgs Audio v3、VoXtream3、mova-ttsではデータ量の少なさの影響を受けないが、HolosTTSはkaterynaの文の8\%で失敗し、FireRedTTS3ではkaterynaのUTMOSが本人の録音を下回り（3.66に対して3.44）、発話も遅くなる（発話長の中央値は録音の126\%）。HolosTTSはまた、男性の声を話者本人より速く話させる。合成音声の発話長の中央値は録音の84\%（mykyta）および87\%（oleksa）である。
 
 本コーパスの録音で学習したGrainSpeech voicesは、その3話者の文でUTMOS 3.43、CER 2.01\%に達する。同じ文の録音では3.86と1.25\%であり、これらのモデルは学習時にこれらの文の95\%を見ており、録音の音素とポーズを受け取っているにもかかわらず、録音を下回っている。そのSIM（0.968）は表中で最上位に近く、その話者のみで学習したモデルとして予想どおりである。したがって、このような小規模モデルは、自然性と明瞭性において、録音や大規模なゼロショットモデルを依然として明らかに下回る。
 Ukrainian TTSは表中で最も高いSIM（0.969）と、同じ文の録音（1.30\%）に近いCER 1.35\%に達し、失敗率は2.2\%である。しかし、そのUTMOS（3.21、録音は3.58）は全システム中で最も低い。ここでもladaのスコアが最も低い（2.83）。また、このモデルは話者本人より速く話す（発話長の中央値は録音の90\%）。

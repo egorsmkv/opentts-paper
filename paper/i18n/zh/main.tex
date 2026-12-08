@@ -69,7 +69,7 @@ Tacotron~2 \citep{shen2018tacotron2}、FastSpeech~2 \citep{ren2021fastspeech2}�
 英语已有此类语料库，例如LJ Speech \citep{ito2017lj}，越来越多的其他语言也已具备此类语料库\citep{park2019css10,mussakhojayeva2021kazakhtts,mussakhojayeva2022kazakhtts2}，但乌克兰语的资源仍然匮乏。
 
 乌克兰开源社区发布了五个由专业配音员朗读文学作品的单说话人音色\citep{uk_tts_datasets}。
-这些音色被用于开源TTS系统（Piper \citep{piper}中的lada，Balacoon \citep{balacoon_uk}中的lada、mykyta和tetiana），后来又被汇集为Hugging Face上的一个数据集\citep{opentts_uk}。
+这些音色被用于开源TTS系统（Piper \citep{piper}中的lada；Balacoon \citep{balacoon_uk}中的lada、mykyta和tetiana），后来又被汇集为Hugging Face上的一个数据集\citep{opentts_uk}。
 然而，该数据集尚不能直接用作训练和评测语料库：
 \begin{itemize}\setlength\itemsep{0pt}
   \item 文本沿用书籍的排版：其中45\%以对话破折号开头，作者的旁白由不被朗读的破折号隔开；
@@ -313,7 +313,7 @@ tetiana  & 4,664 & 278 & 263 & 5.11 & 3.53 & 0.98 & 8.22 & 37,416 & 7.2 & 9,932 
 \paragraph{基频。}
 使用WORLD \citep{morise2016world}的DIO和StoneMask算法为每条语句提取F0（10~ms帧，搜索范围60--500~Hz）。
 图\ref{fig:f0}显示了其在浊音帧上的分布；中位数分别为188~Hz（kateryna）、289~Hz（lada）、114~Hz（mykyta）、121~Hz（oleksa）和189~Hz（tetiana）。
-kateryna的低频尾部约为其中位数的一半，部分来自短语末尾的嘎裂声，部分来自倍频错误；在一个语句样本上，WORLD的Harvest算法给出了相同的中位数和类似的尾部。
+kateryna的低频尾部约为她的中位数的一半，部分来自短语末尾的嘎裂声，部分来自倍频错误；在一个语句样本上，WORLD的Harvest算法给出了相同的中位数和类似的尾部。
 
 \begin{figure}[t]
 \centering
@@ -425,8 +425,8 @@ OmniVoice、HolosTTS和Higgs Audio v3的UTMOS在每位说话人上都高于真�
 这三个模型的CER也接近或低于录音的CER：合成语音严格遵循文本且易于识别，而朗读者偶尔会偏离文本。因此，CER衡量的是可懂度，而不是对声音的忠实度。
 SIM是相对于同一句子的真实录音测量的，因此会因共享内容而偏高；达到同一说话人两条录音水平（0.944）的值只能说明系统保持了说话人特征，而不能说明哪个系统更接近。
 
-lada在每个克隆模型上的UTMOS都最低，在真实录音中也是如此（2.98）；它也是语速最快、音调最高的音色（第\ref{sec:stats}节）。VoXtream3、FireRedTTS3和mova-tts的得分仍低于她的录音（分别为2.91、2.91和2.52），mova-tts在oleksa上失败最多（7.7\%的句子），VoXtream3也是如此（5.4\%）。
-kateryna是数据量最少的说话人，但在OmniVoice、Higgs Audio v3、VoXtream3和mova-tts上并未因此受到影响，而HolosTTS在其8\%的句子上失败，FireRedTTS3给出的UTMOS则低于她的录音（3.44对3.66），且让她说得较慢（时长中位数为录音的126\%）。HolosTTS合成男声时的语速也比说话人本人更快：其合成语音的时长中位数为录音的84\%（mykyta）和87\%（oleksa）。
+lada在每个克隆模型上的UTMOS都最低，在真实录音中也是如此（2.98）；她的音色也是语速最快、音调最高的（第\ref{sec:stats}节）。VoXtream3、FireRedTTS3和mova-tts的得分仍低于她的录音（分别为2.91、2.91和2.52），mova-tts在oleksa上失败最多（7.7\%的句子），VoXtream3也是如此（5.4\%）。
+kateryna是数据量最少的说话人，但在OmniVoice、Higgs Audio v3、VoXtream3和mova-tts上并未因此受到影响，而HolosTTS在她8\%的句子上失败，FireRedTTS3给出的UTMOS则低于她的录音（3.44对3.66），且让她说得较慢（时长中位数为录音的126\%）。HolosTTS合成男声时的语速也比说话人本人更快：其合成语音的时长中位数为录音的84\%（mykyta）和87\%（oleksa）。
 
 在这些录音上训练的GrainSpeech音色，在其三位说话人的句子上UTMOS为3.43，CER为2.01\%，而相同句子的录音分别为3.86和1.25\%，尽管它们在训练中见过其中95\%的句子，并且接收了录音的音子和停顿。它们的SIM（0.968）接近表中最高水平，这对于仅在该说话人数据上训练的模型而言在意料之中。因此，这类小模型在自然度和可懂度上仍明显低于真实录音和大型零样本模型。
 Ukrainian TTS的SIM为表中最高（0.969），CER为1.35\%，接近相同句子的录音（1.30\%），失败率为2.2\%；但其UTMOS（3.21，录音为3.58）是所有系统中最低的：lada的得分再次最低（2.83），而且该模型的语速比说话人本人更快（时长中位数为录音的90\%）。
