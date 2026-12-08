@@ -8,14 +8,15 @@ is recorded too.
 Usage: python stress_check.py <opentts root with voices/> <out dir>
 out/stress_words.jsonl (one line per checked word), printed summary.
 """
+
 import json
 import math
 import sys
 from collections import Counter
 from pathlib import Path
 
-import pyarrow.parquet as pq
 import naholos.model as nm
+import pyarrow.parquet as pq
 from naholos import Naholos
 from naholos.text import VOWELS, WORD, marks_of
 
@@ -31,7 +32,9 @@ def main():
     rows = []
     for v in VOICES:
         for s in ('train', 'validation', 'test'):
-            for r in pq.read_table(root / 'voices' / v / f'{s}.parquet', columns=['audio', 'text_stressed']).to_pylist():
+            for r in pq.read_table(
+                root / 'voices' / v / f'{s}.parquet', columns=['audio', 'text_stressed']
+            ).to_pylist():
                 rows.append((v, s, r['audio']['path'], r['text_stressed']))
     plains, marks = zip(*(marks_of(r[3]) for r in rows))
     scores = hyb._scores(list(plains))
@@ -55,11 +58,21 @@ def main():
             hyb_i = sorted(i for i in hmk if a <= i < b)
             n['words'] += 1
             if len(data) != 1:
-                n['data_marks_%d' % min(len(data), 2)] += 1
-            rec = {'voice': v, 'split': s, 'audio': path, 'word': m.group(0), 'start': a,
-                   'data': [i - a for i in data], 'model': model - a, 'hybrid': [i - a for i in hyb_i],
-                   'p_data': round(sum(p[i] for i in data if i in p), 4), 'p_model': round(p[model], 4),
-                   'p': [round(p[i], 4) for i in vow], 'vowels': [i - a for i in vow]}
+                n[f'data_marks_{min(len(data), 2)}'] += 1
+            rec = {
+                'voice': v,
+                'split': s,
+                'audio': path,
+                'word': m.group(0),
+                'start': a,
+                'data': [i - a for i in data],
+                'model': model - a,
+                'hybrid': [i - a for i in hyb_i],
+                'p_data': round(sum(p[i] for i in data if i in p), 4),
+                'p_model': round(p[model], 4),
+                'p': [round(p[i], 4) for i in vow],
+                'vowels': [i - a for i in vow],
+            }
             if len(data) == 1:
                 n['agree_model'] += data[0] == model
                 n['agree_hybrid'] += data == hyb_i

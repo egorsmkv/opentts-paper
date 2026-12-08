@@ -7,6 +7,7 @@ the model card, fixed seed per sentence.
 Usage: python synth_higgs.py <opentts root with voices/> <out dir>
 out/higgs/<voice>/<id>.wav (24 kHz), out/meta_higgs.jsonl (resumable)
 """
+
 import io
 import json
 import sys
@@ -35,7 +36,7 @@ def find(root, v, name):
 def main():
     root, out = Path(sys.argv[1]), Path(sys.argv[2])
     tok = AutoTokenizer.from_pretrained(REPO)
-    model = AutoModelForCausalLM.from_pretrained(REPO, trust_remote_code=True, dtype=torch.bfloat16).to('cuda').eval()
+    model = AutoModelForCausalLM.from_pretrained(REPO, trust_remote_code=True, dtype=torch.bfloat16).to('cuda').eval()  # pyright: ignore[reportArgumentType]  # transformers types .to() badly
     sr_out = model.config.sample_rate
     refs = {m['voice']: m['ref'] for m in map(json.loads, open(out / 'meta.jsonl'))}
     meta_path = out / 'meta_higgs.jsonl'
@@ -55,11 +56,20 @@ def main():
                 continue
             torch.manual_seed(SEED)
             with torch.inference_mode():
-                wav = model.generate_speech(t['text'], tok, reference_audio=ref, reference_sample_rate=sr,
-                                            reference_text=r['text'], temperature=0.7, top_p=0.95).numpy()
+                wav = model.generate_speech(  # pyright: ignore[reportCallIssue]  # method from trust_remote_code
+                    t['text'],
+                    tok,
+                    reference_audio=ref,
+                    reference_sample_rate=sr,
+                    reference_text=r['text'],
+                    temperature=0.7,
+                    top_p=0.95,
+                ).numpy()
             sf.write(out / 'higgs' / v / f'{uid}.wav', wav, sr_out)
-            meta.write(json.dumps({'id': uid, 'voice': v, 'synth_duration': round(len(wav) / sr_out, 3),
-                                   'ref': f'{v}:{name}'}) + '\n')
+            meta.write(
+                json.dumps({'id': uid, 'voice': v, 'synth_duration': round(len(wav) / sr_out, 3), 'ref': f'{v}:{name}'})
+                + '\n'
+            )
             meta.flush()
             n += 1
         print(v, n, f'{time.time() - t0:.0f}s', flush=True)

@@ -7,6 +7,7 @@ generator config of the voxtream package (temperature 0.9, top-k 50, top-p 0.9),
 Usage: python synth_voxtream.py <opentts root with voices/> <out dir>
 out/voxtream/<voice>/<id>.wav (24 kHz), out/meta_voxtream.jsonl (resumable)
 """
+
 import io
 import json
 import sys
@@ -66,8 +67,10 @@ def main():
             frames = [fr for fr, _ in gen.generate_stream(prompt_audio_path=ref_path, text=t['text'], language='uk')]
             wav = np.concatenate(frames) if frames else np.zeros(sr_out // 10, dtype=np.float32)
             sf.write(out / 'voxtream' / v / f'{uid}.wav', wav, sr_out)
-            meta.write(json.dumps({'id': uid, 'voice': v, 'synth_duration': round(len(wav) / sr_out, 3),
-                                   'ref': f'{v}:{name}'}) + '\n')
+            meta.write(
+                json.dumps({'id': uid, 'voice': v, 'synth_duration': round(len(wav) / sr_out, 3), 'ref': f'{v}:{name}'})
+                + '\n'
+            )
             meta.flush()
             n += 1
         print(v, n, f'{time.time() - t0:.0f}s', flush=True)

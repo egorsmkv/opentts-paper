@@ -5,6 +5,7 @@ Writes out/xvectors.npz and out/metrics.jsonl: id, voice, utmos_gt, utmos_<syste
 of the same sentence), spk_gt (real recording vs another real recording of the same speaker, a ceiling).
 UTMOS: UTMOS22 strong learner (SpeechMOS port). Speaker similarity: cosine of WavLM-base-plus-sv x-vectors.
 """
+
 import json
 import sys
 from math import gcd
@@ -30,10 +31,11 @@ def main():
     systems = sys.argv[3:]
     from hubconf import utmos22_strong
     from transformers import AutoFeatureExtractor, WavLMForXVector
+
     dev = 'cuda'
     mos = utmos22_strong().to(dev)
     fe = AutoFeatureExtractor.from_pretrained('microsoft/wavlm-base-plus-sv')
-    sv = WavLMForXVector.from_pretrained('microsoft/wavlm-base-plus-sv').to(dev).eval()
+    sv = WavLMForXVector.from_pretrained('microsoft/wavlm-base-plus-sv').to(dev).eval()  # pyright: ignore[reportArgumentType]  # transformers types .to() badly
 
     @torch.inference_mode()
     def utmos(x):

@@ -6,7 +6,14 @@ Inputs (work dir):
   asr.jsonl, asr_proc.jsonl              w2v-bert-v6 greedy transcripts of original / processed audio
 Output: out/voices/<voice>/<split>.parquet, out/dropped.jsonl, out/stats.json
 """
-import glob, hashlib, json, os, re, subprocess, sys
+
+import glob
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -23,12 +30,15 @@ MAX_CER = 0.25
 MAX_EDGE_DEL = 5
 OUT = Path('out')
 
-FEATURES = {'audio': {'_type': 'Audio'}, 'text': {'dtype': 'string', '_type': 'Value'},
-            'text_stressed': {'dtype': 'string', '_type': 'Value'},
-            'text_original': {'dtype': 'string', '_type': 'Value'},
-            'duration': {'dtype': 'float64', '_type': 'Value'},
-            'asr_text': {'dtype': 'string', '_type': 'Value'},
-            'cer': {'dtype': 'float64', '_type': 'Value'}}
+FEATURES = {
+    'audio': {'_type': 'Audio'},
+    'text': {'dtype': 'string', '_type': 'Value'},
+    'text_stressed': {'dtype': 'string', '_type': 'Value'},
+    'text_original': {'dtype': 'string', '_type': 'Value'},
+    'duration': {'dtype': 'float64', '_type': 'Value'},
+    'asr_text': {'dtype': 'string', '_type': 'Value'},
+    'cer': {'dtype': 'float64', '_type': 'Value'},
+}
 
 
 def split_of(text):
@@ -38,8 +48,12 @@ def split_of(text):
 
 
 def duration(path):
-    out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path],
-                         capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(
+        ['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
     return round(float(out), 3)
 
 
@@ -53,7 +67,8 @@ def main():
             r = json.loads(line)
             k = (v, r['audio'])
             if k in STEREO:
-                dropped.append({'voice': v, 'audio': r['audio'], 'reason': 'stereo', 'text': r['text']}); continue
+                dropped.append({'voice': v, 'audio': r['audio'], 'reason': 'stereo', 'text': r['text']})
+                continue
             text, stressed = normalize_pair(r['text'], r['text_stressed'])
             c_o, lead_o, trail_o = score(text, asr[k])
             c_p, lead_p, trail_p = score(text, asr_p[k])
@@ -62,23 +77,48 @@ def main():
             bad_cer = min(c_o, c_p) > MAX_CER
             bad_edge = max(lead_p, trail_p, lead_o, trail_o) >= MAX_EDGE_DEL
             if bad_cer or bad_edge:
-                dropped.append({'voice': v, 'audio': r['audio'], 'reason': 'cer' if bad_cer else 'truncated',
-                                'cer': round(c_p, 3), 'text': r['text'], 'asr': asr_p[k]}); continue
+                dropped.append(
+                    {
+                        'voice': v,
+                        'audio': r['audio'],
+                        'reason': 'cer' if bad_cer else 'truncated',
+                        'cer': round(c_p, 3),
+                        'text': r['text'],
+                        'asr': asr_p[k],
+                    }
+                )
+                continue
             path = f'proc/{v}/{r["audio"]}'
-            rows[(v, split_of(text))].append({
-                'audio': {'bytes': open(path, 'rb').read(), 'path': r['audio']},
-                'text': text, 'text_stressed': stressed, 'text_original': r['text'],
-                'duration': duration(path), 'asr_text': asr_p[k], 'cer': round(c_p, 4)})
+            rows[(v, split_of(text))].append(
+                {
+                    'audio': {'bytes': open(path, 'rb').read(), 'path': r['audio']},
+                    'text': text,
+                    'text_stressed': stressed,
+                    'text_original': r['text'],
+                    'duration': duration(path),
+                    'asr_text': asr_p[k],
+                    'cer': round(c_p, 4),
+                }
+            )
     stats = {}
     for v in VOICES:
         for s in ['train', 'validation', 'test']:
             rs = sorted(rows[(v, s)], key=lambda r: r['audio']['path'])
-            t = pa.table({k: [r[k] for r in rs] for k in FEATURES},
-                         schema=pa.schema([('audio', pa.struct([('bytes', pa.binary()), ('path', pa.string())])),
-                                           ('text', pa.string()), ('text_stressed', pa.string()),
-                                           ('text_original', pa.string()), ('duration', pa.float64()),
-                                           ('asr_text', pa.string()), ('cer', pa.float64())],
-                                          metadata={'huggingface': json.dumps({'info': {'features': FEATURES}})}))
+            t = pa.table(
+                {k: [r[k] for r in rs] for k in FEATURES},
+                schema=pa.schema(
+                    [
+                        ('audio', pa.struct([('bytes', pa.binary()), ('path', pa.string())])),
+                        ('text', pa.string()),
+                        ('text_stressed', pa.string()),
+                        ('text_original', pa.string()),
+                        ('duration', pa.float64()),
+                        ('asr_text', pa.string()),
+                        ('cer', pa.float64()),
+                    ],
+                    metadata={'huggingface': json.dumps({'info': {'features': FEATURES}})},
+                ),
+            )
             out = OUT / 'voices' / v / f'{s}.parquet'
             out.parent.mkdir(parents=True, exist_ok=True)
             pq.write_table(t, out, row_group_size=100)

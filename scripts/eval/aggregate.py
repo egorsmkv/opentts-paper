@@ -8,6 +8,7 @@ corpus-level (edit distance summed over utterances / reference characters summed
 SIM: cosine of WavLM-base-plus-sv x-vectors between the synthesis and the real recording of the same
 sentence. Bounds: two real recordings of the same speaker (upper), of two different speakers (lower).
 """
+
 import json
 import sys
 from collections import defaultdict
@@ -16,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from cer import align, norm  # noqa: E402
+from cer import align, norm
 
 VOICES = ['kateryna', 'lada', 'mykyta', 'oleksa', 'tetiana']
 
@@ -33,8 +34,11 @@ def main():
     asr = {}
     for s in ['gt'] + systems:
         asr[s] = {Path(a['audio']).stem: a['asr'] for a in map(json.loads, open(out / f'asr_{s}.jsonl'))}
-    asr2 = {s: {Path(a['audio']).stem: a['asr'] for a in map(json.loads, open(out / f'asr2_{s}.jsonl'))}
-            for s in ['gt'] + systems if (out / f'asr2_{s}.jsonl').exists()}
+    asr2 = {
+        s: {Path(a['audio']).stem: a['asr'] for a in map(json.loads, open(out / f'asr2_{s}.jsonl'))}
+        for s in ['gt'] + systems
+        if (out / f'asr2_{s}.jsonl').exists()
+    }
     xv = np.load(out / 'xvectors.npz')
 
     res = {}
@@ -76,8 +80,14 @@ def main():
             d = align(r, h)[0]
             dist, ref, bad = dist + d, ref + len(r), bad + (d / max(len(r), 1) > 0.1)
         mos = ci([met[i]['utmos_gt'] for i in ids])
-        res['gt'][f'all_{s}'] = {'n': len(ids), 'utmos': mos[0], 'utmos_ci': mos[1], 'cer': dist / ref,
-                                 'bad': bad / len(ids), 'sim': float(np.mean([met[i]['spk_gt'] for i in ids]))}
+        res['gt'][f'all_{s}'] = {
+            'n': len(ids),
+            'utmos': mos[0],
+            'utmos_ci': mos[1],
+            'cer': dist / ref,
+            'bad': bad / len(ids),
+            'sim': float(np.mean([met[i]['spk_gt'] for i in ids])),
+        }
 
     # lower bound: real recordings of different speakers
     rng = np.random.default_rng(0)
@@ -98,8 +108,11 @@ def main():
             if v not in res[s]:
                 continue
             r = res[s][v]
-            print(f"  {v:9s} UTMOS {r['utmos']:.2f}±{r['utmos_ci']:.2f}  CER {100 * r['cer']:5.2f}% / {100 * r.get('cer_pk', 0):5.2f}%  "
-                  f"CER>10% {100 * r['bad']:4.1f}%  SIM {r['sim']:.3f}" + (f"  dur {r['dur_ratio']:.2f}" if 'dur_ratio' in r else ''))
+            print(
+                f'  {v:9s} UTMOS {r["utmos"]:.2f}±{r["utmos_ci"]:.2f}  CER {100 * r["cer"]:5.2f}% / {100 * r.get("cer_pk", 0):5.2f}%  '
+                f'CER>10% {100 * r["bad"]:4.1f}%  SIM {r["sim"]:.3f}'
+                + (f'  dur {r["dur_ratio"]:.2f}' if 'dur_ratio' in r else '')
+            )
     print('SIM different speakers', round(res['sim_other_speaker'], 3))
 
 

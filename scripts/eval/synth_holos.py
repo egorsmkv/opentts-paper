@@ -6,6 +6,7 @@ computed by the HolosTTS voice encoder from the same reference recording that mo
 Usage: python synth_holos.py <opentts root with voices/> <out dir>
 out/holos/<voice>/<id>.wav (24 kHz), out/meta_holos.jsonl
 """
+
 import io
 import json
 import re
@@ -68,8 +69,10 @@ def main():
             with torch.inference_mode():
                 wav = model.generate(front(t['text'], stressify), voice, speed=1.0).squeeze().float().cpu().numpy()
             sf.write(out / 'holos' / v / f'{uid}.wav', wav, 24000)
-            meta.write(json.dumps({'id': uid, 'voice': v, 'synth_duration': round(len(wav) / 24000, 3),
-                                   'ref': f'{v}:{name}'}) + '\n')
+            meta.write(
+                json.dumps({'id': uid, 'voice': v, 'synth_duration': round(len(wav) / 24000, 3), 'ref': f'{v}:{name}'})
+                + '\n'
+            )
             meta.flush()
         print(v, len(test), f'{time.time() - t0:.0f}s', flush=True)
 

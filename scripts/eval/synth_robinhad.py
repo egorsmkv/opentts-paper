@@ -7,6 +7,7 @@ Runs on CPU.
 Usage: python synth_robinhad.py <opentts root with voices/> <out dir> <model cache dir>
 out/robinhad/<voice>/<id>.wav, out/meta_robinhad.jsonl (resumable)
 """
+
 import json
 import sys
 import time
@@ -43,8 +44,19 @@ def main():
             buf.seek(0)
             wav, sr = sf.read(buf, dtype='float32')
             sf.write(out / 'robinhad' / v / f'{uid}.wav', wav, sr)
-            meta.write(json.dumps({'id': uid, 'voice': v, 'synth_duration': round(len(wav) / sr, 3),
-                                   'time': round(time.time() - ts, 3), 'input': stressed}, ensure_ascii=False) + '\n')
+            meta.write(
+                json.dumps(
+                    {
+                        'id': uid,
+                        'voice': v,
+                        'synth_duration': round(len(wav) / sr, 3),
+                        'time': round(time.time() - ts, 3),
+                        'input': stressed,
+                    },
+                    ensure_ascii=False,
+                )
+                + '\n'
+            )
             meta.flush()
             n += 1
         print(v, n, f'{time.time() - t0:.0f}s', flush=True)

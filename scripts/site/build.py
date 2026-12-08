@@ -5,6 +5,7 @@ Reads ../paper/main.pdf, ../up/assets/figures/*.png, ../up/assets/phoneme_matrix
 ../work/eval_mova/out/{results.json,meta.jsonl,<system>/<voice>/<id>.wav}, sample_ids.json.
 Audio samples are converted to 64 kbit/s mono MP3 with ffmpeg. Re-run to add samples of systems that finish later.
 """
+
 import html
 import json
 import shutil
@@ -16,20 +17,92 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 EVAL = ROOT / 'work/eval_mova/out'
 VOICES = ['kateryna', 'lada', 'mykyta', 'oleksa', 'tetiana']
-SYSTEMS = [('gt', 'Recording', 'Запис'), ('omnivoice', 'OmniVoice + LoRA', 'OmniVoice + LoRA'),
-           ('holos', 'HolosTTS', 'HolosTTS'), ('higgs', 'Higgs Audio v3', 'Higgs Audio v3'),
-           ('mova', 'mova-tts', 'mova-tts'), ('voxtream', 'VoXtream3', 'VoXtream3'), ('firered', 'FireRedTTS3', 'FireRedTTS3'),
-           ('grainspeech', 'GrainSpeech*', 'GrainSpeech*'),
-           ('robinhad', 'Ukrainian TTS*', 'Ukrainian TTS*')]
+SYSTEMS = [
+    ('gt', 'Recording', 'Запис'),
+    ('omnivoice', 'OmniVoice + LoRA', 'OmniVoice + LoRA'),
+    ('holos', 'HolosTTS', 'HolosTTS'),
+    ('higgs', 'Higgs Audio v3', 'Higgs Audio v3'),
+    ('mova', 'mova-tts', 'mova-tts'),
+    ('voxtream', 'VoXtream3', 'VoXtream3'),
+    ('firered', 'FireRedTTS3', 'FireRedTTS3'),
+    ('grainspeech', 'GrainSpeech*', 'GrainSpeech*'),
+    ('robinhad', 'Ukrainian TTS*', 'Ukrainian TTS*'),
+]
 PV = 'https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/'
 # (name, author, en, uk, [(link text, url)]); group 'eval' = evaluated in the paper, 'built' = trained on these voices
-LANG_LABEL = {'en': 'Language', 'uk': 'Мова', 'de': 'Sprache', 'fr': 'Langue', 'es': 'Idioma', 'pt': 'Idioma', 'it': 'Lingua', 'pl': 'Język', 'el': 'Γλώσσα', 'tr': 'Dil', 'ar': 'اللغة', 'he': 'שפה', 'zh': '语言', 'hi': 'भाषा',
-              'ja': '言語', 'ko': '언어'}
-LANGS = [('en', 'English', ''), ('uk', 'Українська', 'uk/'), ('de', 'Deutsch', 'de/'), ('fr', 'Français', 'fr/'), ('es', 'Español', 'es/'), ('pt', 'Português', 'pt/'), ('it', 'Italiano', 'it/'), ('pl', 'Polski', 'pl/'),
-         ('el', 'Ελληνικά', 'el/'), ('tr', 'Türkçe', 'tr/'), ('ar', 'العربية', 'ar/'), ('he', 'עברית', 'he/'), ('zh', '中文', 'zh/'), ('hi', 'हिन्दी', 'hi/'), ('ja', '日本語', 'ja/'), ('ko', '한국어', 'ko/')]
-LOCALE = {'en': 'en_US', 'uk': 'uk_UA', 'de': 'de_DE', 'fr': 'fr_FR', 'es': 'es_ES', 'pt': 'pt_PT', 'it': 'it_IT', 'pl': 'pl_PL', 'el': 'el_GR', 'tr': 'tr_TR', 'ar': 'ar_AR', 'he': 'he_IL', 'zh': 'zh_CN', 'hi': 'hi_IN', 'ja': 'ja_JP', 'ko': 'ko_KR'}
+LANG_LABEL = {
+    'en': 'Language',
+    'uk': 'Мова',
+    'de': 'Sprache',
+    'fr': 'Langue',
+    'es': 'Idioma',
+    'pt': 'Idioma',
+    'it': 'Lingua',
+    'pl': 'Język',
+    'el': 'Γλώσσα',
+    'tr': 'Dil',
+    'ar': 'اللغة',
+    'he': 'שפה',
+    'zh': '语言',
+    'hi': 'भाषा',
+    'ja': '言語',
+    'ko': '언어',
+}
+LANGS = [
+    ('en', 'English', ''),
+    ('uk', 'Українська', 'uk/'),
+    ('de', 'Deutsch', 'de/'),
+    ('fr', 'Français', 'fr/'),
+    ('es', 'Español', 'es/'),
+    ('pt', 'Português', 'pt/'),
+    ('it', 'Italiano', 'it/'),
+    ('pl', 'Polski', 'pl/'),
+    ('el', 'Ελληνικά', 'el/'),
+    ('tr', 'Türkçe', 'tr/'),
+    ('ar', 'العربية', 'ar/'),
+    ('he', 'עברית', 'he/'),
+    ('zh', '中文', 'zh/'),
+    ('hi', 'हिन्दी', 'hi/'),
+    ('ja', '日本語', 'ja/'),
+    ('ko', '한국어', 'ko/'),
+]
+LOCALE = {
+    'en': 'en_US',
+    'uk': 'uk_UA',
+    'de': 'de_DE',
+    'fr': 'fr_FR',
+    'es': 'es_ES',
+    'pt': 'pt_PT',
+    'it': 'it_IT',
+    'pl': 'pl_PL',
+    'el': 'el_GR',
+    'tr': 'tr_TR',
+    'ar': 'ar_AR',
+    'he': 'he_IL',
+    'zh': 'zh_CN',
+    'hi': 'hi_IN',
+    'ja': 'ja_JP',
+    'ko': 'ko_KR',
+}
 DIR = {'ar': 'rtl', 'he': 'rtl'}
-REC = {'en': 'Recording', 'uk': 'Запис', 'de': 'Aufnahme', 'fr': 'Enregistrement', 'es': 'Grabación', 'pt': 'Gravação', 'it': 'Registrazione', 'pl': 'Nagranie', 'el': 'Ηχογράφηση', 'tr': 'Kayıt', 'ar': 'التسجيل', 'he': 'הקלטה', 'zh': '原始录音', 'hi': 'रिकॉर्डिंग', 'ja': '元の録音', 'ko': '원본 녹음'}
+REC = {
+    'en': 'Recording',
+    'uk': 'Запис',
+    'de': 'Aufnahme',
+    'fr': 'Enregistrement',
+    'es': 'Grabación',
+    'pt': 'Gravação',
+    'it': 'Registrazione',
+    'pl': 'Nagranie',
+    'el': 'Ηχογράφηση',
+    'tr': 'Kayıt',
+    'ar': 'التسجيل',
+    'he': 'הקלטה',
+    'zh': '原始录音',
+    'hi': 'रिकॉर्डिंग',
+    'ja': '元の録音',
+    'ko': '원본 녹음',
+}
 MODEL_DESC = {
     'ko': {
         'VoXtream3': '80개 언어를 지원하는 스트리밍 제로샷 음성 합성. CPU 코어 하나로 실시간 동작(비상업용 라이선스).',
@@ -215,111 +288,241 @@ MODEL_DESC = {
     },
 }
 
-TG_LINK = ('<a href="https://t.me/shalenamotion" rel="noopener" target="_blank" dir="ltr">'
-           'Telegram @shalenamotion</a>')  # kateryna's voice talent
+TG_LINK = (
+    '<a href="https://t.me/shalenamotion" rel="noopener" target="_blank" dir="ltr">'
+    'Telegram @shalenamotion</a>'
+)  # kateryna's voice talent
 # "how the corpus was recorded": heading and caption of the studio video of lada
 RECV = {
-    'en': ('Behind the recordings', 'lada, one of the voices of the corpus, reading in the studio (from her Instagram story, 15 s).'),
-    'uk': ('Як записували корпус', 'Лада, один із голосів корпусу, начитує текст у студії (з її історії в Instagram, 15 с).'),
-    'de': ('Hinter den Aufnahmen', 'lada, eine Stimme des Korpus, beim Einlesen im Studio (aus ihrer Instagram-Story, 15 s).'),
-    'fr': ('Les coulisses des enregistrements', 'lada, voix du corpus, en train de lire en studio (extrait de sa story Instagram, 15 s).'),
-    'es': ('Detrás de las grabaciones', 'lada, una de las voces del corpus, leyendo en el estudio (de su historia de Instagram, 15\u00a0s).'),
-    'pt': ('Nos bastidores das gravações', 'lada, uma das vozes do corpus, a ler no estúdio (da sua história no Instagram, 15\u00a0s).'),
-    'it': ('Dietro le registrazioni', 'lada, una delle voci del corpus, mentre legge in studio (dalla sua storia su Instagram, 15\u00a0s).'),
-    'pl': ('Kulisy nagrań', 'lada, jeden z\u00a0głosów korpusu, czyta w\u00a0studiu (z\u00a0jej relacji na Instagramie, 15\u00a0s).'),
-    'el': ('Πίσω από τις ηχογραφήσεις', 'Η lada, μία από τις φωνές του σώματος ομιλίας, διαβάζει στο στούντιο (από το story της στο Instagram, 15\u00a0δευτ.).'),
-    'tr': ('Kayıtların perde arkası', 'Derlemin seslerinden biri olan lada stüdyoda okurken (Instagram hikâyesinden, 15\u00a0sn).'),
+    'en': (
+        'Behind the recordings',
+        'lada, one of the voices of the corpus, reading in the studio (from her Instagram story, 15 s).',
+    ),
+    'uk': (
+        'Як записували корпус',
+        'Лада, один із голосів корпусу, начитує текст у студії (з її історії в Instagram, 15 с).',
+    ),
+    'de': (
+        'Hinter den Aufnahmen',
+        'lada, eine Stimme des Korpus, beim Einlesen im Studio (aus ihrer Instagram-Story, 15 s).',
+    ),
+    'fr': (
+        'Les coulisses des enregistrements',
+        'lada, voix du corpus, en train de lire en studio (extrait de sa story Instagram, 15 s).',
+    ),
+    'es': (
+        'Detrás de las grabaciones',
+        'lada, una de las voces del corpus, leyendo en el estudio (de su historia de Instagram, 15\u00a0s).',
+    ),
+    'pt': (
+        'Nos bastidores das gravações',
+        'lada, uma das vozes do corpus, a ler no estúdio (da sua história no Instagram, 15\u00a0s).',
+    ),
+    'it': (
+        'Dietro le registrazioni',
+        'lada, una delle voci del corpus, mentre legge in studio (dalla sua storia su Instagram, 15\u00a0s).',
+    ),
+    'pl': (
+        'Kulisy nagrań',
+        'lada, jeden z\u00a0głosów korpusu, czyta w\u00a0studiu (z\u00a0jej relacji na Instagramie, 15\u00a0s).',
+    ),
+    'el': (
+        'Πίσω από τις ηχογραφήσεις',
+        'Η lada, μία από τις φωνές του σώματος ομιλίας, διαβάζει στο στούντιο (από το story της στο Instagram, 15\u00a0δευτ.).',
+    ),
+    'tr': (
+        'Kayıtların perde arkası',
+        'Derlemin seslerinden biri olan lada stüdyoda okurken (Instagram hikâyesinden, 15\u00a0sn).',
+    ),
     'ar': ('خلف التسجيلات', 'لادا، إحدى أصوات المدوَّنة، تقرأ في الاستوديو (من قصتها على Instagram، ‏15 ثانية).'),
     'zh': ('录音幕后', '语料库的声音之一 lada 在录音室朗读（摘自她的 Instagram 快拍，15 秒）。'),
-    'ja': ('録音の舞台裏', 'コーパスの声のひとり lada がスタジオで朗読している様子（本人の Instagram ストーリーより、15 秒）。'),
+    'ja': (
+        '録音の舞台裏',
+        'コーパスの声のひとり lada がスタジオで朗読している様子（本人の Instagram ストーリーより、15 秒）。',
+    ),
     'he': ('מאחורי ההקלטות', 'lada, אחד הקולות של הקורפוס, מקליטה באולפן (מתוך הסטורי שלה ב‑Instagram,‏ 15 שנ׳).'),
-    'ko': ('녹음 현장', '코퍼스의 목소리 중 한 명인 lada가 스튜디오에서 낭독하는 모습(본인의 Instagram 스토리 중에서, 15초).'),
+    'ko': (
+        '녹음 현장',
+        '코퍼스의 목소리 중 한 명인 lada가 스튜디오에서 낭독하는 모습(본인의 Instagram 스토리 중에서, 15초).',
+    ),
     'hi': ('रिकॉर्डिंग के पीछे', 'कॉर्पस की एक आवाज़ lada स्टूडियो में पढ़ते हुए (उनकी Instagram स्टोरी से, 15 सेकंड)।'),
 }
 # Web fonts per page language (Google Fonts, served with unicode-range subsets); Inter covers Latin (incl. Turkish and Polish), Cyrillic and Greek
-FONTS = {'ar': 'family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&', 'he': 'family=Noto+Sans+Hebrew:wght@400;500;600;700&',
-         'zh': 'family=Noto+Sans+SC:wght@400;500;700&',
-         'ja': 'family=Noto+Sans+JP:wght@400;500;700&', 'ko': 'family=Noto+Sans+KR:wght@400;500;700&',
-         'hi': 'family=Noto+Sans+Devanagari:wght@400;500;600;700&'}
+FONTS = {
+    'ar': 'family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&',
+    'he': 'family=Noto+Sans+Hebrew:wght@400;500;600;700&',
+    'zh': 'family=Noto+Sans+SC:wght@400;500;700&',
+    'ja': 'family=Noto+Sans+JP:wght@400;500;700&',
+    'ko': 'family=Noto+Sans+KR:wght@400;500;700&',
+    'hi': 'family=Noto+Sans+Devanagari:wght@400;500;600;700&',
+}
 # translations of the paper (paper/i18n/<lang>/main.pdf) and the labels of their links
 TRANSLATED = ['uk', 'de', 'fr', 'ar', 'zh', 'hi', 'ja', 'he', 'ko', 'es', 'pt', 'it', 'el', 'tr', 'pl']
-PAPER_TR = {'uk': ('Стаття (PDF)', 'Англійський оригінал (PDF)'), 'de': ('Artikel (PDF)', 'Englisches Original (PDF)'),
-            'fr': ('Article (PDF)', 'Original anglais (PDF)'), 'es': ('Artículo (PDF)', 'Original en inglés (PDF)'),
-            'pt': ('Artigo (PDF)', 'Original em inglês (PDF)'), 'it': ('Articolo (PDF)', 'Originale in inglese (PDF)'),
-            'pl': ('Artykuł (PDF)', 'Oryginał angielski (PDF)'),
-            'el': ('Άρθρο (PDF)', 'Αγγλικό πρωτότυπο (PDF)'), 'tr': ('Makale (PDF)', 'İngilizce orijinal (PDF)'),
-            'ar': ('الورقة (PDF)', 'الأصل الإنجليزي (PDF)'),
-            'he': ('מאמר (PDF)', 'המקור באנגלית (PDF)'),
-            'zh': ('论文（PDF）', '英文原文（PDF）'), 'hi': ('शोधपत्र (PDF)', 'अंग्रेज़ी मूल (PDF)'),
-            'ja': ('論文（PDF）', '英語原文（PDF）'), 'ko': ('논문 (PDF)', '영어 원문 (PDF)')}
+PAPER_TR = {
+    'uk': ('Стаття (PDF)', 'Англійський оригінал (PDF)'),
+    'de': ('Artikel (PDF)', 'Englisches Original (PDF)'),
+    'fr': ('Article (PDF)', 'Original anglais (PDF)'),
+    'es': ('Artículo (PDF)', 'Original en inglés (PDF)'),
+    'pt': ('Artigo (PDF)', 'Original em inglês (PDF)'),
+    'it': ('Articolo (PDF)', 'Originale in inglese (PDF)'),
+    'pl': ('Artykuł (PDF)', 'Oryginał angielski (PDF)'),
+    'el': ('Άρθρο (PDF)', 'Αγγλικό πρωτότυπο (PDF)'),
+    'tr': ('Makale (PDF)', 'İngilizce orijinal (PDF)'),
+    'ar': ('الورقة (PDF)', 'الأصل الإنجليزي (PDF)'),
+    'he': ('מאמר (PDF)', 'המקור באנגלית (PDF)'),
+    'zh': ('论文（PDF）', '英文原文（PDF）'),
+    'hi': ('शोधपत्र (PDF)', 'अंग्रेज़ी मूल (PDF)'),
+    'ja': ('論文（PDF）', '英語原文（PDF）'),
+    'ko': ('논문 (PDF)', '영어 원문 (PDF)'),
+}
 AUTHOR_URL = {
-    'Mykhailo Mulesa': 'https://huggingface.co/Mikhailo', 'Dmytro Karaush': 'https://huggingface.co/dkaraush',
-    'Serhiy Stetskovych': 'https://huggingface.co/patriotyk', 'Boson AI': 'https://www.boson.ai/', 'Nikita Torgashov': 'https://huggingface.co/herimor',
-    'Dmytro Makovieiev': 'https://huggingface.co/dmytro-m', 'Rhasspy': 'https://github.com/rhasspy',
+    'Mykhailo Mulesa': 'https://huggingface.co/Mikhailo',
+    'Dmytro Karaush': 'https://huggingface.co/dkaraush',
+    'Serhiy Stetskovych': 'https://huggingface.co/patriotyk',
+    'Boson AI': 'https://www.boson.ai/',
+    'Nikita Torgashov': 'https://huggingface.co/herimor',
+    'Dmytro Makovieiev': 'https://huggingface.co/dmytro-m',
+    'Rhasspy': 'https://github.com/rhasspy',
     'Clement Ruhm': 'https://huggingface.co/clementruhm',
-    'Yurii Paniv': 'https://huggingface.co/robinhad', 'FireRed Team': 'https://huggingface.co/FireRedTeam',
+    'Yurii Paniv': 'https://huggingface.co/robinhad',
+    'FireRed Team': 'https://huggingface.co/FireRedTeam',
 }
 MODELS = {
     'eval': [
-        ('mova-tts', 'Mykhailo Mulesa', 'NeuTTS Air fine-tuned on ~1,460 h of Ukrainian; voice cloning, presets of these voices.',
-         'NeuTTS Air, донавчена на ~1 460 год української; клонування голосу, пресети цих голосів.',
-         [('Hugging Face', 'https://huggingface.co/Mikhailo/mova-tts')]),
-        ('OmniVoice + LoRA', 'Dmytro Karaush', 'Ukrainian LoRA for the OmniVoice zero-shot model, reads stressed text.',
-         'Українська LoRA для zero-shot моделі OmniVoice, читає текст із наголосами.',
-         [('Hugging Face', 'https://huggingface.co/dkaraush/omnivoice-lora-uk')]),
-        ('HolosTTS', 'Serhiy Stetskovych', 'Fast Ukrainian TTS on IPA phonemes with voice cloning; PyTorch, ONNX, MLX, Android.',
-         'Швидкий український синтез на фонемах IPA з клонуванням голосу; PyTorch, ONNX, MLX, Android.',
-         [('Hugging Face', 'https://huggingface.co/patriotyk/HolosTTS'), ('Demo', 'https://huggingface.co/spaces/patriotyk/HolosTTS')]),
-        ('Higgs Audio v3', 'Boson AI', 'Multilingual 4B codec language model with zero-shot voice cloning (non-commercial licence).',
-         'Багатомовна 4B кодекова мовна модель із zero-shot клонуванням голосу (некомерційна ліцензія).',
-         [('Hugging Face', 'https://huggingface.co/bosonai/higgs-audio-v3-tts-4b'),
-          ('transformers port', 'https://huggingface.co/multimodalart/higgs-audio-v3-tts-4b-transformers')]),
-        ('VoXtream3', 'Nikita Torgashov', 'Streaming zero-shot TTS in 80 languages, real time on one CPU core (non-commercial licence).',
-         'Потоковий zero-shot синтез 80 мовами, у реальному часі на одному ядрі CPU (некомерційна ліцензія).',
-         [('Hugging Face', 'https://huggingface.co/herimor/voxtream3'), ('Demo', 'https://huggingface.co/spaces/herimor/voxtream3'),
-          ('GitHub', 'https://github.com/herimor/voxtream')]),
-        ('FireRedTTS3', 'FireRed Team', 'Multilingual zero-shot TTS in 24 languages: Qwen3 backbone + diffusion transformer over RedAE latents; also voice design and speech editing.',
-         'Багатомовний zero-shot синтез 24 мовами: Qwen3 + дифузійний трансформер над латентами RedAE; також дизайн голосу й редагування мовлення.',
-         [('Hugging Face', 'https://huggingface.co/FireRedTeam/FireRedTTS3'), ('Demo', 'https://huggingface.co/spaces/patriotyk/firered-tts3')]),
+        (
+            'mova-tts',
+            'Mykhailo Mulesa',
+            'NeuTTS Air fine-tuned on ~1,460 h of Ukrainian; voice cloning, presets of these voices.',
+            'NeuTTS Air, донавчена на ~1 460 год української; клонування голосу, пресети цих голосів.',
+            [('Hugging Face', 'https://huggingface.co/Mikhailo/mova-tts')],
+        ),
+        (
+            'OmniVoice + LoRA',
+            'Dmytro Karaush',
+            'Ukrainian LoRA for the OmniVoice zero-shot model, reads stressed text.',
+            'Українська LoRA для zero-shot моделі OmniVoice, читає текст із наголосами.',
+            [('Hugging Face', 'https://huggingface.co/dkaraush/omnivoice-lora-uk')],
+        ),
+        (
+            'HolosTTS',
+            'Serhiy Stetskovych',
+            'Fast Ukrainian TTS on IPA phonemes with voice cloning; PyTorch, ONNX, MLX, Android.',
+            'Швидкий український синтез на фонемах IPA з клонуванням голосу; PyTorch, ONNX, MLX, Android.',
+            [
+                ('Hugging Face', 'https://huggingface.co/patriotyk/HolosTTS'),
+                ('Demo', 'https://huggingface.co/spaces/patriotyk/HolosTTS'),
+            ],
+        ),
+        (
+            'Higgs Audio v3',
+            'Boson AI',
+            'Multilingual 4B codec language model with zero-shot voice cloning (non-commercial licence).',
+            'Багатомовна 4B кодекова мовна модель із zero-shot клонуванням голосу (некомерційна ліцензія).',
+            [
+                ('Hugging Face', 'https://huggingface.co/bosonai/higgs-audio-v3-tts-4b'),
+                ('transformers port', 'https://huggingface.co/multimodalart/higgs-audio-v3-tts-4b-transformers'),
+            ],
+        ),
+        (
+            'VoXtream3',
+            'Nikita Torgashov',
+            'Streaming zero-shot TTS in 80 languages, real time on one CPU core (non-commercial licence).',
+            'Потоковий zero-shot синтез 80 мовами, у реальному часі на одному ядрі CPU (некомерційна ліцензія).',
+            [
+                ('Hugging Face', 'https://huggingface.co/herimor/voxtream3'),
+                ('Demo', 'https://huggingface.co/spaces/herimor/voxtream3'),
+                ('GitHub', 'https://github.com/herimor/voxtream'),
+            ],
+        ),
+        (
+            'FireRedTTS3',
+            'FireRed Team',
+            'Multilingual zero-shot TTS in 24 languages: Qwen3 backbone + diffusion transformer over RedAE latents; also voice design and speech editing.',
+            'Багатомовний zero-shot синтез 24 мовами: Qwen3 + дифузійний трансформер над латентами RedAE; також дизайн голосу й редагування мовлення.',
+            [
+                ('Hugging Face', 'https://huggingface.co/FireRedTeam/FireRedTTS3'),
+                ('Demo', 'https://huggingface.co/spaces/patriotyk/firered-tts3'),
+            ],
+        ),
     ],
     'built': [
-        ('GrainSpeech voices', 'Dmytro Makovieiev', 'Tiny on-device models (267k-parameter acoustic model + HiFi-GAN), one per voice.',
-         'Крихітні моделі для пристроїв (акустична модель на 267 тис. параметрів + HiFi-GAN), по одній на голос.',
-         [('mykyta', 'https://huggingface.co/dmytro-m/uk-tts-mykyta'), ('oleksa', 'https://huggingface.co/dmytro-m/uk-tts-oleksa'),
-          ('tetiana', 'https://huggingface.co/dmytro-m/uk-tts-tetiana')]),
-        ('TalkToMe', 'Dmytro Makovieiev', 'Offline TTS app for the M5Stack Cardputer Zero and Linux/macOS, with the GrainSpeech voices.',
-         'Офлайн-застосунок синтезу для M5Stack Cardputer Zero та Linux/macOS із голосами GrainSpeech.',
-         [('GitHub', 'https://github.com/d4rkmen/talktome')]),
-        ('Piper voices', 'Rhasspy', 'Fast local VITS voices: lada, mykyta, oleksa, tetiana and a multi-speaker model.',
-         'Швидкі локальні голоси VITS: lada, mykyta, oleksa, tetiana і багатодикторська модель.',
-         [('lada', PV + 'lada'), ('mykyta', PV + 'mykyta'), ('oleksa', PV + 'oleksa'), ('tetiana', PV + 'tetiana'),
-          ('multi-speaker', PV + 'ukrainian_tts'), ('Piper', 'https://github.com/rhasspy/piper')]),
-        ('Ukrainian TTS', 'Yurii Paniv', 'Multi-speaker VITS (ESPnet) of lada, mykyta, oleksa and tetiana (plus dmytro), with automatic stress; offline Python package and Telegram bot.',
-         'Багатодикторська VITS (ESPnet) для lada, mykyta, oleksa і tetiana (а також dmytro) з автоматичним наголошуванням; офлайн-пакет Python і Telegram-бот.',
-         [('GitHub', 'https://github.com/robinhad/ukrainian-tts'),
-          ('Telegram', 'https://t.me/uk_tts_bot')]),
-        ('Balacoon TTS', 'Clement Ruhm', 'Multi-speaker JETS model of lada, mykyta and tetiana (the package currently outputs silence).',
-         'Багатодикторська модель JETS для lada, mykyta і tetiana (пакет зараз видає тишу).',
-         [('Hugging Face', 'https://huggingface.co/balacoon/tts')]),
+        (
+            'GrainSpeech voices',
+            'Dmytro Makovieiev',
+            'Tiny on-device models (267k-parameter acoustic model + HiFi-GAN), one per voice.',
+            'Крихітні моделі для пристроїв (акустична модель на 267 тис. параметрів + HiFi-GAN), по одній на голос.',
+            [
+                ('mykyta', 'https://huggingface.co/dmytro-m/uk-tts-mykyta'),
+                ('oleksa', 'https://huggingface.co/dmytro-m/uk-tts-oleksa'),
+                ('tetiana', 'https://huggingface.co/dmytro-m/uk-tts-tetiana'),
+            ],
+        ),
+        (
+            'TalkToMe',
+            'Dmytro Makovieiev',
+            'Offline TTS app for the M5Stack Cardputer Zero and Linux/macOS, with the GrainSpeech voices.',
+            'Офлайн-застосунок синтезу для M5Stack Cardputer Zero та Linux/macOS із голосами GrainSpeech.',
+            [('GitHub', 'https://github.com/d4rkmen/talktome')],
+        ),
+        (
+            'Piper voices',
+            'Rhasspy',
+            'Fast local VITS voices: lada, mykyta, oleksa, tetiana and a multi-speaker model.',
+            'Швидкі локальні голоси VITS: lada, mykyta, oleksa, tetiana і багатодикторська модель.',
+            [
+                ('lada', PV + 'lada'),
+                ('mykyta', PV + 'mykyta'),
+                ('oleksa', PV + 'oleksa'),
+                ('tetiana', PV + 'tetiana'),
+                ('multi-speaker', PV + 'ukrainian_tts'),
+                ('Piper', 'https://github.com/rhasspy/piper'),
+            ],
+        ),
+        (
+            'Ukrainian TTS',
+            'Yurii Paniv',
+            'Multi-speaker VITS (ESPnet) of lada, mykyta, oleksa and tetiana (plus dmytro), with automatic stress; offline Python package and Telegram bot.',
+            'Багатодикторська VITS (ESPnet) для lada, mykyta, oleksa і tetiana (а також dmytro) з автоматичним наголошуванням; офлайн-пакет Python і Telegram-бот.',
+            [('GitHub', 'https://github.com/robinhad/ukrainian-tts'), ('Telegram', 'https://t.me/uk_tts_bot')],
+        ),
+        (
+            'Balacoon TTS',
+            'Clement Ruhm',
+            'Multi-speaker JETS model of lada, mykyta and tetiana (the package currently outputs silence).',
+            'Багатодикторська модель JETS для lada, mykyta і tetiana (пакет зараз видає тишу).',
+            [('Hugging Face', 'https://huggingface.co/balacoon/tts')],
+        ),
     ],
 }
 
 SOCIAL = [
-    ('GitHub', 'https://github.com/egorsmkv',
-     'M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17'
-     '-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65'
-     '-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2'
-     '-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15'
-     '.46.55.38A8 8 0 0 0 8 0z'),
-    ('X', 'https://x.com/yehor_smoliakov',
-     'M12.6 1h2.3L9.9 6.8 15.8 15h-4.6L7.6 10.2 3.4 15H1.1l5.4-6.2L.8 1h4.7l3.3 4.4zM11.8 13.6h1.3L4.9 2.3H3.5z'),
-    ('LinkedIn', 'https://www.linkedin.com/in/yehor-smoliakov/',
-     'M13.6 0H2.4A2.4 2.4 0 0 0 0 2.4v11.2A2.4 2.4 0 0 0 2.4 16h11.2a2.4 2.4 0 0 0 2.4-2.4V2.4A2.4 2.4 0 0 0 13.6 0zM4.9'
-     ' 13.4H2.6V6h2.3zM3.7 5a1.3 1.3 0 1 1 0-2.7 1.3 1.3 0 0 1 0 2.7zm9.7 8.4h-2.3V9.8c0-.9 0-2-1.2-2s-1.4 1-1.4 1.9v3.7'
-     'H6.2V6h2.2v1h.1c.3-.6 1.1-1.2 2.2-1.2 2.4 0 2.8 1.5 2.8 3.5z'),
-    ('ORCID', 'https://orcid.org/0000-0002-8272-2095',
-     'M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zM5.3 11.6h-1V4.9h1zM4.8 4.1a.65.65 0 1 1 0-1.3.65.65 0 0 1 0 1.3zm2 7.5V4.9h2.6'
-     'c2.5 0 3.6 1.8 3.6 3.35 0 1.7-1.3 3.35-3.6 3.35zm1-.9h1.5c2.1 0 2.6-1.6 2.6-2.45 0-1.4-.9-2.45-2.6-2.45H7.8z'),
+    (
+        'GitHub',
+        'https://github.com/egorsmkv',
+        'M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17'
+        '-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65'
+        '-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2'
+        '-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15'
+        '.46.55.38A8 8 0 0 0 8 0z',
+    ),
+    (
+        'X',
+        'https://x.com/yehor_smoliakov',
+        'M12.6 1h2.3L9.9 6.8 15.8 15h-4.6L7.6 10.2 3.4 15H1.1l5.4-6.2L.8 1h4.7l3.3 4.4zM11.8 13.6h1.3L4.9 2.3H3.5z',
+    ),
+    (
+        'LinkedIn',
+        'https://www.linkedin.com/in/yehor-smoliakov/',
+        'M13.6 0H2.4A2.4 2.4 0 0 0 0 2.4v11.2A2.4 2.4 0 0 0 2.4 16h11.2a2.4 2.4 0 0 0 2.4-2.4V2.4A2.4 2.4 0 0 0 13.6 0zM4.9'
+        ' 13.4H2.6V6h2.3zM3.7 5a1.3 1.3 0 1 1 0-2.7 1.3 1.3 0 0 1 0 2.7zm9.7 8.4h-2.3V9.8c0-.9 0-2-1.2-2s-1.4 1-1.4 1.9v3.7'
+        'H6.2V6h2.2v1h.1c.3-.6 1.1-1.2 2.2-1.2 2.4 0 2.8 1.5 2.8 3.5z',
+    ),
+    (
+        'ORCID',
+        'https://orcid.org/0000-0002-8272-2095',
+        'M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zM5.3 11.6h-1V4.9h1zM4.8 4.1a.65.65 0 1 1 0-1.3.65.65 0 0 1 0 1.3zm2 7.5V4.9h2.6'
+        'c2.5 0 3.6 1.8 3.6 3.35 0 1.7-1.3 3.35-3.6 3.35zm1-.9h1.5c2.1 0 2.6-1.6 2.6-2.45 0-1.4-.9-2.45-2.6-2.45H7.8z',
+    ),
 ]
 
 TR = json.load(open(HERE / 'translations.json'))  # English translations of the sample sentences
@@ -330,10 +533,13 @@ SITE = 'https://egorsmkv.github.io/opentts-paper/'
 
 T = {
     'en': {
-        'lang': 'en', 'prefix': '',
+        'lang': 'en',
+        'prefix': '',
         'title': 'OpenTTS-UK: A Cleaned and Annotated Multi-Speaker Ukrainian Text-to-Speech Corpus',
-        'desc': ('OpenTTS-UK: 24.45 hours of Ukrainian speech from five speakers at 48 kHz with stress marks, '
-                 'sentence-disjoint splits and a TTS benchmark. Paper, audio samples and results.'),
+        'desc': (
+            'OpenTTS-UK: 24.45 hours of Ukrainian speech from five speakers at 48 kHz with stress marks, '
+            'sentence-disjoint splits and a TTS benchmark. Paper, audio samples and results.'
+        ),
         'url': SITE,
         'aff': 'Institute of Information Technologies and Systems of the National Academy of Sciences of Ukraine',
         'links': [('Paper (PDF)', 'opentts-uk.pdf'), ('Dataset on Hugging Face', HF)],
@@ -349,26 +555,49 @@ provides for every utterance the normalised text, the text with lexical stress, 
 digits, the original text, an ASR transcript and its character error rate. As a benchmark, we evaluate open
 voice-cloning models and speaker-dependent models on the test split.""",
         'h_glance': 'The corpus at a glance',
-        'glance': [('24.45 h', 'of speech at 48 kHz'), ('23,738', 'utterances'), ('5', 'speakers (3 female, 2 male)'),
-                   ('1,198', 'test utterances, sentence-disjoint')],
+        'glance': [
+            ('24.45 h', 'of speech at 48 kHz'),
+            ('23,738', 'utterances'),
+            ('5', 'speakers (3 female, 2 male)'),
+            ('1,198', 'test utterances, sentence-disjoint'),
+        ],
         'h_samples': 'Audio samples',
         'samples_note': """Two test sentences per speaker (with an English translation), chosen at random among those of 3–7 s (not by quality).
 The cloning models copy the voice from one recording of the training split. *GrainSpeech voices and Ukrainian TTS were
 trained on these recordings and saw the test sentences; GrainSpeech exists for mykyta, oleksa and tetiana only,
 Ukrainian TTS for all speakers except kateryna.""",
-        'text': 'Text', 'na': '—', 'pending': 'in progress', 'play': 'Play', 'theme': 'Toggle dark theme', 'h_models': 'Models', 'by': 'by',
-        'g_eval': 'Evaluated in the paper', 'g_built': 'Built on these voices',
+        'text': 'Text',
+        'na': '—',
+        'pending': 'in progress',
+        'play': 'Play',
+        'theme': 'Toggle dark theme',
+        'h_models': 'Models',
+        'by': 'by',
+        'g_eval': 'Evaluated in the paper',
+        'g_built': 'Built on these voices',
         'h_results': 'Benchmark results',
         'results_note': """Automatic metrics on the test split. UTMOS: predicted naturalness (1–5). CER: character error
 rate of the w2v-bert-v6 transcript. Fail: share of sentences with CER above 10%. SIM: speaker similarity to the
 recording of the same sentence (two recordings of the same speaker: {same:.3f}; of different speakers: {other:.3f}).""",
-        'sys': 'System', 'b_clone': 'Zero-shot voice cloning', 'b_dep': 'Trained on these recordings (test sentences seen)',
-        'rec_same': 'Recordings, same sentences', 'n': 'Utterances',
+        'sys': 'System',
+        'b_clone': 'Zero-shot voice cloning',
+        'b_dep': 'Trained on these recordings (test sentences seen)',
+        'rec_same': 'Recordings, same sentences',
+        'n': 'Utterances',
         'h_figs': 'Statistics',
-        'figs': {'hours': 'Hours per speaker and split', 'duration': 'Utterance duration',
-                 'speaking_rate': 'Speaking rate', 'f0': 'Fundamental frequency', 'cer': 'Text–audio agreement (CER)',
-                 'phonemes': 'Phoneme frequencies', 'phoneme_matrix': 'Pairs of adjacent phonemes'},
-        'prev': 'Previous figure', 'next': 'Next figure', 'zoom': 'Open enlarged', 'close': 'Close',
+        'figs': {
+            'hours': 'Hours per speaker and split',
+            'duration': 'Utterance duration',
+            'speaking_rate': 'Speaking rate',
+            'f0': 'Fundamental frequency',
+            'cer': 'Text–audio agreement (CER)',
+            'phonemes': 'Phoneme frequencies',
+            'phoneme_matrix': 'Pairs of adjacent phonemes',
+        },
+        'prev': 'Previous figure',
+        'next': 'Next figure',
+        'zoom': 'Open enlarged',
+        'close': 'Close',
         'zhint': 'Click the image to zoom in, scroll to pan; Esc to close.',
         'h_use': 'Usage',
         'h_cite': 'Citation',
@@ -378,10 +607,13 @@ voice talent, {TG}). The audio samples of other systems are shown for research c
 models.""",
     },
     'uk': {
-        'lang': 'uk', 'prefix': '../',
+        'lang': 'uk',
+        'prefix': '../',
         'title': 'OpenTTS-UK: очищений і анотований багатодикторський корпус для синтезу українського мовлення',
-        'desc': ('OpenTTS-UK: 24,45 години українського мовлення п\'яти дикторів, 48 кГц, з наголосами, вибірками без '
-                 'спільних речень і бенчмарком синтезу мовлення. Стаття, аудіоприклади й результати.'),
+        'desc': (
+            "OpenTTS-UK: 24,45 години українського мовлення п'яти дикторів, 48 кГц, з наголосами, вибірками без "
+            'спільних речень і бенчмарком синтезу мовлення. Стаття, аудіоприклади й результати.'
+        ),
         'url': SITE + 'uk/',
         'aff': 'Інститут інформаційних технологій і систем НАН України',
         'links': [('Стаття (PDF, англ.)', '../opentts-uk.pdf'), ('Датасет на Hugging Face', HF)],
@@ -397,26 +629,49 @@ train, validation і test, які не мають спільних речень,
 текст із наголосами, запис із цифрами, оригінальний текст, транскрипт ASR і його CER. Як бенчмарк ми оцінюємо на
 тестовій вибірці відкриті моделі клонування голосу й моделі, навчені на окремих дикторах.""",
         'h_glance': 'Корпус коротко',
-        'glance': [('24,45 год', 'мовлення, 48 кГц'), ('23 738', 'фраз'), ('5', 'дикторів (3 жінки, 2 чоловіки)'),
-                   ('1 198', 'тестових фраз без спільних речень')],
+        'glance': [
+            ('24,45 год', 'мовлення, 48 кГц'),
+            ('23 738', 'фраз'),
+            ('5', 'дикторів (3 жінки, 2 чоловіки)'),
+            ('1 198', 'тестових фраз без спільних речень'),
+        ],
         'h_samples': 'Аудіоприклади',
         'samples_note': """По два тестові речення на диктора (з перекладом англійською), вибрані випадково серед речень тривалістю 3–7 с (не за
 якістю). Моделі клонування копіюють голос з одного запису навчальної вибірки. *Голоси GrainSpeech і Ukrainian TTS
 навчено на цих записах, тож тестові речення вони вже бачили; GrainSpeech є лише для mykyta, oleksa і tetiana,
 Ukrainian TTS — для всіх дикторів, крім kateryna.""",
-        'text': 'Текст', 'na': '—', 'pending': 'синтезується', 'play': 'Слухати', 'theme': 'Перемкнути темну тему', 'h_models': 'Моделі', 'by': 'автор:',
-        'g_eval': 'Оцінені в статті', 'g_built': 'Створені на цих голосах',
+        'text': 'Текст',
+        'na': '—',
+        'pending': 'синтезується',
+        'play': 'Слухати',
+        'theme': 'Перемкнути темну тему',
+        'h_models': 'Моделі',
+        'by': 'автор:',
+        'g_eval': 'Оцінені в статті',
+        'g_built': 'Створені на цих голосах',
         'h_results': 'Результати бенчмарку',
         'results_note': """Автоматичні метрики на тестовій вибірці. UTMOS: передбачена природність (1–5). CER: частка
 помилок символів у транскрипті w2v-bert-v6. Fail: частка речень із CER понад 10%. SIM: схожість голосу із записом
 того самого речення (два записи одного диктора: {same:.3f}; різних дикторів: {other:.3f}).""",
-        'sys': 'Система', 'b_clone': 'Zero-shot клонування голосу', 'b_dep': 'Навчені на цих записах (тестові речення бачили)',
-        'rec_same': 'Записи, ті самі речення', 'n': 'Фраз',
+        'sys': 'Система',
+        'b_clone': 'Zero-shot клонування голосу',
+        'b_dep': 'Навчені на цих записах (тестові речення бачили)',
+        'rec_same': 'Записи, ті самі речення',
+        'n': 'Фраз',
         'h_figs': 'Статистика',
-        'figs': {'hours': 'Години за дикторами й вибірками', 'duration': 'Тривалість фраз',
-                 'speaking_rate': 'Темп мовлення', 'f0': 'Частота основного тону', 'cer': 'Відповідність тексту й аудіо (CER)',
-                 'phonemes': 'Частоти фонем', 'phoneme_matrix': 'Пари сусідніх фонем'},
-        'prev': 'Попередній графік', 'next': 'Наступний графік', 'zoom': 'Відкрити збільшеним', 'close': 'Закрити',
+        'figs': {
+            'hours': 'Години за дикторами й вибірками',
+            'duration': 'Тривалість фраз',
+            'speaking_rate': 'Темп мовлення',
+            'f0': 'Частота основного тону',
+            'cer': 'Відповідність тексту й аудіо (CER)',
+            'phonemes': 'Частоти фонем',
+            'phoneme_matrix': 'Пари сусідніх фонем',
+        },
+        'prev': 'Попередній графік',
+        'next': 'Наступний графік',
+        'zoom': 'Відкрити збільшеним',
+        'close': 'Закрити',
         'zhint': 'Клікніть на зображення, щоб збільшити, прокручуйте для огляду; Esc — закрити.',
         'h_use': 'Використання',
         'h_cite': 'Цитування',
@@ -425,10 +680,13 @@ Ukrainian TTS — для всіх дикторів, крім kateryna.""",
 згодою дикторки, {TG}). Аудіоприклади інших систем наведено для дослідницького порівняння на умовах ліцензій цих моделей.""",
     },
     'de': {
-        'lang': 'de', 'prefix': '../',
+        'lang': 'de',
+        'prefix': '../',
         'title': 'OpenTTS-UK: ein bereinigtes und annotiertes ukrainisches Mehrsprecher-Korpus für die Sprachsynthese',
-        'desc': ('OpenTTS-UK: 24,45 Stunden ukrainische Sprache von fünf Sprechern bei 48 kHz mit Betonungszeichen, '
-                 'satzdisjunkten Splits und einem TTS-Benchmark. Artikel, Hörbeispiele und Ergebnisse.'),
+        'desc': (
+            'OpenTTS-UK: 24,45 Stunden ukrainische Sprache von fünf Sprechern bei 48 kHz mit Betonungszeichen, '
+            'satzdisjunkten Splits und einem TTS-Benchmark. Artikel, Hörbeispiele und Ergebnisse.'
+        ),
         'url': SITE + 'de/',
         'aff': 'Institut für Informationstechnologien und Systeme der Nationalen Akademie der Wissenschaften der Ukraine',
         'links': [('Artikel (PDF, engl.)', '../opentts-uk.pdf'), ('Datensatz auf Hugging Face', HF)],
@@ -445,37 +703,65 @@ liefert für jede Äußerung den normalisierten Text, den Text mit Wortbetonung,
 Originaltext, ein ASR-Transkript und dessen Zeichenfehlerrate. Als Benchmark evaluieren wir offene
 Stimmklon-Modelle und sprecherabhängige Modelle auf dem Test-Split.""",
         'h_glance': 'Das Korpus auf einen Blick',
-        'glance': [('24,45 h', 'Sprache bei 48 kHz'), ('23.738', 'Äußerungen'), ('5', 'Sprecher (3 weiblich, 2 männlich)'),
-                   ('1.198', 'Testäußerungen, satzdisjunkt')],
+        'glance': [
+            ('24,45 h', 'Sprache bei 48 kHz'),
+            ('23.738', 'Äußerungen'),
+            ('5', 'Sprecher (3 weiblich, 2 männlich)'),
+            ('1.198', 'Testäußerungen, satzdisjunkt'),
+        ],
         'h_samples': 'Hörbeispiele',
         'samples_note': """Zwei Testsätze pro Sprecher (mit deutscher Übersetzung), zufällig aus den Sätzen von 3–7 s
 gewählt (nicht nach Qualität). Die Klonmodelle übernehmen die Stimme aus einer Aufnahme des Trainingssplits.
 *Die GrainSpeech-Stimmen und Ukrainian TTS wurden auf diesen Aufnahmen trainiert und haben die Testsätze gesehen;
 GrainSpeech gibt es nur für mykyta, oleksa und tetiana, Ukrainian TTS für alle Sprecher außer kateryna.""",
-        'text': 'Text', 'na': '—', 'pending': 'in Arbeit', 'play': 'Abspielen', 'theme': 'Dunkles Design umschalten',
-        'h_models': 'Modelle', 'by': 'von', 'g_eval': 'Im Artikel evaluiert', 'g_built': 'Auf diesen Stimmen aufgebaut',
+        'text': 'Text',
+        'na': '—',
+        'pending': 'in Arbeit',
+        'play': 'Abspielen',
+        'theme': 'Dunkles Design umschalten',
+        'h_models': 'Modelle',
+        'by': 'von',
+        'g_eval': 'Im Artikel evaluiert',
+        'g_built': 'Auf diesen Stimmen aufgebaut',
         'h_results': 'Benchmark-Ergebnisse',
         'results_note': """Automatische Metriken auf dem Test-Split. UTMOS: vorhergesagte Natürlichkeit (1–5). CER:
 Zeichenfehlerrate des w2v-bert-v6-Transkripts. Fail: Anteil der Sätze mit CER über 10 %. SIM: Sprecherähnlichkeit
 zur Aufnahme desselben Satzes (zwei Aufnahmen desselben Sprechers: {same:.3f}; verschiedener Sprecher: {other:.3f}).""",
-        'sys': 'System', 'b_clone': 'Zero-Shot-Stimmklonen', 'b_dep': 'Auf diesen Aufnahmen trainiert (Testsätze gesehen)',
-        'rec_same': 'Aufnahmen, dieselben Sätze', 'n': 'Äußerungen',
+        'sys': 'System',
+        'b_clone': 'Zero-Shot-Stimmklonen',
+        'b_dep': 'Auf diesen Aufnahmen trainiert (Testsätze gesehen)',
+        'rec_same': 'Aufnahmen, dieselben Sätze',
+        'n': 'Äußerungen',
         'h_figs': 'Statistik',
-        'figs': {'hours': 'Stunden pro Sprecher und Split', 'duration': 'Dauer der Äußerungen',
-                 'speaking_rate': 'Sprechgeschwindigkeit', 'f0': 'Grundfrequenz', 'cer': 'Text-Audio-Übereinstimmung (CER)',
-                 'phonemes': 'Phonemhäufigkeiten', 'phoneme_matrix': 'Paare benachbarter Phoneme'},
-        'prev': 'Vorherige Abbildung', 'next': 'Nächste Abbildung', 'zoom': 'Vergrößert öffnen', 'close': 'Schließen',
+        'figs': {
+            'hours': 'Stunden pro Sprecher und Split',
+            'duration': 'Dauer der Äußerungen',
+            'speaking_rate': 'Sprechgeschwindigkeit',
+            'f0': 'Grundfrequenz',
+            'cer': 'Text-Audio-Übereinstimmung (CER)',
+            'phonemes': 'Phonemhäufigkeiten',
+            'phoneme_matrix': 'Paare benachbarter Phoneme',
+        },
+        'prev': 'Vorherige Abbildung',
+        'next': 'Nächste Abbildung',
+        'zoom': 'Vergrößert öffnen',
+        'close': 'Schließen',
         'zhint': 'Zum Vergrößern auf das Bild klicken, zum Verschieben scrollen; Esc schließt.',
-        'h_use': 'Verwendung', 'h_cite': 'Zitieren', 'h_lic': 'Lizenz',
+        'h_use': 'Verwendung',
+        'h_cite': 'Zitieren',
+        'h_lic': 'Lizenz',
         'lic': """lada, mykyta, oleksa und tetiana: Apache 2.0; kateryna: CC BY-NC (kommerzielle Nutzung nach Absprache mit
 der Sprecherin, {TG}). Die Hörbeispiele anderer Systeme dienen dem wissenschaftlichen Vergleich unter den Lizenzen dieser
 Modelle.""",
     },
     'fr': {
-        'lang': 'fr', 'prefix': '../',
+        'lang': 'fr',
+        'prefix': '../',
         'title': 'OpenTTS-UK : un corpus ukrainien multi-locuteurs nettoyé et annoté pour la synthèse vocale',
-        'desc': ('OpenTTS-UK : 24,45 heures de parole ukrainienne de cinq locuteurs à 48 kHz avec accents toniques, '
-                 'partitions sans phrase commune et un benchmark TTS. Article, échantillons audio et résultats.'),
+        'desc': (
+            'OpenTTS-UK : 24,45 heures de parole ukrainienne de cinq locuteurs à 48 kHz avec accents toniques, '
+            'partitions sans phrase commune et un benchmark TTS. Article, échantillons audio et résultats.'
+        ),
         'url': SITE + 'fr/',
         'aff': 'Institut des technologies et systèmes d’information de l’Académie nationale des sciences d’Ukraine',
         'links': [('Article (PDF, en anglais)', '../opentts-uk.pdf'), ('Jeu de données sur Hugging Face', HF)],
@@ -492,39 +778,66 @@ chaque énoncé le texte normalisé, le texte accentué, une forme écrite avec 
 transcription automatique et son taux d’erreur de caractères. Comme benchmark, nous évaluons sur la partition de
 test des modèles ouverts de clonage de voix et des modèles dépendants du locuteur.""",
         'h_glance': 'Le corpus en bref',
-        'glance': [('24,45 h', 'de parole à 48 kHz'), ('23 738', 'énoncés'), ('5', 'locuteurs (3 femmes, 2 hommes)'),
-                   ('1 198', 'énoncés de test, sans phrase commune')],
+        'glance': [
+            ('24,45 h', 'de parole à 48 kHz'),
+            ('23 738', 'énoncés'),
+            ('5', 'locuteurs (3 femmes, 2 hommes)'),
+            ('1 198', 'énoncés de test, sans phrase commune'),
+        ],
         'h_samples': 'Échantillons audio',
         'samples_note': """Deux phrases de test par locuteur (avec traduction française), tirées au hasard parmi celles de
 3 à 7 s (pas selon la qualité). Les modèles de clonage copient la voix d’un enregistrement de la partition
 d’entraînement. *Les voix GrainSpeech et Ukrainian TTS ont été entraînées sur ces enregistrements et ont vu les phrases de
 test ; GrainSpeech n’existe que pour mykyta, oleksa et tetiana, Ukrainian TTS pour tous les locuteurs sauf kateryna.""",
-        'text': 'Texte', 'na': '—', 'pending': 'en cours', 'play': 'Écouter', 'theme': 'Basculer le thème sombre',
-        'h_models': 'Modèles', 'by': 'par', 'g_eval': 'Évalués dans l’article', 'g_built': 'Construits sur ces voix',
+        'text': 'Texte',
+        'na': '—',
+        'pending': 'en cours',
+        'play': 'Écouter',
+        'theme': 'Basculer le thème sombre',
+        'h_models': 'Modèles',
+        'by': 'par',
+        'g_eval': 'Évalués dans l’article',
+        'g_built': 'Construits sur ces voix',
         'h_results': 'Résultats du benchmark',
         'results_note': """Métriques automatiques sur la partition de test. UTMOS : naturel prédit (1–5). CER : taux
 d’erreur de caractères de la transcription w2v-bert-v6. Fail : part des phrases avec un CER supérieur à 10 %. SIM :
 similarité du locuteur avec l’enregistrement de la même phrase (deux enregistrements du même locuteur : {same:.3f} ;
 de locuteurs différents : {other:.3f}).""",
-        'sys': 'Système', 'b_clone': 'Clonage de voix zero-shot',
+        'sys': 'Système',
+        'b_clone': 'Clonage de voix zero-shot',
         'b_dep': 'Entraînés sur ces enregistrements (phrases de test vues)',
-        'rec_same': 'Enregistrements, mêmes phrases', 'n': 'Énoncés',
+        'rec_same': 'Enregistrements, mêmes phrases',
+        'n': 'Énoncés',
         'h_figs': 'Statistiques',
-        'figs': {'hours': 'Heures par locuteur et partition', 'duration': 'Durée des énoncés',
-                 'speaking_rate': 'Débit de parole', 'f0': 'Fréquence fondamentale', 'cer': 'Accord texte–audio (CER)',
-                 'phonemes': 'Fréquences des phonèmes', 'phoneme_matrix': 'Paires de phonèmes adjacents'},
-        'prev': 'Figure précédente', 'next': 'Figure suivante', 'zoom': 'Ouvrir en grand', 'close': 'Fermer',
+        'figs': {
+            'hours': 'Heures par locuteur et partition',
+            'duration': 'Durée des énoncés',
+            'speaking_rate': 'Débit de parole',
+            'f0': 'Fréquence fondamentale',
+            'cer': 'Accord texte–audio (CER)',
+            'phonemes': 'Fréquences des phonèmes',
+            'phoneme_matrix': 'Paires de phonèmes adjacents',
+        },
+        'prev': 'Figure précédente',
+        'next': 'Figure suivante',
+        'zoom': 'Ouvrir en grand',
+        'close': 'Fermer',
         'zhint': 'Cliquez sur l’image pour zoomer, faites défiler pour vous déplacer ; Échap pour fermer.',
-        'h_use': 'Utilisation', 'h_cite': 'Citation', 'h_lic': 'Licence',
+        'h_use': 'Utilisation',
+        'h_cite': 'Citation',
+        'h_lic': 'Licence',
         'lic': """lada, mykyta, oleksa et tetiana : Apache 2.0 ; kateryna : CC BY-NC (usage commercial à convenir avec la
 locutrice, {TG}). Les échantillons des autres systèmes sont présentés à des fins de comparaison scientifique, sous les
 licences de ces modèles.""",
     },
     'es': {
-        'lang': 'es', 'prefix': '../',
+        'lang': 'es',
+        'prefix': '../',
         'title': 'OpenTTS-UK: un corpus ucraniano multilocutor depurado y anotado para la síntesis de voz',
-        'desc': ('OpenTTS-UK: 24,45 horas de habla ucraniana de cinco locutores a 48 kHz con marcas de acento, '
-                 'particiones sin oraciones compartidas y un benchmark de TTS. Artículo, muestras de audio y resultados.'),
+        'desc': (
+            'OpenTTS-UK: 24,45 horas de habla ucraniana de cinco locutores a 48 kHz con marcas de acento, '
+            'particiones sin oraciones compartidas y un benchmark de TTS. Artículo, muestras de audio y resultados.'
+        ),
         'url': SITE + 'es/',
         'aff': 'Instituto de Tecnologías y Sistemas de Información de la Academia Nacional de Ciencias de Ucrania',
         'links': [('Artículo (PDF, en inglés)', '../opentts-uk.pdf'), ('Conjunto de datos en Hugging Face', HF)],
@@ -542,40 +855,67 @@ normalizado, el texto con el acento léxico, una forma escrita con cifras, el te
 automática y su tasa de error de caracteres. Como benchmark, evaluamos en la partición de prueba modelos abiertos de
 clonación de voz y modelos dependientes del locutor.""",
         'h_glance': 'El corpus de un vistazo',
-        'glance': [('24,45 h', 'de habla a 48 kHz'), ('23 738', 'enunciados'), ('5', 'locutores (3 mujeres, 2 hombres)'),
-                   ('1198', 'enunciados de prueba, sin oraciones compartidas')],
+        'glance': [
+            ('24,45 h', 'de habla a 48 kHz'),
+            ('23 738', 'enunciados'),
+            ('5', 'locutores (3 mujeres, 2 hombres)'),
+            ('1198', 'enunciados de prueba, sin oraciones compartidas'),
+        ],
         'h_samples': 'Muestras de audio',
         'samples_note': """Dos oraciones de prueba por locutor (con traducción al español), elegidas al azar entre las de
 3 a 7 s (no por su calidad). Los modelos de clonación copian la voz a partir de una grabación de la partición de
 entrenamiento. *Las voces de GrainSpeech y Ukrainian TTS se entrenaron con estas grabaciones y ya habían visto las
 oraciones de prueba; GrainSpeech solo existe para mykyta, oleksa y tetiana, y Ukrainian TTS, para todos los locutores
 salvo kateryna.""",
-        'text': 'Texto', 'na': '—', 'pending': 'en curso', 'play': 'Reproducir', 'theme': 'Activar o desactivar el tema oscuro',
-        'h_models': 'Modelos', 'by': 'por', 'g_eval': 'Evaluados en el artículo', 'g_built': 'Creados con estas voces',
+        'text': 'Texto',
+        'na': '—',
+        'pending': 'en curso',
+        'play': 'Reproducir',
+        'theme': 'Activar o desactivar el tema oscuro',
+        'h_models': 'Modelos',
+        'by': 'por',
+        'g_eval': 'Evaluados en el artículo',
+        'g_built': 'Creados con estas voces',
         'h_results': 'Resultados del benchmark',
         'results_note': """Métricas automáticas en la partición de prueba. UTMOS: naturalidad predicha (1–5). CER: tasa
 de error de caracteres de la transcripción de w2v-bert-v6. Fail: proporción de oraciones con un CER superior al 10 %.
 SIM: similitud del locutor con la grabación de la misma oración (dos grabaciones del mismo locutor: {same:.3f};
 de locutores distintos: {other:.3f}).""",
-        'sys': 'Sistema', 'b_clone': 'Clonación de voz zero-shot',
+        'sys': 'Sistema',
+        'b_clone': 'Clonación de voz zero-shot',
         'b_dep': 'Entrenados con estas grabaciones (oraciones de prueba vistas)',
-        'rec_same': 'Grabaciones, mismas oraciones', 'n': 'Enunciados',
+        'rec_same': 'Grabaciones, mismas oraciones',
+        'n': 'Enunciados',
         'h_figs': 'Estadísticas',
-        'figs': {'hours': 'Horas por locutor y partición', 'duration': 'Duración de los enunciados',
-                 'speaking_rate': 'Velocidad de habla', 'f0': 'Frecuencia fundamental', 'cer': 'Concordancia texto–audio (CER)',
-                 'phonemes': 'Frecuencias de los fonemas', 'phoneme_matrix': 'Pares de fonemas adyacentes'},
-        'prev': 'Figura anterior', 'next': 'Figura siguiente', 'zoom': 'Abrir ampliada', 'close': 'Cerrar',
+        'figs': {
+            'hours': 'Horas por locutor y partición',
+            'duration': 'Duración de los enunciados',
+            'speaking_rate': 'Velocidad de habla',
+            'f0': 'Frecuencia fundamental',
+            'cer': 'Concordancia texto–audio (CER)',
+            'phonemes': 'Frecuencias de los fonemas',
+            'phoneme_matrix': 'Pares de fonemas adyacentes',
+        },
+        'prev': 'Figura anterior',
+        'next': 'Figura siguiente',
+        'zoom': 'Abrir ampliada',
+        'close': 'Cerrar',
         'zhint': 'Haga clic en la imagen para ampliarla y desplácese para moverla; Esc para cerrar.',
-        'h_use': 'Uso', 'h_cite': 'Cita', 'h_lic': 'Licencia',
+        'h_use': 'Uso',
+        'h_cite': 'Cita',
+        'h_lic': 'Licencia',
         'lic': """lada, mykyta, oleksa y tetiana: Apache 2.0; kateryna: CC BY-NC (el uso comercial debe acordarse con la
 locutora, {TG}). Las muestras de audio de otros sistemas se muestran con fines de comparación científica, bajo las
 licencias de esos modelos.""",
     },
     'pt': {
-        'lang': 'pt', 'prefix': '../',
+        'lang': 'pt',
+        'prefix': '../',
         'title': 'OpenTTS-UK: um corpus ucraniano multilocutor depurado e anotado para síntese de fala',
-        'desc': ('OpenTTS-UK: 24,45 horas de fala ucraniana de cinco locutores a 48 kHz, com marcas de acento, '
-                 'partições sem frases partilhadas e um benchmark de TTS. Artigo, amostras de áudio e resultados.'),
+        'desc': (
+            'OpenTTS-UK: 24,45 horas de fala ucraniana de cinco locutores a 48 kHz, com marcas de acento, '
+            'partições sem frases partilhadas e um benchmark de TTS. Artigo, amostras de áudio e resultados.'
+        ),
         'url': SITE + 'pt/',
         'aff': 'Instituto de Tecnologias e Sistemas de Informação da Academia Nacional de Ciências da Ucrânia',
         'links': [('Artigo (PDF, em inglês)', '../opentts-uk.pdf'), ('Conjunto de dados no Hugging Face', HF)],
@@ -592,39 +932,66 @@ disponibiliza para cada enunciado o texto normalizado, o texto com o acento lexi
 com algarismos, o texto original, uma transcrição automática e a respetiva taxa de erro de caracteres. Como
 benchmark, avaliamos na partição de teste modelos abertos de clonagem de voz e modelos dependentes do locutor.""",
         'h_glance': 'O corpus num relance',
-        'glance': [('24,45 h', 'de fala a 48 kHz'), ('23 738', 'enunciados'), ('5', 'locutores (3 mulheres, 2 homens)'),
-                   ('1198', 'enunciados de teste, sem frases partilhadas')],
+        'glance': [
+            ('24,45 h', 'de fala a 48 kHz'),
+            ('23 738', 'enunciados'),
+            ('5', 'locutores (3 mulheres, 2 homens)'),
+            ('1198', 'enunciados de teste, sem frases partilhadas'),
+        ],
         'h_samples': 'Amostras de áudio',
         'samples_note': """Duas frases de teste por locutor (com tradução para português), escolhidas ao acaso entre as de
 3 a 7 s (não pela qualidade). Os modelos de clonagem copiam a voz a partir de uma gravação da partição de treino.
 *As vozes do GrainSpeech e o Ukrainian TTS foram treinados com estas gravações e já tinham visto as frases de teste;
 o GrainSpeech só existe para mykyta, oleksa e tetiana, e o Ukrainian TTS, para todos os locutores exceto kateryna.""",
-        'text': 'Texto', 'na': '—', 'pending': 'em curso', 'play': 'Reproduzir', 'theme': 'Ativar ou desativar o tema escuro',
-        'h_models': 'Modelos', 'by': 'por', 'g_eval': 'Avaliados no artigo', 'g_built': 'Criados com estas vozes',
+        'text': 'Texto',
+        'na': '—',
+        'pending': 'em curso',
+        'play': 'Reproduzir',
+        'theme': 'Ativar ou desativar o tema escuro',
+        'h_models': 'Modelos',
+        'by': 'por',
+        'g_eval': 'Avaliados no artigo',
+        'g_built': 'Criados com estas vozes',
         'h_results': 'Resultados do benchmark',
         'results_note': """Métricas automáticas na partição de teste. UTMOS: naturalidade prevista (1–5). CER: taxa de
 erro de caracteres da transcrição do w2v-bert-v6. Fail: proporção de frases com CER superior a 10 %. SIM: semelhança
 do locutor com a gravação da mesma frase (duas gravações do mesmo locutor: {same:.3f}; de locutores diferentes:
 {other:.3f}).""",
-        'sys': 'Sistema', 'b_clone': 'Clonagem de voz zero-shot',
+        'sys': 'Sistema',
+        'b_clone': 'Clonagem de voz zero-shot',
         'b_dep': 'Treinados com estas gravações (frases de teste já vistas)',
-        'rec_same': 'Gravações, mesmas frases', 'n': 'Enunciados',
+        'rec_same': 'Gravações, mesmas frases',
+        'n': 'Enunciados',
         'h_figs': 'Estatísticas',
-        'figs': {'hours': 'Horas por locutor e partição', 'duration': 'Duração dos enunciados',
-                 'speaking_rate': 'Velocidade de fala', 'f0': 'Frequência fundamental', 'cer': 'Concordância texto–áudio (CER)',
-                 'phonemes': 'Frequências dos fonemas', 'phoneme_matrix': 'Pares de fonemas adjacentes'},
-        'prev': 'Figura anterior', 'next': 'Figura seguinte', 'zoom': 'Abrir ampliada', 'close': 'Fechar',
+        'figs': {
+            'hours': 'Horas por locutor e partição',
+            'duration': 'Duração dos enunciados',
+            'speaking_rate': 'Velocidade de fala',
+            'f0': 'Frequência fundamental',
+            'cer': 'Concordância texto–áudio (CER)',
+            'phonemes': 'Frequências dos fonemas',
+            'phoneme_matrix': 'Pares de fonemas adjacentes',
+        },
+        'prev': 'Figura anterior',
+        'next': 'Figura seguinte',
+        'zoom': 'Abrir ampliada',
+        'close': 'Fechar',
         'zhint': 'Clique na imagem para a ampliar e desloque para a mover; Esc para fechar.',
-        'h_use': 'Utilização', 'h_cite': 'Citação', 'h_lic': 'Licença',
+        'h_use': 'Utilização',
+        'h_cite': 'Citação',
+        'h_lic': 'Licença',
         'lic': """lada, mykyta, oleksa e tetiana: Apache 2.0; kateryna: CC BY-NC (a utilização comercial deve ser acordada
 com a locutora, {TG}). As amostras de áudio de outros sistemas são apresentadas para fins de comparação científica,
 ao abrigo das licenças desses modelos.""",
     },
     'it': {
-        'lang': 'it', 'prefix': '../',
+        'lang': 'it',
+        'prefix': '../',
         'title': 'OpenTTS-UK: un corpus ucraino multi‑speaker, ripulito e annotato, per la sintesi vocale',
-        'desc': ('OpenTTS-UK: 24,45 ore di parlato ucraino di cinque speaker a 48 kHz con segni d’accento, '
-                 'partizioni senza frasi in comune e un benchmark di TTS. Articolo, campioni audio e risultati.'),
+        'desc': (
+            'OpenTTS-UK: 24,45 ore di parlato ucraino di cinque speaker a 48 kHz con segni d’accento, '
+            'partizioni senza frasi in comune e un benchmark di TTS. Articolo, campioni audio e risultati.'
+        ),
         'url': SITE + 'it/',
         'aff': 'Istituto di Tecnologie e Sistemi Informativi dell’Accademia Nazionale delle Scienze dell’Ucraina',
         'links': [('Articolo (PDF, in inglese)', '../opentts-uk.pdf'), ('Dataset su Hugging Face', HF)],
@@ -642,39 +1009,66 @@ testo con l’accento lessicale, una forma scritta con le cifre, il testo origin
 relativo tasso di errore sui caratteri. Come benchmark, valutiamo sulla partizione di test modelli aperti di
 clonazione della voce e modelli dipendenti dallo speaker.""",
         'h_glance': 'Il corpus in breve',
-        'glance': [('24,45 h', 'di parlato a 48 kHz'), ('23.738', 'enunciati'), ('5', 'speaker (3 donne, 2 uomini)'),
-                   ('1198', 'enunciati di test, senza frasi in comune')],
+        'glance': [
+            ('24,45 h', 'di parlato a 48 kHz'),
+            ('23.738', 'enunciati'),
+            ('5', 'speaker (3 donne, 2 uomini)'),
+            ('1198', 'enunciati di test, senza frasi in comune'),
+        ],
         'h_samples': 'Campioni audio',
         'samples_note': """Due frasi di test per speaker (con traduzione italiana), scelte a caso tra quelle di 3–7 s (non
 in base alla qualità). I modelli di clonazione copiano la voce da una registrazione della partizione di addestramento.
 *Le voci GrainSpeech e Ukrainian TTS sono state addestrate su queste registrazioni e avevano già visto le frasi di
 test; GrainSpeech esiste solo per mykyta, oleksa e tetiana, Ukrainian TTS per tutti gli speaker tranne kateryna.""",
-        'text': 'Testo', 'na': '—', 'pending': 'in corso', 'play': 'Riproduci', 'theme': 'Attiva o disattiva il tema scuro',
-        'h_models': 'Modelli', 'by': 'di', 'g_eval': 'Valutati nell’articolo', 'g_built': 'Basati su queste voci',
+        'text': 'Testo',
+        'na': '—',
+        'pending': 'in corso',
+        'play': 'Riproduci',
+        'theme': 'Attiva o disattiva il tema scuro',
+        'h_models': 'Modelli',
+        'by': 'di',
+        'g_eval': 'Valutati nell’articolo',
+        'g_built': 'Basati su queste voci',
         'h_results': 'Risultati del benchmark',
         'results_note': """Metriche automatiche sulla partizione di test. UTMOS: naturalezza stimata (1–5). CER: tasso di
 errore sui caratteri della trascrizione di w2v-bert-v6. Fail: quota di frasi con CER superiore al 10%. SIM: somiglianza
 dello speaker con la registrazione della stessa frase (due registrazioni dello stesso speaker: {same:.3f}; di speaker
 diversi: {other:.3f}).""",
-        'sys': 'Sistema', 'b_clone': 'Clonazione della voce zero-shot',
+        'sys': 'Sistema',
+        'b_clone': 'Clonazione della voce zero-shot',
         'b_dep': 'Addestrati su queste registrazioni (frasi di test già viste)',
-        'rec_same': 'Registrazioni, stesse frasi', 'n': 'Enunciati',
+        'rec_same': 'Registrazioni, stesse frasi',
+        'n': 'Enunciati',
         'h_figs': 'Statistiche',
-        'figs': {'hours': 'Ore per speaker e partizione', 'duration': 'Durata degli enunciati',
-                 'speaking_rate': 'Velocità di eloquio', 'f0': 'Frequenza fondamentale', 'cer': 'Concordanza testo–audio (CER)',
-                 'phonemes': 'Frequenze dei fonemi', 'phoneme_matrix': 'Coppie di fonemi adiacenti'},
-        'prev': 'Figura precedente', 'next': 'Figura successiva', 'zoom': 'Apri ingrandita', 'close': 'Chiudi',
+        'figs': {
+            'hours': 'Ore per speaker e partizione',
+            'duration': 'Durata degli enunciati',
+            'speaking_rate': 'Velocità di eloquio',
+            'f0': 'Frequenza fondamentale',
+            'cer': 'Concordanza testo–audio (CER)',
+            'phonemes': 'Frequenze dei fonemi',
+            'phoneme_matrix': 'Coppie di fonemi adiacenti',
+        },
+        'prev': 'Figura precedente',
+        'next': 'Figura successiva',
+        'zoom': 'Apri ingrandita',
+        'close': 'Chiudi',
         'zhint': 'Fai clic sull’immagine per ingrandirla e scorri per spostarti; Esc per chiudere.',
-        'h_use': 'Utilizzo', 'h_cite': 'Citazione', 'h_lic': 'Licenza',
+        'h_use': 'Utilizzo',
+        'h_cite': 'Citazione',
+        'h_lic': 'Licenza',
         'lic': """lada, mykyta, oleksa e tetiana: Apache 2.0; kateryna: CC BY-NC (l’uso commerciale va concordato con la
 speaker, {TG}). I campioni audio degli altri sistemi sono mostrati a scopo di confronto scientifico, secondo le licenze
 dei rispettivi modelli.""",
     },
     'pl': {
-        'lang': 'pl', 'prefix': '../',
+        'lang': 'pl',
+        'prefix': '../',
         'title': 'OpenTTS-UK: oczyszczony i\u00a0anotowany korpus wielu mówców do syntezy mowy ukraińskiej',
-        'desc': ('OpenTTS-UK: 24,45 godziny mowy ukraińskiej pięciu mówców przy 48 kHz, z oznaczeniem akcentu, '
-                 'podzbiorami bez wspólnych zdań i benchmarkiem TTS. Artykuł, próbki audio i wyniki.'),
+        'desc': (
+            'OpenTTS-UK: 24,45 godziny mowy ukraińskiej pięciu mówców przy 48 kHz, z oznaczeniem akcentu, '
+            'podzbiorami bez wspólnych zdań i benchmarkiem TTS. Artykuł, próbki audio i wyniki.'
+        ),
         'url': SITE + 'pl/',
         'aff': 'Instytut Technologii i Systemów Informacyjnych Narodowej Akademii Nauk Ukrainy',
         'links': [('Artykuł (PDF, po angielsku)', '../opentts-uk.pdf'), ('Zbiór danych na Hugging Face', HF)],
@@ -692,38 +1086,65 @@ wypowiedzi tekst znormalizowany, tekst z akcentem wyrazowym, zapis z cyframi, te
 oraz jej współczynnik błędów znakowych. Jako benchmark oceniamy na podzbiorze testowym otwarte modele klonowania
 głosu i modele zależne od mówcy.""",
         'h_glance': 'Korpus w skrócie',
-        'glance': [('24,45 h', 'mowy przy 48 kHz'), ('23 738', 'wypowiedzi'), ('5', 'mówców (3 kobiety, 2 mężczyzn)'),
-                   ('1198', 'wypowiedzi testowych, bez wspólnych zdań')],
+        'glance': [
+            ('24,45 h', 'mowy przy 48 kHz'),
+            ('23 738', 'wypowiedzi'),
+            ('5', 'mówców (3 kobiety, 2 mężczyzn)'),
+            ('1198', 'wypowiedzi testowych, bez wspólnych zdań'),
+        ],
         'h_samples': 'Próbki audio',
         'samples_note': """Po dwa zdania testowe na mówcę (z tłumaczeniem na polski), wybrane losowo spośród zdań trwających
 3–7 s (nie według jakości). Modele klonujące kopiują głos z jednego nagrania z podzbioru treningowego. *Głosy
 GrainSpeech i Ukrainian TTS wytrenowano na tych nagraniach, więc zdania testowe były im już znane; GrainSpeech
 istnieje tylko dla głosów mykyta, oleksa i tetiana, a Ukrainian TTS – dla wszystkich mówców oprócz kateryny.""",
-        'text': 'Tekst', 'na': '—', 'pending': 'w toku', 'play': 'Odtwórz', 'theme': 'Przełącz ciemny motyw',
-        'h_models': 'Modele', 'by': 'autor:', 'g_eval': 'Ocenione w artykule', 'g_built': 'Oparte na tych głosach',
+        'text': 'Tekst',
+        'na': '—',
+        'pending': 'w toku',
+        'play': 'Odtwórz',
+        'theme': 'Przełącz ciemny motyw',
+        'h_models': 'Modele',
+        'by': 'autor:',
+        'g_eval': 'Ocenione w artykule',
+        'g_built': 'Oparte na tych głosach',
         'h_results': 'Wyniki benchmarku',
         'results_note': """Metryki automatyczne na podzbiorze testowym. UTMOS: przewidywana naturalność (1–5). CER:
 współczynnik błędów znakowych transkrypcji w2v-bert-v6. Fail: odsetek zdań z CER powyżej 10%. SIM: podobieństwo
 mówcy do nagrania tego samego zdania (dwa nagrania tego samego mówcy: {same:.3f}; różnych mówców: {other:.3f}).""",
-        'sys': 'System', 'b_clone': 'Klonowanie głosu zero-shot',
+        'sys': 'System',
+        'b_clone': 'Klonowanie głosu zero-shot',
         'b_dep': 'Wytrenowane na tych nagraniach (zdania testowe znane)',
-        'rec_same': 'Nagrania, te same zdania', 'n': 'Wypowiedzi',
+        'rec_same': 'Nagrania, te same zdania',
+        'n': 'Wypowiedzi',
         'h_figs': 'Statystyki',
-        'figs': {'hours': 'Godziny według mówcy i podzbioru', 'duration': 'Czas trwania wypowiedzi',
-                 'speaking_rate': 'Tempo mowy', 'f0': 'Częstotliwość podstawowa', 'cer': 'Zgodność tekstu i audio (CER)',
-                 'phonemes': 'Częstości fonemów', 'phoneme_matrix': 'Pary sąsiednich fonemów'},
-        'prev': 'Poprzedni wykres', 'next': 'Następny wykres', 'zoom': 'Otwórz w powiększeniu', 'close': 'Zamknij',
+        'figs': {
+            'hours': 'Godziny według mówcy i podzbioru',
+            'duration': 'Czas trwania wypowiedzi',
+            'speaking_rate': 'Tempo mowy',
+            'f0': 'Częstotliwość podstawowa',
+            'cer': 'Zgodność tekstu i audio (CER)',
+            'phonemes': 'Częstości fonemów',
+            'phoneme_matrix': 'Pary sąsiednich fonemów',
+        },
+        'prev': 'Poprzedni wykres',
+        'next': 'Następny wykres',
+        'zoom': 'Otwórz w powiększeniu',
+        'close': 'Zamknij',
         'zhint': 'Kliknij obraz, aby go powiększyć, i\u00a0przewijaj, aby się po nim przesuwać; Esc zamyka.',
-        'h_use': 'Użycie', 'h_cite': 'Cytowanie', 'h_lic': 'Licencja',
+        'h_use': 'Użycie',
+        'h_cite': 'Cytowanie',
+        'h_lic': 'Licencja',
         'lic': """lada, mykyta, oleksa i tetiana: Apache 2.0; kateryna: CC BY-NC (użycie komercyjne wymaga uzgodnienia z
 lektorką, {TG}). Próbki audio innych systemów zamieszczono w celu porównania naukowego, na warunkach licencji tych
 modeli.""",
     },
     'el': {
-        'lang': 'el', 'prefix': '../',
+        'lang': 'el',
+        'prefix': '../',
         'title': 'OpenTTS-UK: ένα καθαρισμένο και επισημειωμένο ουκρανικό σώμα ομιλίας πολλών ομιλητών για σύνθεση φωνής',
-        'desc': ('OpenTTS-UK: 24,45 ώρες ουκρανικής ομιλίας από πέντε ομιλητές στα 48 kHz, με σημάδια τονισμού, '
-                 'υποσύνολα χωρίς κοινές προτάσεις και ένα benchmark σύνθεσης φωνής. Άρθρο, δείγματα ήχου και αποτελέσματα.'),
+        'desc': (
+            'OpenTTS-UK: 24,45 ώρες ουκρανικής ομιλίας από πέντε ομιλητές στα 48 kHz, με σημάδια τονισμού, '
+            'υποσύνολα χωρίς κοινές προτάσεις και ένα benchmark σύνθεσης φωνής. Άρθρο, δείγματα ήχου και αποτελέσματα.'
+        ),
         'url': SITE + 'el/',
         'aff': 'Ινστιτούτο Τεχνολογιών και Συστημάτων Πληροφορικής της Εθνικής Ακαδημίας Επιστημών της Ουκρανίας',
         'links': [('Άρθρο (PDF, στα αγγλικά)', '../opentts-uk.pdf'), ('Σύνολο δεδομένων στο Hugging Face', HF)],
@@ -741,40 +1162,67 @@ modeli.""",
 κείμενο, μια αυτόματη μεταγραφή και το ποσοστό σφάλματος χαρακτήρων της. Ως benchmark, αξιολογούμε στο υποσύνολο
 ελέγχου ανοιχτά μοντέλα κλωνοποίησης φωνής και μοντέλα εξαρτώμενα από τον ομιλητή.""",
         'h_glance': 'Το σώμα ομιλίας με μια ματιά',
-        'glance': [('24,45 ώρες', 'ομιλίας στα 48 kHz'), ('23.738', 'εκφωνήματα'), ('5', 'ομιλητές (3 γυναίκες, 2 άνδρες)'),
-                   ('1.198', 'εκφωνήματα ελέγχου, χωρίς κοινές προτάσεις')],
+        'glance': [
+            ('24,45 ώρες', 'ομιλίας στα 48 kHz'),
+            ('23.738', 'εκφωνήματα'),
+            ('5', 'ομιλητές (3 γυναίκες, 2 άνδρες)'),
+            ('1.198', 'εκφωνήματα ελέγχου, χωρίς κοινές προτάσεις'),
+        ],
         'h_samples': 'Δείγματα ήχου',
         'samples_note': """Δύο προτάσεις ελέγχου ανά ομιλητή (με ελληνική μετάφραση), επιλεγμένες τυχαία ανάμεσα σε όσες
 διαρκούν 3–7 δευτ. (όχι με βάση την ποιότητα). Τα μοντέλα κλωνοποίησης αντιγράφουν τη φωνή από μία ηχογράφηση του
 υποσυνόλου εκπαίδευσης. *Οι φωνές GrainSpeech και το Ukrainian TTS εκπαιδεύτηκαν σε αυτές τις ηχογραφήσεις και
 είχαν ήδη δει τις προτάσεις ελέγχου· το GrainSpeech υπάρχει μόνο για mykyta, oleksa και tetiana, και το Ukrainian TTS
 για όλους τους ομιλητές εκτός από την kateryna.""",
-        'text': 'Κείμενο', 'na': '—', 'pending': 'σε εξέλιξη', 'play': 'Αναπαραγωγή', 'theme': 'Εναλλαγή σκοτεινού θέματος',
-        'h_models': 'Μοντέλα', 'by': 'από', 'g_eval': 'Αξιολογήθηκαν στο άρθρο', 'g_built': 'Βασισμένα σε αυτές τις φωνές',
+        'text': 'Κείμενο',
+        'na': '—',
+        'pending': 'σε εξέλιξη',
+        'play': 'Αναπαραγωγή',
+        'theme': 'Εναλλαγή σκοτεινού θέματος',
+        'h_models': 'Μοντέλα',
+        'by': 'από',
+        'g_eval': 'Αξιολογήθηκαν στο άρθρο',
+        'g_built': 'Βασισμένα σε αυτές τις φωνές',
         'h_results': 'Αποτελέσματα του benchmark',
         'results_note': """Αυτόματες μετρικές στο υποσύνολο ελέγχου. UTMOS: προβλεπόμενη φυσικότητα (1–5). CER: ποσοστό
 σφάλματος χαρακτήρων της μεταγραφής του w2v-bert-v6. Fail: ποσοστό προτάσεων με CER πάνω από 10%. SIM: ομοιότητα
 ομιλητή με την ηχογράφηση της ίδιας πρότασης (δύο ηχογραφήσεις του ίδιου ομιλητή: {same:.3f}· διαφορετικών
 ομιλητών: {other:.3f}).""",
-        'sys': 'Σύστημα', 'b_clone': 'Κλωνοποίηση φωνής zero-shot',
+        'sys': 'Σύστημα',
+        'b_clone': 'Κλωνοποίηση φωνής zero-shot',
         'b_dep': 'Εκπαιδευμένα σε αυτές τις ηχογραφήσεις (έχουν δει τις προτάσεις ελέγχου)',
-        'rec_same': 'Ηχογραφήσεις, ίδιες προτάσεις', 'n': 'Εκφωνήματα',
+        'rec_same': 'Ηχογραφήσεις, ίδιες προτάσεις',
+        'n': 'Εκφωνήματα',
         'h_figs': 'Στατιστικά',
-        'figs': {'hours': 'Ώρες ανά ομιλητή και υποσύνολο', 'duration': 'Διάρκεια εκφωνημάτων',
-                 'speaking_rate': 'Ρυθμός ομιλίας', 'f0': 'Θεμελιώδης συχνότητα', 'cer': 'Συμφωνία κειμένου–ήχου (CER)',
-                 'phonemes': 'Συχνότητες φωνημάτων', 'phoneme_matrix': 'Ζεύγη διαδοχικών φωνημάτων'},
-        'prev': 'Προηγούμενο γράφημα', 'next': 'Επόμενο γράφημα', 'zoom': 'Άνοιγμα σε μεγέθυνση', 'close': 'Κλείσιμο',
+        'figs': {
+            'hours': 'Ώρες ανά ομιλητή και υποσύνολο',
+            'duration': 'Διάρκεια εκφωνημάτων',
+            'speaking_rate': 'Ρυθμός ομιλίας',
+            'f0': 'Θεμελιώδης συχνότητα',
+            'cer': 'Συμφωνία κειμένου–ήχου (CER)',
+            'phonemes': 'Συχνότητες φωνημάτων',
+            'phoneme_matrix': 'Ζεύγη διαδοχικών φωνημάτων',
+        },
+        'prev': 'Προηγούμενο γράφημα',
+        'next': 'Επόμενο γράφημα',
+        'zoom': 'Άνοιγμα σε μεγέθυνση',
+        'close': 'Κλείσιμο',
         'zhint': 'Κάντε κλικ στην εικόνα για μεγέθυνση και κύλιση για μετακίνηση· Esc για κλείσιμο.',
-        'h_use': 'Χρήση', 'h_cite': 'Παραπομπή', 'h_lic': 'Άδεια χρήσης',
+        'h_use': 'Χρήση',
+        'h_cite': 'Παραπομπή',
+        'h_lic': 'Άδεια χρήσης',
         'lic': """lada, mykyta, oleksa και tetiana: Apache 2.0· kateryna: CC BY-NC (η εμπορική χρήση απαιτεί συμφωνία με
 την ομιλήτρια, {TG}). Τα δείγματα ήχου των άλλων συστημάτων παρουσιάζονται για επιστημονική σύγκριση, σύμφωνα με τις
 άδειες των αντίστοιχων μοντέλων.""",
     },
     'tr': {
-        'lang': 'tr', 'prefix': '../',
+        'lang': 'tr',
+        'prefix': '../',
         'title': 'OpenTTS-UK: konuşma sentezi için temizlenmiş ve etiketlenmiş, çok konuşmacılı bir Ukraynaca derlem',
-        'desc': ('OpenTTS-UK: beş konuşmacıdan 48 kHz’de 24,45 saatlik Ukraynaca konuşma; vurgu işaretleri, ortak cümle '
-                 'içermeyen bölümler ve bir TTS kıyaslaması. Makale, ses örnekleri ve sonuçlar.'),
+        'desc': (
+            'OpenTTS-UK: beş konuşmacıdan 48 kHz’de 24,45 saatlik Ukraynaca konuşma; vurgu işaretleri, ortak cümle '
+            'içermeyen bölümler ve bir TTS kıyaslaması. Makale, ses örnekleri ve sonuçlar.'
+        ),
         'url': SITE + 'tr/',
         'aff': 'Ukrayna Ulusal Bilimler Akademisi Bilgi Teknolojileri ve Sistemleri Enstitüsü',
         'links': [('Makale (PDF, İngilizce)', '../opentts-uk.pdf'), ('Hugging Face’teki veri kümesi', HF)],
@@ -791,38 +1239,65 @@ Her ifade için normalleştirilmiş metin, sözcük vurgusu işaretlenmiş metin
 metin, otomatik transkripsiyon ve bu transkripsiyonun karakter hata oranı verilir. Kıyaslama olarak açık ses klonlama
 modellerini ve konuşmacıya bağımlı modelleri test bölümünde değerlendiriyoruz.""",
         'h_glance': 'Bir bakışta derlem',
-        'glance': [('24,45 saat', '48 kHz’de konuşma'), ('23.738', 'ifade'), ('5', 'konuşmacı (3 kadın, 2 erkek)'),
-                   ('1.198', 'test ifadesi, ortak cümle yok')],
+        'glance': [
+            ('24,45 saat', '48 kHz’de konuşma'),
+            ('23.738', 'ifade'),
+            ('5', 'konuşmacı (3 kadın, 2 erkek)'),
+            ('1.198', 'test ifadesi, ortak cümle yok'),
+        ],
         'h_samples': 'Ses örnekleri',
         'samples_note': """Her konuşmacı için iki test cümlesi (Türkçe çevirileriyle), 3–7 sn uzunluğundakiler arasından
 rastgele seçildi (kaliteye göre değil). Klonlama modelleri sesi, eğitim bölümündeki bir kayıttan kopyalar.
 *GrainSpeech sesleri ve Ukrainian TTS bu kayıtlarla eğitildi ve test cümlelerini daha önce gördü; GrainSpeech yalnızca
 mykyta, oleksa ve tetiana için, Ukrainian TTS ise kateryna dışındaki tüm konuşmacılar için mevcut.""",
-        'text': 'Metin', 'na': '—', 'pending': 'hazırlanıyor', 'play': 'Oynat', 'theme': 'Koyu temayı aç/kapat',
-        'h_models': 'Modeller', 'by': 'Geliştiren:', 'g_eval': 'Makalede değerlendirilenler', 'g_built': 'Bu seslerle geliştirilenler',
+        'text': 'Metin',
+        'na': '—',
+        'pending': 'hazırlanıyor',
+        'play': 'Oynat',
+        'theme': 'Koyu temayı aç/kapat',
+        'h_models': 'Modeller',
+        'by': 'Geliştiren:',
+        'g_eval': 'Makalede değerlendirilenler',
+        'g_built': 'Bu seslerle geliştirilenler',
         'h_results': 'Kıyaslama sonuçları',
         'results_note': """Test bölümünde otomatik ölçütler. UTMOS: öngörülen doğallık (1–5). CER: w2v-bert-v6
 transkripsiyonunun karakter hata oranı. Fail: CER değeri %10’u aşan cümlelerin oranı. SIM: aynı cümlenin kaydıyla
 konuşmacı benzerliği (aynı konuşmacının iki kaydı: {same:.3f}; farklı konuşmacılar: {other:.3f}).""",
-        'sys': 'Sistem', 'b_clone': 'Zero-shot ses klonlama',
+        'sys': 'Sistem',
+        'b_clone': 'Zero-shot ses klonlama',
         'b_dep': 'Bu kayıtlarla eğitilenler (test cümlelerini görmüş)',
-        'rec_same': 'Kayıtlar, aynı cümleler', 'n': 'İfade',
+        'rec_same': 'Kayıtlar, aynı cümleler',
+        'n': 'İfade',
         'h_figs': 'İstatistikler',
-        'figs': {'hours': 'Konuşmacı ve bölüme göre saat', 'duration': 'İfade süreleri',
-                 'speaking_rate': 'Konuşma hızı', 'f0': 'Temel frekans', 'cer': 'Metin–ses uyumu (CER)',
-                 'phonemes': 'Fonem sıklıkları', 'phoneme_matrix': 'Ardışık fonem çiftleri'},
-        'prev': 'Önceki şekil', 'next': 'Sonraki şekil', 'zoom': 'Büyüterek aç', 'close': 'Kapat',
+        'figs': {
+            'hours': 'Konuşmacı ve bölüme göre saat',
+            'duration': 'İfade süreleri',
+            'speaking_rate': 'Konuşma hızı',
+            'f0': 'Temel frekans',
+            'cer': 'Metin–ses uyumu (CER)',
+            'phonemes': 'Fonem sıklıkları',
+            'phoneme_matrix': 'Ardışık fonem çiftleri',
+        },
+        'prev': 'Önceki şekil',
+        'next': 'Sonraki şekil',
+        'zoom': 'Büyüterek aç',
+        'close': 'Kapat',
         'zhint': 'Büyütmek için görsele tıklayın, gezinmek için kaydırın; kapatmak için Esc.',
-        'h_use': 'Kullanım', 'h_cite': 'Atıf', 'h_lic': 'Lisans',
+        'h_use': 'Kullanım',
+        'h_cite': 'Atıf',
+        'h_lic': 'Lisans',
         'lic': """lada, mykyta, oleksa ve tetiana: Apache 2.0; kateryna: CC BY-NC (ticari kullanım için konuşmacıyla
 anlaşma gerekir, {TG}). Diğer sistemlerin ses örnekleri bilimsel karşılaştırma amacıyla, ilgili modellerin
 lisansları kapsamında sunulmaktadır.""",
     },
     'ar': {
-        'lang': 'ar', 'prefix': '../',
+        'lang': 'ar',
+        'prefix': '../',
         'title': 'OpenTTS-UK: مدوَّنة أوكرانية منقّحة ومشروحة متعددة المتحدثين لتركيب الكلام',
-        'desc': ('OpenTTS-UK: ‏24.45 ساعة من الكلام الأوكراني لخمسة متحدثين بتردد 48 كيلوهرتز مع علامات النبر، '
-                 'وأقسام لا تتشارك الجمل، ومعيار لتقييم تركيب الكلام. الورقة والعينات الصوتية والنتائج.'),
+        'desc': (
+            'OpenTTS-UK: ‏24.45 ساعة من الكلام الأوكراني لخمسة متحدثين بتردد 48 كيلوهرتز مع علامات النبر، '
+            'وأقسام لا تتشارك الجمل، ومعيار لتقييم تركيب الكلام. الورقة والعينات الصوتية والنتائج.'
+        ),
         'url': SITE + 'ar/',
         'aff': 'معهد تقنيات وأنظمة المعلومات التابع للأكاديمية الوطنية للعلوم في أوكرانيا',
         'links': [('الورقة (PDF، بالإنجليزية)', '../opentts-uk.pdf'), ('مجموعة البيانات على Hugging Face', HF)],
@@ -837,36 +1312,64 @@ lisansları kapsamında sunulmaktadır.""",
 بالأرقام، والنص الأصلي، ونسخًا آليًّا ومعدّل خطأ الأحرف فيه. وكمعيار للمقارنة، نقيّم على قسم الاختبار نماذج مفتوحة
 لاستنساخ الصوت ونماذج خاصة بالمتحدث.""",
         'h_glance': 'المدوَّنة في لمحة',
-        'glance': [('24.45 ساعة', 'من الكلام بتردد 48 كيلوهرتز'), ('23738', 'مقطعًا'), ('5', 'متحدثين (3 نساء ورجلان)'),
-                   ('1198', 'مقطع اختبار، دون جمل مشتركة')],
+        'glance': [
+            ('24.45 ساعة', 'من الكلام بتردد 48 كيلوهرتز'),
+            ('23738', 'مقطعًا'),
+            ('5', 'متحدثين (3 نساء ورجلان)'),
+            ('1198', 'مقطع اختبار، دون جمل مشتركة'),
+        ],
         'h_samples': 'عينات صوتية',
         'samples_note': """جملتا اختبار لكل متحدث (مع ترجمة عربية)، اختيرتا عشوائيًّا من بين الجمل التي تدوم 3–7 ثوانٍ
 (لا بحسب الجودة). تنسخ نماذج الاستنساخ الصوت من تسجيل واحد من قسم التدريب. *دُرّبت أصوات GrainSpeech ونموذج
 Ukrainian TTS على هذه التسجيلات ورأت جمل الاختبار؛ وGrainSpeech متوفرة لـmykyta وoleksa وtetiana فقط،
 وUkrainian TTS لجميع المتحدثين عدا kateryna.""",
-        'text': 'النص', 'na': '—', 'pending': 'قيد التنفيذ', 'play': 'تشغيل', 'theme': 'تبديل الوضع الداكن',
-        'h_models': 'النماذج', 'by': 'إعداد:', 'g_eval': 'نماذج قُيّمت في الورقة', 'g_built': 'نماذج بُنيت على هذه الأصوات',
+        'text': 'النص',
+        'na': '—',
+        'pending': 'قيد التنفيذ',
+        'play': 'تشغيل',
+        'theme': 'تبديل الوضع الداكن',
+        'h_models': 'النماذج',
+        'by': 'إعداد:',
+        'g_eval': 'نماذج قُيّمت في الورقة',
+        'g_built': 'نماذج بُنيت على هذه الأصوات',
         'h_results': 'نتائج المعيار',
         'results_note': """مقاييس آلية على قسم الاختبار. UTMOS: الطبيعية المتوقعة (1–5). CER: معدّل خطأ الأحرف في نسخ
 w2v-bert-v6. Fail: نسبة الجمل التي يتجاوز فيها CER ‏10%. SIM: تشابه المتحدث مع تسجيل الجملة نفسها (تسجيلان للمتحدث
 نفسه: {same:.3f}؛ لمتحدثين مختلفين: {other:.3f}).""",
-        'sys': 'النظام', 'b_clone': 'استنساخ الصوت دون أمثلة', 'b_dep': 'مدرّبة على هذه التسجيلات (رأت جمل الاختبار)',
-        'rec_same': 'التسجيلات، الجمل نفسها', 'n': 'المقاطع',
+        'sys': 'النظام',
+        'b_clone': 'استنساخ الصوت دون أمثلة',
+        'b_dep': 'مدرّبة على هذه التسجيلات (رأت جمل الاختبار)',
+        'rec_same': 'التسجيلات، الجمل نفسها',
+        'n': 'المقاطع',
         'h_figs': 'الإحصاءات',
-        'figs': {'hours': 'الساعات لكل متحدث وقسم', 'duration': 'مدة المقاطع', 'speaking_rate': 'سرعة الكلام',
-                 'f0': 'التردد الأساسي', 'cer': 'توافق النص والصوت (CER)', 'phonemes': 'تكرار الفونيمات',
-                 'phoneme_matrix': 'أزواج الفونيمات المتجاورة'},
-        'prev': 'الشكل السابق', 'next': 'الشكل التالي', 'zoom': 'فتح بحجم أكبر', 'close': 'إغلاق',
+        'figs': {
+            'hours': 'الساعات لكل متحدث وقسم',
+            'duration': 'مدة المقاطع',
+            'speaking_rate': 'سرعة الكلام',
+            'f0': 'التردد الأساسي',
+            'cer': 'توافق النص والصوت (CER)',
+            'phonemes': 'تكرار الفونيمات',
+            'phoneme_matrix': 'أزواج الفونيمات المتجاورة',
+        },
+        'prev': 'الشكل السابق',
+        'next': 'الشكل التالي',
+        'zoom': 'فتح بحجم أكبر',
+        'close': 'إغلاق',
         'zhint': 'انقر على الصورة للتكبير، ومرّر للتنقل؛ Esc للإغلاق.',
-        'h_use': 'الاستخدام', 'h_cite': 'الاستشهاد', 'h_lic': 'الترخيص',
+        'h_use': 'الاستخدام',
+        'h_cite': 'الاستشهاد',
+        'h_lic': 'الترخيص',
         'lic': """lada وmykyta وoleksa وtetiana: ‏Apache 2.0؛ kateryna: ‏CC BY-NC (الاستخدام التجاري بالاتفاق مع صاحبة
 الصوت، {TG}). تُعرض العينات الصوتية للأنظمة الأخرى لأغراض المقارنة البحثية وفق تراخيص تلك النماذج.""",
     },
     'he': {
-        'lang': 'he', 'prefix': '../',
+        'lang': 'he',
+        'prefix': '../',
         'title': 'OpenTTS-UK: קורפוס אוקראיני מרובה דוברים, מנוקה ומתויג, לסינתזת דיבור',
-        'desc': ('OpenTTS-UK: ‏24.45 שעות של דיבור אוקראיני מחמישה דוברים ב‑48 קילוהרץ עם סימני הטעמה, '
-                 'חלוקות ללא משפטים משותפים ומדד השוואה לסינתזת דיבור. מאמר, דוגמאות שמע ותוצאות.'),
+        'desc': (
+            'OpenTTS-UK: ‏24.45 שעות של דיבור אוקראיני מחמישה דוברים ב‑48 קילוהרץ עם סימני הטעמה, '
+            'חלוקות ללא משפטים משותפים ומדד השוואה לסינתזת דיבור. מאמר, דוגמאות שמע ותוצאות.'
+        ),
         'url': SITE + 'he/',
         'aff': 'המכון לטכנולוגיות ומערכות מידע של האקדמיה הלאומית למדעים של אוקראינה',
         'links': [('מאמר (PDF, באנגלית)', '../opentts-uk.pdf'), ('מערך הנתונים ב‑Hugging Face', HF)],
@@ -881,36 +1384,64 @@ w2v-bert-v6. Fail: نسبة الجمل التي يتجاوز فيها CER ‏10%
 עם ספרות, את הטקסט המקורי, תמליל ASR ואת שיעור שגיאות התווים שלו. כמדד השוואה, אנו מעריכים על חלוקת המבחן מודלים
 פתוחים לשיבוט קול ומודלים תלויי-דובר.""",
         'h_glance': 'הקורפוס במבט חטוף',
-        'glance': [('24.45 שעות', 'של דיבור ב‑48 קילוהרץ'), ('23,738', 'מבעים'), ('5', 'דוברים (3 נשים, 2 גברים)'),
-                   ('1,198', 'מבעי מבחן, ללא משפטים משותפים')],
+        'glance': [
+            ('24.45 שעות', 'של דיבור ב‑48 קילוהרץ'),
+            ('23,738', 'מבעים'),
+            ('5', 'דוברים (3 נשים, 2 גברים)'),
+            ('1,198', 'מבעי מבחן, ללא משפטים משותפים'),
+        ],
         'h_samples': 'דוגמאות שמע',
         'samples_note': """שני משפטי מבחן לכל דובר (עם תרגום לעברית), שנבחרו באקראי מבין המשפטים באורך 3–7 שנ׳ (ולא לפי
 איכות). מודלי השיבוט מעתיקים את הקול מהקלטה אחת מחלוקת האימון. *הקולות של GrainSpeech ו‑Ukrainian TTS אומנו על
 ההקלטות האלה, ולכן כבר ראו את משפטי המבחן; GrainSpeech קיים רק עבור mykyta, oleksa ו‑tetiana, ו‑Ukrainian TTS עבור
 כל הדוברים מלבד kateryna.""",
-        'text': 'טקסט', 'na': '—', 'pending': 'בתהליך', 'play': 'השמעה', 'theme': 'מעבר בין מצב בהיר לכהה',
-        'h_models': 'מודלים', 'by': 'מאת', 'g_eval': 'הוערכו במאמר', 'g_built': 'נבנו על בסיס הקולות האלה',
+        'text': 'טקסט',
+        'na': '—',
+        'pending': 'בתהליך',
+        'play': 'השמעה',
+        'theme': 'מעבר בין מצב בהיר לכהה',
+        'h_models': 'מודלים',
+        'by': 'מאת',
+        'g_eval': 'הוערכו במאמר',
+        'g_built': 'נבנו על בסיס הקולות האלה',
         'h_results': 'תוצאות מדד ההשוואה',
         'results_note': """מדדים אוטומטיים על חלוקת המבחן. UTMOS: טבעיות חזויה (1–5). CER: שיעור שגיאות התווים בתמליל
 של w2v‑bert‑v6.‏ Fail: שיעור המשפטים שה‑CER שלהם עולה על 10%. SIM: דמיון הדובר להקלטה של אותו משפט (שתי הקלטות של
 אותו דובר: {same:.3f}; של דוברים שונים: {other:.3f}).""",
-        'sys': 'מערכת', 'b_clone': 'שיבוט קול ללא דוגמאות (zero-shot)', 'b_dep': 'אומנו על ההקלטות האלה (ראו את משפטי המבחן)',
-        'rec_same': 'הקלטות, אותם משפטים', 'n': 'מבעים',
+        'sys': 'מערכת',
+        'b_clone': 'שיבוט קול ללא דוגמאות (zero-shot)',
+        'b_dep': 'אומנו על ההקלטות האלה (ראו את משפטי המבחן)',
+        'rec_same': 'הקלטות, אותם משפטים',
+        'n': 'מבעים',
         'h_figs': 'סטטיסטיקה',
-        'figs': {'hours': 'שעות לפי דובר וחלוקה', 'duration': 'משך המבעים', 'speaking_rate': 'קצב דיבור',
-                 'f0': 'התדר היסודי', 'cer': 'התאמה בין טקסט לשמע (CER)', 'phonemes': 'שכיחות הפונמות',
-                 'phoneme_matrix': 'זוגות של פונמות סמוכות'},
-        'prev': 'האיור הקודם', 'next': 'האיור הבא', 'zoom': 'פתיחה בהגדלה', 'close': 'סגירה',
+        'figs': {
+            'hours': 'שעות לפי דובר וחלוקה',
+            'duration': 'משך המבעים',
+            'speaking_rate': 'קצב דיבור',
+            'f0': 'התדר היסודי',
+            'cer': 'התאמה בין טקסט לשמע (CER)',
+            'phonemes': 'שכיחות הפונמות',
+            'phoneme_matrix': 'זוגות של פונמות סמוכות',
+        },
+        'prev': 'האיור הקודם',
+        'next': 'האיור הבא',
+        'zoom': 'פתיחה בהגדלה',
+        'close': 'סגירה',
         'zhint': 'לחצו על התמונה כדי להגדיל, גללו כדי לנוע בה; Esc לסגירה.',
-        'h_use': 'שימוש', 'h_cite': 'ציטוט', 'h_lic': 'רישיון',
+        'h_use': 'שימוש',
+        'h_cite': 'ציטוט',
+        'h_lic': 'רישיון',
         'lic': """lada, mykyta, oleksa ו‑tetiana: ‏Apache 2.0; kateryna: ‏CC BY-NC (שימוש מסחרי בתיאום עם
 הקריינית, {TG}). דוגמאות השמע של מערכות אחרות מוצגות לצורך השוואה מחקרית, בכפוף לרישיונות של אותם מודלים.""",
     },
     'zh': {
-        'lang': 'zh', 'prefix': '../',
+        'lang': 'zh',
+        'prefix': '../',
         'title': 'OpenTTS-UK：经过清洗和标注的多说话人乌克兰语语音合成语料库',
-        'desc': ('OpenTTS-UK：五位说话人、48 kHz、共 24.45 小时的乌克兰语语音，带重音标记、句子互不重叠的数据划分'
-                 '和语音合成基准。论文、音频样例和结果。'),
+        'desc': (
+            'OpenTTS-UK：五位说话人、48 kHz、共 24.45 小时的乌克兰语语音，带重音标记、句子互不重叠的数据划分'
+            '和语音合成基准。论文、音频样例和结果。'
+        ),
         'url': SITE + 'zh/',
         'aff': '乌克兰国家科学院信息技术与系统研究所',
         'links': [('论文（PDF，英文）', '../opentts-uk.pdf'), ('Hugging Face 上的数据集', HF)],
@@ -923,35 +1454,63 @@ w2v-bert-v6. Fail: نسبة الجمل التي يتجاوز فيها CER ‏10%
 带词重音的文本、含数字的书写形式、原始文本、语音识别转写及其字符错误率。作为基准，我们在测试集上评测了开放的
 声音克隆模型和特定说话人模型。""",
         'h_glance': '语料库概览',
-        'glance': [('24.45 小时', '语音，48 kHz'), ('23,738', '条语句'), ('5', '位说话人（3 女 2 男）'),
-                   ('1,198', '条测试语句，句子不重叠')],
+        'glance': [
+            ('24.45 小时', '语音，48 kHz'),
+            ('23,738', '条语句'),
+            ('5', '位说话人（3 女 2 男）'),
+            ('1,198', '条测试语句，句子不重叠'),
+        ],
         'h_samples': '音频样例',
         'samples_note': """每位说话人两句测试句（附中文翻译），从时长 3–7 秒的句子中随机选取（并非按质量挑选）。
 声音克隆模型从训练集的一条录音中复制声音。*GrainSpeech 声音和 Ukrainian TTS 是在这些录音上训练的，见过测试句；
 GrainSpeech 仅有 mykyta、oleksa 和 tetiana，Ukrainian TTS 覆盖除 kateryna 以外的所有说话人。""",
-        'text': '文本', 'na': '—', 'pending': '生成中', 'play': '播放', 'theme': '切换深色主题',
-        'h_models': '模型', 'by': '作者：', 'g_eval': '论文中评测的模型', 'g_built': '基于这些声音构建的模型',
+        'text': '文本',
+        'na': '—',
+        'pending': '生成中',
+        'play': '播放',
+        'theme': '切换深色主题',
+        'h_models': '模型',
+        'by': '作者：',
+        'g_eval': '论文中评测的模型',
+        'g_built': '基于这些声音构建的模型',
         'h_results': '基准结果',
         'results_note': """测试集上的自动指标。UTMOS：预测的自然度（1–5）。CER：w2v-bert-v6 转写的字符错误率。
 Fail：CER 超过 10% 的句子比例。SIM：与同一句录音的说话人相似度（同一说话人的两条录音：{same:.3f}；
 不同说话人：{other:.3f}）。""",
-        'sys': '系统', 'b_clone': '零样本声音克隆', 'b_dep': '在这些录音上训练（见过测试句）',
-        'rec_same': '录音，相同句子', 'n': '语句数',
+        'sys': '系统',
+        'b_clone': '零样本声音克隆',
+        'b_dep': '在这些录音上训练（见过测试句）',
+        'rec_same': '录音，相同句子',
+        'n': '语句数',
         'h_figs': '统计',
-        'figs': {'hours': '各说话人和各划分的时长', 'duration': '语句时长', 'speaking_rate': '语速',
-                 'f0': '基频', 'cer': '文本与音频一致性（CER）', 'phonemes': '音素频率',
-                 'phoneme_matrix': '相邻音素对'},
-        'prev': '上一张图', 'next': '下一张图', 'zoom': '放大查看', 'close': '关闭',
+        'figs': {
+            'hours': '各说话人和各划分的时长',
+            'duration': '语句时长',
+            'speaking_rate': '语速',
+            'f0': '基频',
+            'cer': '文本与音频一致性（CER）',
+            'phonemes': '音素频率',
+            'phoneme_matrix': '相邻音素对',
+        },
+        'prev': '上一张图',
+        'next': '下一张图',
+        'zoom': '放大查看',
+        'close': '关闭',
         'zhint': '点击图片放大，滚动查看；按 Esc 关闭。',
-        'h_use': '使用方法', 'h_cite': '引用', 'h_lic': '许可',
+        'h_use': '使用方法',
+        'h_cite': '引用',
+        'h_lic': '许可',
         'lic': """lada、mykyta、oleksa 和 tetiana：Apache 2.0；kateryna：CC BY-NC（商业使用需与配音演员协商，{TG}）。
 其他系统的音频样例仅用于研究比较，遵循这些模型各自的许可。""",
     },
     'hi': {
-        'lang': 'hi', 'prefix': '../',
+        'lang': 'hi',
+        'prefix': '../',
         'title': 'OpenTTS-UK: वाक् संश्लेषण के लिए साफ़ और एनोटेट किया गया बहु-वक्ता यूक्रेनी कॉर्पस',
-        'desc': ('OpenTTS-UK: पाँच वक्ताओं का 48 kHz पर 24.45 घंटे का यूक्रेनी भाषण, बलाघात चिह्नों, बिना साझा वाक्यों '
-                 'वाले विभाजनों और TTS बेंचमार्क के साथ। शोधपत्र, ऑडियो नमूने और परिणाम।'),
+        'desc': (
+            'OpenTTS-UK: पाँच वक्ताओं का 48 kHz पर 24.45 घंटे का यूक्रेनी भाषण, बलाघात चिह्नों, बिना साझा वाक्यों '
+            'वाले विभाजनों और TTS बेंचमार्क के साथ। शोधपत्र, ऑडियो नमूने और परिणाम।'
+        ),
         'url': SITE + 'hi/',
         'aff': 'यूक्रेन की राष्ट्रीय विज्ञान अकादमी का सूचना प्रौद्योगिकी और प्रणाली संस्थान',
         'links': [('शोधपत्र (PDF, अंग्रेज़ी)', '../opentts-uk.pdf'), ('Hugging Face पर डेटासेट', HF)],
@@ -967,36 +1526,64 @@ Fail：CER 超过 10% 的句子比例。SIM：与同一句录音的说话人相�
 त्रुटि दर दी गई है। बेंचमार्क के रूप में, हम टेस्ट विभाजन पर खुले आवाज़-क्लोनिंग मॉडलों और वक्ता-विशिष्ट मॉडलों
 का मूल्यांकन करते हैं।""",
         'h_glance': 'कॉर्पस एक नज़र में',
-        'glance': [('24.45 घंटे', 'भाषण, 48 kHz'), ('23,738', 'उच्चारण'), ('5', 'वक्ता (3 महिला, 2 पुरुष)'),
-                   ('1,198', 'टेस्ट उच्चारण, बिना साझा वाक्य')],
+        'glance': [
+            ('24.45 घंटे', 'भाषण, 48 kHz'),
+            ('23,738', 'उच्चारण'),
+            ('5', 'वक्ता (3 महिला, 2 पुरुष)'),
+            ('1,198', 'टेस्ट उच्चारण, बिना साझा वाक्य'),
+        ],
         'h_samples': 'ऑडियो नमूने',
         'samples_note': """हर वक्ता के दो टेस्ट वाक्य (हिन्दी अनुवाद के साथ), 3–7 सेकंड के वाक्यों में से यादृच्छिक रूप से
 चुने गए (गुणवत्ता के आधार पर नहीं)। क्लोनिंग मॉडल ट्रेनिंग विभाजन की एक रिकॉर्डिंग से आवाज़ की नकल करते हैं।
 *GrainSpeech आवाज़ें और Ukrainian TTS इन्हीं रिकॉर्डिंग पर प्रशिक्षित हैं और टेस्ट वाक्य देख चुके हैं; GrainSpeech
 केवल mykyta, oleksa और tetiana के लिए उपलब्ध है, Ukrainian TTS kateryna को छोड़कर सभी वक्ताओं के लिए।""",
-        'text': 'पाठ', 'na': '—', 'pending': 'प्रगति पर', 'play': 'चलाएँ', 'theme': 'डार्क थीम बदलें',
-        'h_models': 'मॉडल', 'by': 'लेखक:', 'g_eval': 'शोधपत्र में मूल्यांकित', 'g_built': 'इन आवाज़ों पर बने मॉडल',
+        'text': 'पाठ',
+        'na': '—',
+        'pending': 'प्रगति पर',
+        'play': 'चलाएँ',
+        'theme': 'डार्क थीम बदलें',
+        'h_models': 'मॉडल',
+        'by': 'लेखक:',
+        'g_eval': 'शोधपत्र में मूल्यांकित',
+        'g_built': 'इन आवाज़ों पर बने मॉडल',
         'h_results': 'बेंचमार्क परिणाम',
         'results_note': """टेस्ट विभाजन पर स्वचालित मेट्रिक। UTMOS: अनुमानित स्वाभाविकता (1–5)। CER: w2v-bert-v6
 प्रतिलेख की अक्षर त्रुटि दर। Fail: उन वाक्यों का अनुपात जिनका CER 10% से अधिक है। SIM: उसी वाक्य की रिकॉर्डिंग से
 वक्ता समानता (एक ही वक्ता की दो रिकॉर्डिंग: {same:.3f}; अलग वक्ताओं की: {other:.3f})।""",
-        'sys': 'प्रणाली', 'b_clone': 'ज़ीरो-शॉट आवाज़ क्लोनिंग', 'b_dep': 'इन रिकॉर्डिंग पर प्रशिक्षित (टेस्ट वाक्य देखे गए)',
-        'rec_same': 'रिकॉर्डिंग, वही वाक्य', 'n': 'उच्चारण',
+        'sys': 'प्रणाली',
+        'b_clone': 'ज़ीरो-शॉट आवाज़ क्लोनिंग',
+        'b_dep': 'इन रिकॉर्डिंग पर प्रशिक्षित (टेस्ट वाक्य देखे गए)',
+        'rec_same': 'रिकॉर्डिंग, वही वाक्य',
+        'n': 'उच्चारण',
         'h_figs': 'आँकड़े',
-        'figs': {'hours': 'वक्ता और विभाजन के अनुसार घंटे', 'duration': 'उच्चारण की अवधि', 'speaking_rate': 'बोलने की गति',
-                 'f0': 'मूल आवृत्ति', 'cer': 'पाठ और ऑडियो की संगति (CER)', 'phonemes': 'स्वनिमों की आवृत्ति',
-                 'phoneme_matrix': 'आसन्न स्वनिमों के जोड़े'},
-        'prev': 'पिछला चित्र', 'next': 'अगला चित्र', 'zoom': 'बड़ा करके खोलें', 'close': 'बंद करें',
+        'figs': {
+            'hours': 'वक्ता और विभाजन के अनुसार घंटे',
+            'duration': 'उच्चारण की अवधि',
+            'speaking_rate': 'बोलने की गति',
+            'f0': 'मूल आवृत्ति',
+            'cer': 'पाठ और ऑडियो की संगति (CER)',
+            'phonemes': 'स्वनिमों की आवृत्ति',
+            'phoneme_matrix': 'आसन्न स्वनिमों के जोड़े',
+        },
+        'prev': 'पिछला चित्र',
+        'next': 'अगला चित्र',
+        'zoom': 'बड़ा करके खोलें',
+        'close': 'बंद करें',
         'zhint': 'बड़ा करने के लिए चित्र पर क्लिक करें, देखने के लिए स्क्रॉल करें; बंद करने के लिए Esc।',
-        'h_use': 'उपयोग', 'h_cite': 'उद्धरण', 'h_lic': 'लाइसेंस',
+        'h_use': 'उपयोग',
+        'h_cite': 'उद्धरण',
+        'h_lic': 'लाइसेंस',
         'lic': """lada, mykyta, oleksa और tetiana: Apache 2.0; kateryna: CC BY-NC (व्यावसायिक उपयोग आवाज़ कलाकार की
 सहमति से, {TG})। अन्य प्रणालियों के ऑडियो नमूने शोध तुलना के लिए उन मॉडलों के लाइसेंस के तहत दिखाए गए हैं।""",
     },
     'ja': {
-        'lang': 'ja', 'prefix': '../',
+        'lang': 'ja',
+        'prefix': '../',
         'title': 'OpenTTS-UK：クリーニングと注釈を施した多話者ウクライナ語音声合成コーパス',
-        'desc': ('OpenTTS-UK：5 人の話者による 48 kHz、計 24.45 時間のウクライナ語音声。アクセント記号、文が重複しない'
-                 'データ分割、音声合成ベンチマーク付き。論文、音声サンプル、結果。'),
+        'desc': (
+            'OpenTTS-UK：5 人の話者による 48 kHz、計 24.45 時間のウクライナ語音声。アクセント記号、文が重複しない'
+            'データ分割、音声合成ベンチマーク付き。論文、音声サンプル、結果。'
+        ),
         'url': SITE + 'ja/',
         'aff': 'ウクライナ国立科学アカデミー 情報技術・システム研究所',
         'links': [('論文（PDF、英語）', '../opentts-uk.pdf'), ('Hugging Face のデータセット', HF)],
@@ -1010,36 +1597,64 @@ Fail：CER 超过 10% 的句子比例。SIM：与同一句录音的说话人相�
 各発話について正規化テキスト、語アクセント付きテキスト、数字を含む表記、元のテキスト、音声認識による書き起こしと
 その文字誤り率を提供する。ベンチマークとして、テスト分割で公開の音声クローンモデルと話者依存モデルを評価する。""",
         'h_glance': 'コーパスの概要',
-        'glance': [('24.45 時間', '音声、48 kHz'), ('23,738', '発話'), ('5', '話者（女性 3、男性 2）'),
-                   ('1,198', 'テスト発話、文の重複なし')],
+        'glance': [
+            ('24.45 時間', '音声、48 kHz'),
+            ('23,738', '発話'),
+            ('5', '話者（女性 3、男性 2）'),
+            ('1,198', 'テスト発話、文の重複なし'),
+        ],
         'h_samples': '音声サンプル',
         'samples_note': """話者ごとに 2 つのテスト文（日本語訳付き）。長さ 3〜7 秒の文から無作為に選んだもので、品質で
 選んではいない。音声クローンモデルは学習分割の録音 1 つから声を複製する。*GrainSpeech の声と Ukrainian TTS はこれらの
 録音で学習されており、テスト文を学習時に見ている。GrainSpeech は mykyta、oleksa、tetiana のみ、Ukrainian TTS は
 kateryna 以外の全話者。""",
-        'text': 'テキスト', 'na': '—', 'pending': '生成中', 'play': '再生', 'theme': 'ダークテーマの切り替え',
-        'h_models': 'モデル', 'by': '作者：', 'g_eval': '論文で評価したモデル', 'g_built': 'これらの声で作られたモデル',
+        'text': 'テキスト',
+        'na': '—',
+        'pending': '生成中',
+        'play': '再生',
+        'theme': 'ダークテーマの切り替え',
+        'h_models': 'モデル',
+        'by': '作者：',
+        'g_eval': '論文で評価したモデル',
+        'g_built': 'これらの声で作られたモデル',
         'h_results': 'ベンチマーク結果',
         'results_note': """テスト分割での自動評価指標。UTMOS：予測された自然さ（1〜5）。CER：w2v-bert-v6 による書き起こしの
 文字誤り率。Fail：CER が 10% を超える文の割合。SIM：同じ文の録音との話者類似度（同じ話者の録音 2 つ：{same:.3f}、
 異なる話者：{other:.3f}）。""",
-        'sys': 'システム', 'b_clone': 'ゼロショット音声クローン', 'b_dep': 'これらの録音で学習（テスト文を学習済み）',
-        'rec_same': '録音（同じ文）', 'n': '発話数',
+        'sys': 'システム',
+        'b_clone': 'ゼロショット音声クローン',
+        'b_dep': 'これらの録音で学習（テスト文を学習済み）',
+        'rec_same': '録音（同じ文）',
+        'n': '発話数',
         'h_figs': '統計',
-        'figs': {'hours': '話者・分割ごとの時間', 'duration': '発話の長さ', 'speaking_rate': '発話速度',
-                 'f0': '基本周波数', 'cer': 'テキストと音声の一致度（CER）', 'phonemes': '音素の頻度',
-                 'phoneme_matrix': '隣接する音素のペア'},
-        'prev': '前の図', 'next': '次の図', 'zoom': '拡大して開く', 'close': '閉じる',
+        'figs': {
+            'hours': '話者・分割ごとの時間',
+            'duration': '発話の長さ',
+            'speaking_rate': '発話速度',
+            'f0': '基本周波数',
+            'cer': 'テキストと音声の一致度（CER）',
+            'phonemes': '音素の頻度',
+            'phoneme_matrix': '隣接する音素のペア',
+        },
+        'prev': '前の図',
+        'next': '次の図',
+        'zoom': '拡大して開く',
+        'close': '閉じる',
         'zhint': '画像をクリックで拡大、スクロールで移動、Esc で閉じる。',
-        'h_use': '使い方', 'h_cite': '引用', 'h_lic': 'ライセンス',
+        'h_use': '使い方',
+        'h_cite': '引用',
+        'h_lic': 'ライセンス',
         'lic': """lada、mykyta、oleksa、tetiana：Apache 2.0。kateryna：CC BY-NC（商用利用は声優との合意が必要、{TG}）。
 他のシステムの音声サンプルは、研究上の比較のために各モデルのライセンスのもとで掲載している。""",
     },
     'ko': {
-        'lang': 'ko', 'prefix': '../',
+        'lang': 'ko',
+        'prefix': '../',
         'title': 'OpenTTS-UK: 정제 및 주석 처리된 다화자 우크라이나어 음성 합성 코퍼스',
-        'desc': ('OpenTTS-UK: 화자 5명의 48 kHz 우크라이나어 음성 24.45시간. 강세 표시, 문장이 겹치지 않는 '
-                 '데이터 분할, 음성 합성 벤치마크 포함. 논문, 음성 샘플, 결과.'),
+        'desc': (
+            'OpenTTS-UK: 화자 5명의 48 kHz 우크라이나어 음성 24.45시간. 강세 표시, 문장이 겹치지 않는 '
+            '데이터 분할, 음성 합성 벤치마크 포함. 논문, 음성 샘플, 결과.'
+        ),
         'url': SITE + 'ko/',
         'aff': '우크라이나 국립과학아카데미 정보기술·시스템 연구소',
         'links': [('논문 (PDF, 영어)', '../opentts-uk.pdf'), ('Hugging Face 데이터셋', HF)],
@@ -1054,28 +1669,53 @@ train, validation, test 분할을 갖추고, 각 발화에 대해 정규화된 �
 표기, 원문 텍스트, 음성 인식 전사와 그 문자 오류율을 제공한다. 벤치마크로서 공개 음성 복제 모델과 화자 종속
 모델을 test 분할에서 평가한다.""",
         'h_glance': '코퍼스 개요',
-        'glance': [('24.45시간', '음성, 48 kHz'), ('23,738', '발화'), ('5', '화자 (여성 3, 남성 2)'),
-                   ('1,198', '테스트 발화, 문장 중복 없음')],
+        'glance': [
+            ('24.45시간', '음성, 48 kHz'),
+            ('23,738', '발화'),
+            ('5', '화자 (여성 3, 남성 2)'),
+            ('1,198', '테스트 발화, 문장 중복 없음'),
+        ],
         'h_samples': '음성 샘플',
         'samples_note': """화자별 테스트 문장 2개(한국어 번역 포함). 길이 3–7초인 문장 중에서 품질과 무관하게 무작위로
 선정했다. 음성 복제 모델은 학습 분할의 녹음 하나로부터 목소리를 복제한다. *GrainSpeech 목소리와 Ukrainian TTS는
 이 녹음으로 학습되었으므로 테스트 문장을 학습 과정에서 접했다. GrainSpeech는 mykyta, oleksa, tetiana만,
 Ukrainian TTS는 kateryna를 제외한 모든 화자에 대해 제공된다.""",
-        'text': '텍스트', 'na': '—', 'pending': '생성 중', 'play': '재생', 'theme': '다크 테마 전환',
-        'h_models': '모델', 'by': '제작:', 'g_eval': '논문에서 평가한 모델', 'g_built': '이 목소리로 만든 모델',
+        'text': '텍스트',
+        'na': '—',
+        'pending': '생성 중',
+        'play': '재생',
+        'theme': '다크 테마 전환',
+        'h_models': '모델',
+        'by': '제작:',
+        'g_eval': '논문에서 평가한 모델',
+        'g_built': '이 목소리로 만든 모델',
         'h_results': '벤치마크 결과',
         'results_note': """test 분할에 대한 자동 평가 지표. UTMOS: 예측된 자연스러움(1–5). CER: w2v-bert-v6 전사의
 문자 오류율. Fail: CER이 10%를 넘는 문장의 비율. SIM: 같은 문장의 녹음과의 화자 유사도(같은 화자의 녹음 두 개:
 {same:.3f}, 서로 다른 화자: {other:.3f}).""",
-        'sys': '시스템', 'b_clone': '제로샷 음성 복제', 'b_dep': '이 녹음으로 학습 (테스트 문장 학습됨)',
-        'rec_same': '녹음 (같은 문장)', 'n': '발화 수',
+        'sys': '시스템',
+        'b_clone': '제로샷 음성 복제',
+        'b_dep': '이 녹음으로 학습 (테스트 문장 학습됨)',
+        'rec_same': '녹음 (같은 문장)',
+        'n': '발화 수',
         'h_figs': '통계',
-        'figs': {'hours': '화자·분할별 시간', 'duration': '발화 길이', 'speaking_rate': '발화 속도',
-                 'f0': '기본 주파수', 'cer': '텍스트–음성 일치도 (CER)', 'phonemes': '음소 빈도',
-                 'phoneme_matrix': '인접한 음소 쌍'},
-        'prev': '이전 그림', 'next': '다음 그림', 'zoom': '확대하여 열기', 'close': '닫기',
+        'figs': {
+            'hours': '화자·분할별 시간',
+            'duration': '발화 길이',
+            'speaking_rate': '발화 속도',
+            'f0': '기본 주파수',
+            'cer': '텍스트–음성 일치도 (CER)',
+            'phonemes': '음소 빈도',
+            'phoneme_matrix': '인접한 음소 쌍',
+        },
+        'prev': '이전 그림',
+        'next': '다음 그림',
+        'zoom': '확대하여 열기',
+        'close': '닫기',
         'zhint': '이미지를 클릭하면 확대되고, 스크롤하여 이동하며, Esc 키로 닫습니다.',
-        'h_use': '사용법', 'h_cite': '인용', 'h_lic': '라이선스',
+        'h_use': '사용법',
+        'h_cite': '인용',
+        'h_lic': '라이선스',
         'lic': """lada, mykyta, oleksa, tetiana: Apache 2.0. kateryna: CC BY-NC(상업적 이용은 성우와의 협의 필요, {TG}).
 다른 시스템의 음성 샘플은 연구 목적의 비교를 위해 각 모델의 라이선스에 따라 게재한다.""",
     },
@@ -1220,10 +1860,12 @@ pre{background:var(--soft);padding:14px;border-radius:8px;overflow-x:auto;font-s
 footer{margin-top:48px;color:var(--mute);font-size:13px;text-align:center}
 """
 
-FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" '
-           'fill="#1b64be"/><g fill="#fff"><rect x="6" y="12" width="3" height="8" rx="1.5"/>'
-           '<rect x="11" y="7" width="3" height="18" rx="1.5"/><rect x="16" y="10" width="3" height="12" rx="1.5"/>'
-           '<rect x="21" y="5" width="3" height="22" rx="1.5"/><rect x="26" y="13" width="2" height="6" rx="1"/></g></svg>')
+FAVICON = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" '
+    'fill="#1b64be"/><g fill="#fff"><rect x="6" y="12" width="3" height="8" rx="1.5"/>'
+    '<rect x="11" y="7" width="3" height="18" rx="1.5"/><rect x="16" y="10" width="3" height="12" rx="1.5"/>'
+    '<rect x="21" y="5" width="3" height="22" rx="1.5"/><rect x="26" y="13" width="2" height="6" rx="1"/></g></svg>'
+)
 
 BIB = """@misc{smoliakov2026opentts,
   author    = {Yehor Smoliakov},
@@ -1255,8 +1897,10 @@ def build_samples(repo, ids, meta):
             if src.exists():
                 if not dst.exists():
                     dst.parent.mkdir(parents=True, exist_ok=True)
-                    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(src), '-ac', '1', '-b:a', '64k',
-                                    str(dst)], check=True)
+                    subprocess.run(
+                        ['ffmpeg', '-loglevel', 'error', '-y', '-i', str(src), '-ac', '1', '-b:a', '64k', str(dst)],
+                        check=True,
+                    )
                 have[(key, i)] = f'samples/{key}/{i}.mp3'
     return have
 
@@ -1265,16 +1909,30 @@ def results_table(t, res):
     cols = ['UTMOS', 'CER, %', 'Fail, %', 'SIM']
 
     def row(name, r, sim=True):
-        cells = [f'{r["utmos"]:.2f}<span class="ci"> ± {r["utmos_ci"]:.2f}</span>', f'{100 * r["cer"]:.2f}', f'{100 * r["bad"]:.1f}',
-                 f'{r["sim"]:.3f}' if sim else '—']
-        return (f'<tr><td>{e(name)}</td><td class="num">{r["n"]}</td>'
-                + ''.join(f'<td class="num">{c}</td>' for c in cells) + '</tr>')
+        cells = [
+            f'{r["utmos"]:.2f}<span class="ci"> ± {r["utmos_ci"]:.2f}</span>',
+            f'{100 * r["cer"]:.2f}',
+            f'{100 * r["bad"]:.1f}',
+            f'{r["sim"]:.3f}' if sim else '—',
+        ]
+        return (
+            f'<tr><td>{e(name)}</td><td class="num">{r["n"]}</td>'
+            + ''.join(f'<td class="num">{c}</td>' for c in cells)
+            + '</tr>'
+        )
 
     names = {k: (REC[t['lang']] if k == 'gt' else en) for k, en, uk in SYSTEMS}
-    L = ['<div class="scroll"><table><thead><tr><th>' + t['sys'] + '</th><th class="num">' + t['n'] + '</th>'
-         + ''.join(f'<th class="num">{c}</th>' for c in cols) + '</tr></thead><tbody>',
-         row(names['gt'], res['gt']['all'], sim=False),
-         f'<tr class="block"><td colspan="6">{t["b_clone"]}</td></tr>']
+    L = [
+        '<div class="scroll"><table><thead><tr><th>'
+        + t['sys']
+        + '</th><th class="num">'
+        + t['n']
+        + '</th>'
+        + ''.join(f'<th class="num">{c}</th>' for c in cols)
+        + '</tr></thead><tbody>',
+        row(names['gt'], res['gt']['all'], sim=False),
+        f'<tr class="block"><td colspan="6">{t["b_clone"]}</td></tr>',
+    ]
     for k in CLONING:
         if k in res:
             L.append(row(names[k], res[k]['all']))
@@ -1283,7 +1941,11 @@ def results_table(t, res):
         L.append(f'<tr class="block"><td colspan="6">{t["b_dep"]}</td></tr>')
     for k in dep:  # each system, then the recordings of the sentences it covers
         L.append(row(names[k].rstrip('*'), res[k]['all']))
-        L.append(row(f"{t['rec_same']} ({names[k].rstrip('*')})", res['gt'][f'all_{k}'], sim=False).replace('<tr><td>', '<tr class="sub"><td>', 1))
+        L.append(
+            row(f'{t["rec_same"]} ({names[k].rstrip("*")})', res['gt'][f'all_{k}'], sim=False).replace(
+                '<tr><td>', '<tr class="sub"><td>', 1
+            )
+        )
     L.append('</tbody></table></div>')
     return '\n'.join(L)
 
@@ -1426,17 +2088,39 @@ def head_tags(t):
     """SEO, Open Graph, Twitter card, alternates and JSON-LD for one language version."""
     title, desc, url = t['title'], t['desc'], t['url']
     img = SITE + 'og.png'
-    ld = [{
-        '@context': 'https://schema.org', '@type': 'ScholarlyArticle', 'headline': title, 'name': title,
-        'description': desc, 'inLanguage': t['lang'], 'url': url, 'image': img, 'datePublished': '2026-12-07',
-        'author': {'@type': 'Person', 'name': 'Yehor Smoliakov', 'sameAs': [u for _, u, _ in SOCIAL],
-                   'affiliation': {'@type': 'Organization', 'name': T['en']['aff'], 'url': 'https://iits.org.ua/'}},
-        'about': {'@type': 'Dataset', 'name': 'OpenTTS-UK', 'url': HF, 'inLanguage': 'uk',
-                  'license': 'https://www.apache.org/licenses/LICENSE-2.0',
-                  'description': 'Multi-speaker Ukrainian text-to-speech corpus, 24.45 h at 48 kHz, five speakers.',
-                  'creator': {'@type': 'Person', 'name': 'Yehor Smoliakov'}},
-        'encoding': {'@type': 'MediaObject', 'contentUrl': SITE + 'opentts-uk.pdf', 'encodingFormat': 'application/pdf'},
-    }]
+    ld = [
+        {
+            '@context': 'https://schema.org',
+            '@type': 'ScholarlyArticle',
+            'headline': title,
+            'name': title,
+            'description': desc,
+            'inLanguage': t['lang'],
+            'url': url,
+            'image': img,
+            'datePublished': '2026-12-07',
+            'author': {
+                '@type': 'Person',
+                'name': 'Yehor Smoliakov',
+                'sameAs': [u for _, u, _ in SOCIAL],
+                'affiliation': {'@type': 'Organization', 'name': T['en']['aff'], 'url': 'https://iits.org.ua/'},
+            },
+            'about': {
+                '@type': 'Dataset',
+                'name': 'OpenTTS-UK',
+                'url': HF,
+                'inLanguage': 'uk',
+                'license': 'https://www.apache.org/licenses/LICENSE-2.0',
+                'description': 'Multi-speaker Ukrainian text-to-speech corpus, 24.45 h at 48 kHz, five speakers.',
+                'creator': {'@type': 'Person', 'name': 'Yehor Smoliakov'},
+            },
+            'encoding': {
+                '@type': 'MediaObject',
+                'contentUrl': SITE + 'opentts-uk.pdf',
+                'encodingFormat': 'application/pdf',
+            },
+        }
+    ]
     return [
         f'<meta name="description" content="{e(desc)}">',
         '<meta name="author" content="Yehor Smoliakov">',
@@ -1489,9 +2173,11 @@ def J(t, text):
 
 def sync_sources(repo):
     """Copy the LaTeX sources of the paper and its translations, and the scripts, into the site repo."""
+
     def cp(src, dst):
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(src, dst)
+
     paper = ROOT / 'paper'
     for f in ('main.tex', 'references.bib', 'tab_tts.tex', 'make_tab_tts.py'):
         cp(paper / f, repo / 'paper' / f)
@@ -1517,107 +2203,174 @@ def sync_sources(repo):
 
 
 # label of the video's fullscreen button
-FULLSCREEN = {'en': 'Fullscreen', 'uk': 'На весь екран', 'de': 'Vollbild', 'fr': 'Plein écran', 'es': 'Pantalla completa',
-              'pt': 'Ecrã inteiro', 'it': 'Schermo intero', 'pl': 'Pełny ekran', 'el': 'Πλήρης οθόνη', 'tr': 'Tam ekran', 'ar': 'ملء الشاشة', 'he': 'מסך מלא',
-              'zh': '全屏', 'hi': 'पूर्ण स्क्रीन', 'ja': '全画面表示', 'ko': '전체 화면'}
+FULLSCREEN = {
+    'en': 'Fullscreen',
+    'uk': 'На весь екран',
+    'de': 'Vollbild',
+    'fr': 'Plein écran',
+    'es': 'Pantalla completa',
+    'pt': 'Ecrã inteiro',
+    'it': 'Schermo intero',
+    'pl': 'Pełny ekran',
+    'el': 'Πλήρης οθόνη',
+    'tr': 'Tam ekran',
+    'ar': 'ملء الشاشة',
+    'he': 'מסך מלא',
+    'zh': '全屏',
+    'hi': 'पूर्ण स्क्रीन',
+    'ja': '全画面表示',
+    'ko': '전체 화면',
+}
 
 
 def page(t, res, ids, meta, have):
     p = t['prefix']
     names = [(k, REC[t['lang']] if k == 'gt' else en) for k, en, uk in SYSTEMS]
-    out = [f'<!DOCTYPE html><html lang="{t["lang"]}" dir="{DIR.get(t["lang"], "ltr")}"><head><meta charset="utf-8">',
-           '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
-           f'<title>{e(t["title"])}</title>',
-           *head_tags(t),
-           '<script>(()=>{const t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches'
-           '?"dark":"light");document.documentElement.dataset.theme=t})()</script>',
-           '<link rel="preconnect" href="https://fonts.googleapis.com">'
-           '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-           f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{FONTS.get(t["lang"], "")}'
-           'family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap">',
-           f'<link rel="stylesheet" href="{p}style.css"></head><body><main>',
-           '<nav><button type="button" class="theme" id="theme" aria-label="' + t['theme'] + '" title="' + t['theme']
-           + '"><svg class="moon" viewBox="0 0 16 16"><path d="M6 1a7 7 0 1 0 9 9A6 6 0 0 1 6 1z"/></svg>'
-           '<svg class="sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2"/><path d="M7.3 0h1.4v2.6H7.3zM7.3 13.4h1.4V16H7.3zM0 7.3h2.6v1.4H0zM13.4 7.3H16v1.4h-2.6zM2.1 3.1l1-1 1.8 1.8-1 1zM11.1 12.1l1-1 1.8 1.8-1 1zM2.1 12.9l1.8-1.8 1 1-1.8 1.8zM11.1 3.9l1.8-1.8 1 1-1.8 1.8z"/></svg></button>'
-           + f'<label class="langsel"><span class="vh">{LANG_LABEL[t["lang"]]}</span>'
-           '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm4.9 6.3h-2.2a11 11 0 0 0-.9-4 5.6 5.6 0 0 1 3.1 4zM8 2.5c.6.8 1.2 2.4 1.3 4.8H6.7C6.8 4.9 7.4 3.3 8 2.5zM6.2 3.3a11 11 0 0 0-.9 4H3.1a5.6 5.6 0 0 1 3.1-4zM3.1 8.7h2.2a11 11 0 0 0 .9 4 5.6 5.6 0 0 1-3.1-4zM8 13.5c-.6-.8-1.2-2.4-1.3-4.8h2.6c-.1 2.4-.7 4-1.3 4.8zm1.8-.8a11 11 0 0 0 .9-4h2.2a5.6 5.6 0 0 1-3.1 4z"/></svg>'
-           f'<select onchange="location.href=this.value" aria-label="{LANG_LABEL[t["lang"]]}">'
-           + ''.join(f'<option value="{p}{path}" lang="{code}"' + (' selected' if code == t['lang'] else '') + f'>{name}</option>'
-                     for code, name, path in LANGS) + '</select></label>'
-           + '<noscript>' + ' '.join(f'<a href="{p}{path}" hreflang="{code}" lang="{code}">{name}</a>' for code, name, path in LANGS
-                                    if code != t['lang']) + '</noscript></nav>',
-           f'<h1>{e(t["title"])}</h1>',
-           '<p class="authors"><b><a href="https://orcid.org/0000-0002-8272-2095">Yehor Smoliakov</a></b><br>'
-           f'<a href="https://iits.org.ua/">{e(t["aff"])}</a></p>',
-           '<div class="social">' + ''.join(
-               f'<a href="{u}" aria-label="{n}" title="{n}" rel="me noopener" target="_blank"><svg viewBox="0 0 16 16" '
-               f'aria-hidden="true"><path d="{d}"/></svg></a>' for n, u, d in SOCIAL) + '</div>',
-           '<div class="buttons">' + ''.join(f'<a href="{u}">{e(n)}</a>' for n, u in t['links']) + '</div>',
-           f'<h2>{t["h_abs"]}</h2><p>{e(J(t, t["abs"]))}</p>',
-           f'<h2>{t["h_glance"]}</h2><div class="glance">'
-           + ''.join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in t['glance']) + '</div>',
-           f'<h2 id="recording">{RECV[t["lang"]][0]}</h2><figure class="recvid"><div class="vbox">'
-           f'<video playsinline preload="none" poster="{p}assets/lada-recording.jpg" width="720" height="1280">'
-           f'<source src="{p}assets/lada-recording.webm" type="video/webm">'
-           f'<source src="{p}assets/IMG_4502.MP4" type="video/mp4"></video>'
-           f'<button type="button" class="vplay" aria-label="{t["play"]}"><svg viewBox="0 0 16 16"><path class="i-play" d="M5 3l8 5-8 5z"/>'
-           '<path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button>'
-           f'<button type="button" class="vfull" aria-label="{FULLSCREEN[t["lang"]]}" title="{FULLSCREEN[t["lang"]]}"><svg viewBox="0 0 16 16"><path d="M2 2h5v2H4v3H2zM9 2h5v5h-2V4H9zM2 9h2v3h3v2H2zM12 9h2v5H9v-2h3z"/></svg></button>'
-           '<div class="vbar"><i></i></div></div>'
-           f'<figcaption>{e(RECV[t["lang"]][1])}<span class="vdur">0:15</span></figcaption></figure>',
-           f'<h2 id="samples">{t["h_samples"]}</h2><p class="note">{e(J(t, t["samples_note"]))}</p>',
-           '<div class="scroll wide"><table class="samples"><thead><tr><th>' + t['text'] + '</th>'
-           + ''.join(f'<th>{e(n)}</th>' for _, n in names) + '</tr></thead><tbody>']
+    out = [
+        f'<!DOCTYPE html><html lang="{t["lang"]}" dir="{DIR.get(t["lang"], "ltr")}"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
+        f'<title>{e(t["title"])}</title>',
+        *head_tags(t),
+        '<script>(()=>{const t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches'
+        '?"dark":"light");document.documentElement.dataset.theme=t})()</script>',
+        '<link rel="preconnect" href="https://fonts.googleapis.com">'
+        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+        f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{FONTS.get(t["lang"], "")}'
+        'family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500&display=swap">',
+        f'<link rel="stylesheet" href="{p}style.css"></head><body><main>',
+        '<nav><button type="button" class="theme" id="theme" aria-label="'
+        + t['theme']
+        + '" title="'
+        + t['theme']
+        + '"><svg class="moon" viewBox="0 0 16 16"><path d="M6 1a7 7 0 1 0 9 9A6 6 0 0 1 6 1z"/></svg>'
+        '<svg class="sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2"/><path d="M7.3 0h1.4v2.6H7.3zM7.3 13.4h1.4V16H7.3zM0 7.3h2.6v1.4H0zM13.4 7.3H16v1.4h-2.6zM2.1 3.1l1-1 1.8 1.8-1 1zM11.1 12.1l1-1 1.8 1.8-1 1zM2.1 12.9l1.8-1.8 1 1-1.8 1.8zM11.1 3.9l1.8-1.8 1 1-1.8 1.8z"/></svg></button>'
+        + f'<label class="langsel"><span class="vh">{LANG_LABEL[t["lang"]]}</span>'
+        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm4.9 6.3h-2.2a11 11 0 0 0-.9-4 5.6 5.6 0 0 1 3.1 4zM8 2.5c.6.8 1.2 2.4 1.3 4.8H6.7C6.8 4.9 7.4 3.3 8 2.5zM6.2 3.3a11 11 0 0 0-.9 4H3.1a5.6 5.6 0 0 1 3.1-4zM3.1 8.7h2.2a11 11 0 0 0 .9 4 5.6 5.6 0 0 1-3.1-4zM8 13.5c-.6-.8-1.2-2.4-1.3-4.8h2.6c-.1 2.4-.7 4-1.3 4.8zm1.8-.8a11 11 0 0 0 .9-4h2.2a5.6 5.6 0 0 1-3.1 4z"/></svg>'
+        f'<select onchange="location.href=this.value" aria-label="{LANG_LABEL[t["lang"]]}">'
+        + ''.join(
+            f'<option value="{p}{path}" lang="{code}"'
+            + (' selected' if code == t['lang'] else '')
+            + f'>{name}</option>'
+            for code, name, path in LANGS
+        )
+        + '</select></label>'
+        + '<noscript>'
+        + ' '.join(
+            f'<a href="{p}{path}" hreflang="{code}" lang="{code}">{name}</a>'
+            for code, name, path in LANGS
+            if code != t['lang']
+        )
+        + '</noscript></nav>',
+        f'<h1>{e(t["title"])}</h1>',
+        '<p class="authors"><b><a href="https://orcid.org/0000-0002-8272-2095">Yehor Smoliakov</a></b><br>'
+        f'<a href="https://iits.org.ua/">{e(t["aff"])}</a></p>',
+        '<div class="social">'
+        + ''.join(
+            f'<a href="{u}" aria-label="{n}" title="{n}" rel="me noopener" target="_blank"><svg viewBox="0 0 16 16" '
+            f'aria-hidden="true"><path d="{d}"/></svg></a>'
+            for n, u, d in SOCIAL
+        )
+        + '</div>',
+        '<div class="buttons">' + ''.join(f'<a href="{u}">{e(n)}</a>' for n, u in t['links']) + '</div>',
+        f'<h2>{t["h_abs"]}</h2><p>{e(J(t, t["abs"]))}</p>',
+        f'<h2>{t["h_glance"]}</h2><div class="glance">'
+        + ''.join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in t['glance'])
+        + '</div>',
+        f'<h2 id="recording">{RECV[t["lang"]][0]}</h2><figure class="recvid"><div class="vbox">'
+        f'<video playsinline preload="none" poster="{p}assets/lada-recording.jpg" width="720" height="1280">'
+        f'<source src="{p}assets/lada-recording.webm" type="video/webm">'
+        f'<source src="{p}assets/IMG_4502.MP4" type="video/mp4"></video>'
+        f'<button type="button" class="vplay" aria-label="{t["play"]}"><svg viewBox="0 0 16 16"><path class="i-play" d="M5 3l8 5-8 5z"/>'
+        '<path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button>'
+        f'<button type="button" class="vfull" aria-label="{FULLSCREEN[t["lang"]]}" title="{FULLSCREEN[t["lang"]]}"><svg viewBox="0 0 16 16"><path d="M2 2h5v2H4v3H2zM9 2h5v5h-2V4H9zM2 9h2v3h3v2H2zM12 9h2v5H9v-2h3z"/></svg></button>'
+        '<div class="vbar"><i></i></div></div>'
+        f'<figcaption>{e(RECV[t["lang"]][1])}<span class="vdur">0:15</span></figcaption></figure>',
+        f'<h2 id="samples">{t["h_samples"]}</h2><p class="note">{e(J(t, t["samples_note"]))}</p>',
+        '<div class="scroll wide"><table class="samples"><thead><tr><th>'
+        + t['text']
+        + '</th>'
+        + ''.join(f'<th>{e(n)}</th>' for _, n in names)
+        + '</tr></thead><tbody>',
+    ]
     last = None
     for i in ids:
         v = meta[i]['voice']
         if v != last:
-            out.append(f'<tr><td class="spk" colspan="{len(names) + 1}">{v}'
-                       + (f' <span class="tg">· {TG_LINK}</span>' if v == 'kateryna' else '') + '</td></tr>')
+            out.append(
+                f'<tr><td class="spk" colspan="{len(names) + 1}">{v}'
+                + (f' <span class="tg">· {TG_LINK}</span>' if v == 'kateryna' else '')
+                + '</td></tr>'
+            )
             last = v
         cells = []
         for k, _ in names:
             if (k, i) in have:
                 dur = sample_dur(k, i, meta)
                 label = e(f'{t["play"]}: {dict(names)[k]}, {meta[i]["text"]}')
-                cells.append(f'<td data-l="{e(dict(names)[k])}"><span class="pl" data-src="{p}{have[(k, i)]}"><button type="button" '
-                             f'aria-label="{label}"><svg class="play" viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/>'
-                             f'</svg><svg class="pause" viewBox="0 0 14 14"><path d="M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z"/>'
-                             f'</svg></button><span class="bar"><i></i></span><time>{dur}</time></span></td>')
+                cells.append(
+                    f'<td data-l="{e(dict(names)[k])}"><span class="pl" data-src="{p}{have[(k, i)]}"><button type="button" '
+                    f'aria-label="{label}"><svg class="play" viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/>'
+                    f'</svg><svg class="pause" viewBox="0 0 14 14"><path d="M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z"/>'
+                    f'</svg></button><span class="bar"><i></i></span><time>{dur}</time></span></td>'
+                )
             elif k == 'higgs':
                 cells.append(f'<td class="note" data-l="{e(dict(names)[k])}">{t["pending"]}</td>')
             else:
                 cells.append(f'<td class="note na" data-l="{e(dict(names)[k])}">{t["na"]}</td>')
-        tl = t['lang'] if t['lang'] in ('de', 'fr', 'es', 'pt', 'it', 'pl', 'el', 'tr', 'ar', 'he', 'zh', 'hi', 'ja', 'ko') else 'en'
-        out.append(f'<tr><td class="txt"><span lang="uk" dir="ltr" class="src">{e(meta[i]["text"])}</span><span class="tr" lang="{tl}" dir="{DIR.get(tl, "ltr")}">{e(TR[i][tl])}</span></td>'
-                   + ''.join(cells) + '</tr>')
+        tl = (
+            t['lang']
+            if t['lang'] in ('de', 'fr', 'es', 'pt', 'it', 'pl', 'el', 'tr', 'ar', 'he', 'zh', 'hi', 'ja', 'ko')
+            else 'en'
+        )
+        out.append(
+            f'<tr><td class="txt"><span lang="uk" dir="ltr" class="src">{e(meta[i]["text"])}</span><span class="tr" lang="{tl}" dir="{DIR.get(tl, "ltr")}">{e(TR[i][tl])}</span></td>'
+            + ''.join(cells)
+            + '</tr>'
+        )
     out.append('</tbody></table></div>')
-    out.append(f'<h2>{t["h_results"]}</h2><p class="note">'
-               + e(J(t, t['results_note']).format(same=res['gt']['all']['sim'],
-                                                               other=res['sim_other_speaker'])) + '</p>')
+    out.append(
+        f'<h2>{t["h_results"]}</h2><p class="note">'
+        + e(J(t, t['results_note']).format(same=res['gt']['all']['sim'], other=res['sim_other_speaker']))
+        + '</p>'
+    )
     out.append(results_table(t, res))
     out.append(f'<h2 id="models">{t["h_models"]}</h2>')
     for g in ('eval', 'built'):
         out.append(f'<h3 class="grp">{t["g_" + g]}</h3><div class="cards">')
         for name, author, den, duk, links in MODELS[g]:
-            out.append(f'<div class="card"><h3>{e(name)}</h3><div class="by">{t["by"]} <a href="{AUTHOR_URL[author]}">{e(author)}</a></div>'
-                       f'<p>{e({"en": den, "uk": duk}.get(t["lang"]) or MODEL_DESC[t["lang"]][name])}</p><div class="links">'
-                       + ''.join(f'<a href="{u}">{e(n)}</a>' for n, u in links) + '</div></div>')
+            out.append(
+                f'<div class="card"><h3>{e(name)}</h3><div class="by">{t["by"]} <a href="{AUTHOR_URL[author]}">{e(author)}</a></div>'
+                f'<p>{e({"en": den, "uk": duk}.get(t["lang"]) or MODEL_DESC[t["lang"]][name])}</p><div class="links">'
+                + ''.join(f'<a href="{u}">{e(n)}</a>' for n, u in links)
+                + '</div></div>'
+            )
         out.append('</div>')
-    out.append(f'<h2 id="statistics">{t["h_figs"]}</h2><div class="slider" tabindex="0">'
-               f'<button type="button" class="nav prev" aria-label="{t["prev"]}">&#8249;</button>'
-               '<div class="track">')
+    out.append(
+        f'<h2 id="statistics">{t["h_figs"]}</h2><div class="slider" tabindex="0">'
+        f'<button type="button" class="nav prev" aria-label="{t["prev"]}">&#8249;</button>'
+        '<div class="track">'
+    )
     for k, f in enumerate(FIGS):
-        out.append(f'<figure class="slide{" cur" if k == 0 else ""}"><button type="button" class="zoomer" '
-                   f'aria-label="{t["zoom"]}: {e(t["figs"][f])}"><img src="{p}figures/{FIGDIR(t)}{f}.png" alt="{e(t["figs"][f])}" '
-                   f'loading="lazy"></button><figcaption>{k + 1} / {len(FIGS)} · {e(t["figs"][f])}</figcaption></figure>')
-    out.append(f'</div><button type="button" class="nav next" aria-label="{t["next"]}">&#8250;</button></div>'
-               '<div class="thumbs">' + ''.join(
-                   f'<button type="button" class="thumb{" cur" if k == 0 else ""}" aria-label="{e(t["figs"][f])}">'
-                   f'<img src="{p}figures/{FIGDIR(t)}{f}.png" alt="" loading="lazy"></button>' for k, f in enumerate(FIGS)) + '</div>')
-    out.append(f'<dialog id="lightbox" aria-label="{t["zoom"]}"><div class="lb-bar"><span class="lb-cap"></span>'
-               f'<span class="note">{t["zhint"]}</span><button type="button" class="lb-close" aria-label="{t["close"]}">'
-               '&#215;</button></div><div class="lb-view"><img alt=""></div></dialog>')
+        out.append(
+            f'<figure class="slide{" cur" if k == 0 else ""}"><button type="button" class="zoomer" '
+            f'aria-label="{t["zoom"]}: {e(t["figs"][f])}"><img src="{p}figures/{FIGDIR(t)}{f}.png" alt="{e(t["figs"][f])}" '
+            f'loading="lazy"></button><figcaption>{k + 1} / {len(FIGS)} · {e(t["figs"][f])}</figcaption></figure>'
+        )
+    out.append(
+        f'</div><button type="button" class="nav next" aria-label="{t["next"]}">&#8250;</button></div>'
+        '<div class="thumbs">'
+        + ''.join(
+            f'<button type="button" class="thumb{" cur" if k == 0 else ""}" aria-label="{e(t["figs"][f])}">'
+            f'<img src="{p}figures/{FIGDIR(t)}{f}.png" alt="" loading="lazy"></button>'
+            for k, f in enumerate(FIGS)
+        )
+        + '</div>'
+    )
+    out.append(
+        f'<dialog id="lightbox" aria-label="{t["zoom"]}"><div class="lb-bar"><span class="lb-cap"></span>'
+        f'<span class="note">{t["zhint"]}</span><button type="button" class="lb-close" aria-label="{t["close"]}">'
+        '&#215;</button></div><div class="lb-view"><img alt=""></div></dialog>'
+    )
     out.append(f'<h2>{t["h_use"]}</h2><pre dir="ltr"><code>{e(USAGE)}</code></pre>')
     out.append(f'<h2>{t["h_cite"]}</h2><pre dir="ltr"><code>{e(BIB)}</code></pre>')
     out.append(f'<h2>{t["h_lic"]}</h2><p>{e(J(t, t["lic"])).replace("{TG}", TG_LINK)}</p>')
@@ -1641,7 +2394,11 @@ def main():
     have = build_samples(repo, ids, meta)
     (repo / 'figures').mkdir(exist_ok=True)
     for f in FIGS:
-        src = ROOT / 'up/assets' / 'phoneme_matrix.png' if f == 'phoneme_matrix' else ROOT / 'up/assets/figures' / f'{f}.png'
+        src = (
+            ROOT / 'up/assets' / 'phoneme_matrix.png'
+            if f == 'phoneme_matrix'
+            else ROOT / 'up/assets/figures' / f'{f}.png'
+        )
         shutil.copy(src, repo / 'figures' / f'{f}.png')
     for code, _, _ in LANGS[1:]:  # translated figures (site/figs/<lang>/, made with FIG_LANG=<lang>)
         if (HERE / 'figs' / code).is_dir():
@@ -1661,10 +2418,14 @@ def main():
     (repo / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-        + ''.join(f'<url><loc>{SITE}{p}</loc>'
-                  + ''.join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{SITE}{q}"/>' for c, _, q in LANGS)
-                  + '</url>\n' for _, _, p in LANGS)
-        + '</urlset>\n')
+        + ''.join(
+            f'<url><loc>{SITE}{p}</loc>'
+            + ''.join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{SITE}{q}"/>' for c, _, q in LANGS)
+            + '</url>\n'
+            for _, _, p in LANGS
+        )
+        + '</urlset>\n'
+    )
     print('samples', len(have))
 
 

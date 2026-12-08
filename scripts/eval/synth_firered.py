@@ -8,6 +8,7 @@ bf16 (it runs under bf16 autocast in the reference code); everything else in fp3
 Usage: python synth_firered.py <opentts root with voices/> <out dir>
 out/firered/<voice>/<id>.wav, out/meta_firered.jsonl (resumable)
 """
+
 import io
 import json
 import sys
@@ -18,9 +19,8 @@ import numpy as np
 import pyarrow.parquet as pq
 import soundfile as sf
 import torch
-from huggingface_hub import snapshot_download
-
 from fireredtts3.core import FireRedTTS3
+from huggingface_hub import snapshot_download
 
 VOICES = ['kateryna', 'lada', 'mykyta', 'oleksa', 'tetiana']
 REFS = {'lada': '31502.ogg', 'mykyta': '54416.ogg', 'oleksa': '75268.ogg', 'tetiana': '60071.ogg'}
@@ -37,9 +37,14 @@ def find(root, v, name):
 
 def main():
     root, out = Path(sys.argv[1]), Path(sys.argv[2])
-    tts = FireRedTTS3(snapshot_download('FireRedTeam/FireRedTTS3', allow_patterns=['fireredtts3_base/*', 'redae/*', 'campp/*',
-                                                                'text_tokenizer/*']), use_fasttext=False, use_llm_tn=False,
-                      use_wetext=False)
+    tts = FireRedTTS3(
+        snapshot_download(
+            'FireRedTeam/FireRedTTS3', allow_patterns=['fireredtts3_base/*', 'redae/*', 'campp/*', 'text_tokenizer/*']
+        ),
+        use_fasttext=False,
+        use_llm_tn=False,
+        use_wetext=False,
+    )
     # the Qwen3 backbone runs under bf16 autocast in the reference code anyway; bf16 weights save ~3.4 GB
     # (the GPU is shared). Patch encoder, DiT, RedAE and speaker encoder stay in fp32.
     tts.tts_core.backbone_llm.to(torch.bfloat16)
@@ -64,13 +69,31 @@ def main():
                 continue
             ts = time.time()
             with torch.inference_mode():
-                wav, sr_out = tts.generate(text=t['text'], language='Ukrainian', prompt_text=r['text'],
-                                           prompt_audio=ref, prompt_audio_sr=sr, n_timesteps=10,
-                                           inference_cfg=2.0, seed=SEED, do_tn=True)
+                wav, sr_out = tts.generate(
+                    text=t['text'],
+                    language='Ukrainian',
+                    prompt_text=r['text'],
+                    prompt_audio=ref,
+                    prompt_audio_sr=sr,
+                    n_timesteps=10,
+                    inference_cfg=2.0,
+                    seed=SEED,
+                    do_tn=True,
+                )
             wav = np.clip(wav.detach().float().cpu().numpy().reshape(-1), -1, 1)
             sf.write(out / 'firered' / v / f'{uid}.wav', wav, sr_out)
-            meta.write(json.dumps({'id': uid, 'voice': v, 'synth_duration': round(len(wav) / sr_out, 3),
-                                   'ref': f'{v}:{name}', 'time': round(time.time() - ts, 3)}) + '\n')
+            meta.write(
+                json.dumps(
+                    {
+                        'id': uid,
+                        'voice': v,
+                        'synth_duration': round(len(wav) / sr_out, 3),
+                        'ref': f'{v}:{name}',
+                        'time': round(time.time() - ts, 3),
+                    }
+                )
+                + '\n'
+            )
             meta.flush()
             n += 1
         print(v, n, f'{time.time() - t0:.0f}s', flush=True)

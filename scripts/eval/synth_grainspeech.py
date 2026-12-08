@@ -12,6 +12,7 @@ the vocoder with its HiFi-GAN V2 generator (weight norm already removed in model
 Usage: python synth_grainspeech.py <opentts root> <out dir> <GrainSpeech checkout>
 out/grainspeech/<voice>/<id>.wav (22.05 kHz), out/meta_grainspeech.jsonl
 """
+
 import json
 import struct
 import sys
@@ -31,12 +32,17 @@ def read_gspoc(path):
     assert b[:8] == b'GSPOC001'
     n, o, out = struct.unpack_from('<I', b, 8)[0], 12, {}
     for _ in range(n):
-        ln = struct.unpack_from('<I', b, o)[0]; o += 4
-        name = b[o:o + ln].decode(); o += ln
-        nd = struct.unpack_from('<I', b, o)[0]; o += 4
-        dims = struct.unpack_from(f'<{nd}I', b, o); o += 4 * nd
+        ln = struct.unpack_from('<I', b, o)[0]
+        o += 4
+        name = b[o : o + ln].decode()
+        o += ln
+        nd = struct.unpack_from('<I', b, o)[0]
+        o += 4
+        dims = struct.unpack_from(f'<{nd}I', b, o)
+        o += 4 * nd
         cnt = int(np.prod(dims)) if nd else 1
-        out[name] = torch.from_numpy(np.frombuffer(b, '<f4', cnt, o).reshape(dims).copy()); o += 4 * cnt
+        out[name] = torch.from_numpy(np.frombuffer(b, '<f4', cnt, o).reshape(dims).copy())
+        o += 4 * cnt
     assert o == len(b)
     return out
 
@@ -47,19 +53,24 @@ def build(repo, voice, gs):
     stats = json.load(open(hf_hub_download(rid, 'training/stats.json')))
     weights = read_gspoc(hf_hub_download(rid, f'models/uk-{voice}/model.bin'))
     import text  # noqa: F401  (loads text.symbols)
-    sys.modules['text.symbols'].symbols = symbols  # the voice's inventory; the encoder embedding is sized from it
+
+    # the voice's inventory; the encoder embedding is sized from it
+    setattr(sys.modules['text.symbols'], 'symbols', symbols)  # noqa: B010
     import importlib
+
     import layers.networks as nw
+
     importlib.reload(nw)
     import hifigan
+
     p2m = nw.Phoneme2Mel(encoder=nw.PhonemeEncoder(stats['pitch'][:2], stats['energy'][:2]), decoder=nw.MelDecoder())
     cfg = hifigan.AttrDict(json.load(open(Path(gs) / 'hifigan' / 'LJ_V2' / 'config.json')))
     voc = hifigan.Generator(cfg)
     voc.remove_weight_norm()
-    sd = {k[len('phoneme2mel.'):]: v for k, v in weights.items() if k.startswith('phoneme2mel.')}
+    sd = {k[len('phoneme2mel.') :]: v for k, v in weights.items() if k.startswith('phoneme2mel.')}
     missing, unexpected = p2m.load_state_dict(sd, strict=False)
     assert not unexpected and all('bins' not in m for m in missing) and not missing, (missing, unexpected)
-    voc.load_state_dict({k[len('hifigan.'):]: v for k, v in weights.items() if k.startswith('hifigan.')})
+    voc.load_state_dict({k[len('hifigan.') :]: v for k, v in weights.items() if k.startswith('hifigan.')})
     return p2m.eval().cuda(), voc.eval().cuda(), {s: i for i, s in enumerate(symbols)}
 
 

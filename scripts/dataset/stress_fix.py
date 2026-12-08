@@ -10,14 +10,15 @@ The letters of the text never change; only U+0301 marks move or are added.
 Usage: python stress_fix.py <dataset root with voices/>   (rewrites voices/*/*.parquet in place)
 Writes metadata/stress_fixes.jsonl with every change.
 """
+
 import json
 import math
 import sys
 from pathlib import Path
 
+import naholos.model as nm
 import pyarrow as pa
 import pyarrow.parquet as pq
-import naholos.model as nm
 from naholos import Naholos
 from naholos.text import ACUTE, VOWELS, WORD, apply_marks, marks_of
 
@@ -46,7 +47,7 @@ def main():
             parsed = [marks_of(x) for x in stressed]
             scores = tagger._scores([p for p, _ in parsed])
             new = []
-            for name, old, (plain, mk), sc in zip(names, stressed, parsed, scores):
+            for name, _old, (plain, mk), sc in zip(names, stressed, parsed, scores):
                 marks = set(mk)
                 for m in WORD.finditer(plain):
                     a, b, word = m.start(), m.end(), m.group(0)
@@ -56,7 +57,7 @@ def main():
                     mx = max(sc[i] for i in vow)
                     z = sum(math.exp(sc[i] - mx) for i in vow)
                     best = max(vow, key=lambda i: sc[i])
-                    p = 1 / z                       # softmax probability of the best vowel
+                    p = 1 / z  # softmax probability of the best vowel
                     if p < P_MIN:
                         continue
                     data = {i for i in marks if a <= i < b}
@@ -69,9 +70,21 @@ def main():
                     before = apply_marks(word, {i - a for i in data}, ACUTE)
                     marks = (marks - data) | {best}
                     total[kind] += 1
-                    log.write(json.dumps({'voice': v, 'split': s, 'audio': name, 'kind': kind, 'before': before,
-                                          'after': apply_marks(word, {best - a}, ACUTE), 'p': round(p, 4)},
-                                         ensure_ascii=False) + '\n')
+                    log.write(
+                        json.dumps(
+                            {
+                                'voice': v,
+                                'split': s,
+                                'audio': name,
+                                'kind': kind,
+                                'before': before,
+                                'after': apply_marks(word, {best - a}, ACUTE),
+                                'p': round(p, 4),
+                            },
+                            ensure_ascii=False,
+                        )
+                        + '\n'
+                    )
                 fixed = apply_marks(plain, marks, ACUTE)
                 assert marks_of(fixed)[0] == plain
                 new.append(fixed)

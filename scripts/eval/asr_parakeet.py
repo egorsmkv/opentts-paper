@@ -4,6 +4,7 @@ Usage: python asr_parakeet.py <out dir> <system> [<system> ...]   (gt = the real
 Audio is downmixed and resampled to 16 kHz; greedy TDT decoding; the output keeps punctuation and case,
 which the CER normalisation removes, as for w2v-bert-v6.
 """
+
 import glob
 import json
 import os
@@ -25,6 +26,7 @@ def load16(p):
 
 def main():
     import nemo.collections.asr as nemo_asr
+
     out, systems = sys.argv[1], sys.argv[2:]
     model = nemo_asr.models.ASRModel.from_pretrained('nvidia/parakeet-tdt-0.6b-v3').cuda().eval()
     for s in systems:
@@ -33,11 +35,20 @@ def main():
         files = [f for f in sorted(glob.glob(f'{out}/{s}/*/*.wav')) if (f.split('/')[-2], f.split('/')[-1]) not in done]
         with open(path, 'a') as res:
             for k in range(0, len(files), 32):
-                chunk = files[k:k + 32]
+                chunk = files[k : k + 32]
                 hyp = model.transcribe([load16(f) for f in chunk], batch_size=32, verbose=False)
                 for f, h in zip(chunk, hyp):
-                    res.write(json.dumps({'v': f.split('/')[-2], 'audio': f.split('/')[-1],
-                                          'asr': h.text if hasattr(h, 'text') else h}, ensure_ascii=False) + '\n')
+                    res.write(
+                        json.dumps(
+                            {
+                                'v': f.split('/')[-2],
+                                'audio': f.split('/')[-1],
+                                'asr': h.text if hasattr(h, 'text') else h,
+                            },
+                            ensure_ascii=False,
+                        )
+                        + '\n'
+                    )
                 res.flush()
         print(s, len(files), flush=True)
 

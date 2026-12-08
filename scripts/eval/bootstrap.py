@@ -9,6 +9,7 @@ Two resampling schemes, 10,000 replicates each, the same replicates for every sy
 Metrics: UTMOS, CER (w2v-bert-v6 and Parakeet v3, pooled), failure rate (CER > 10%), SIM against the
 recording of the same sentence. Writes out/bootstrap.json.
 """
+
 import json
 import sys
 from pathlib import Path
@@ -16,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from cer import align, norm  # noqa: E402
+from cer import align, norm
 
 VOICES = ['kateryna', 'lada', 'mykyta', 'oleksa', 'tetiana']
 SYSTEMS = ['omnivoice', 'holos', 'higgs', 'voxtream', 'firered', 'mova']
@@ -80,13 +81,21 @@ def main():
                         d = np.array([stat(a, m, i) - stat(b, m, i) for i in idx])
                     else:
                         d = stat(a, m, idx) - stat(b, m, idx)
-                    res['diff'][f'{a}-{b}/{m}/{scheme}'] = [float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5)),
-                                                            float((d > 0).mean())]
+                    res['diff'][f'{a}-{b}/{m}/{scheme}'] = [
+                        float(np.percentile(d, 2.5)),
+                        float(np.percentile(d, 97.5)),
+                        float((d > 0).mean()),
+                    ]
     json.dump(res, open(out / 'bootstrap.json', 'w'), indent=1)
     for s in ['gt'] + SYSTEMS:
-        print(f'{s:10s}', '  '.join(
-            f"{m} {res['point'][f'{s}/{m}']:.4f} [{res['ci'][f'{s}/{m}/sent'][0]:.4f},{res['ci'][f'{s}/{m}/sent'][1]:.4f}]"
-            for m in metrics if f'{s}/{m}' in res['point']))
+        print(
+            f'{s:10s}',
+            '  '.join(
+                f'{m} {res["point"][f"{s}/{m}"]:.4f} [{res["ci"][f"{s}/{m}/sent"][0]:.4f},{res["ci"][f"{s}/{m}/sent"][1]:.4f}]'
+                for m in metrics
+                if f'{s}/{m}' in res['point']
+            ),
+        )
 
 
 if __name__ == '__main__':

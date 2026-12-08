@@ -5,6 +5,7 @@ recordings of the test sentences and the same prompt.
 Usage: python sim_prompt.py <dataset root with voices/> <out dir>
 Reads out/xvectors.npz (from metrics.py) and out/meta_<system>.jsonl; writes out/sim_prompt.json.
 """
+
 import io
 import json
 import sys
@@ -32,8 +33,9 @@ def find(root, v, name):
 def main():
     root, out = Path(sys.argv[1]), Path(sys.argv[2])
     from transformers import AutoFeatureExtractor, WavLMForXVector
+
     fe = AutoFeatureExtractor.from_pretrained('microsoft/wavlm-base-plus-sv')
-    sv = WavLMForXVector.from_pretrained('microsoft/wavlm-base-plus-sv').cuda().eval()
+    sv = WavLMForXVector.from_pretrained('microsoft/wavlm-base-plus-sv').cuda().eval()  # pyright: ignore[reportCallIssue]  # transformers types .cuda() badly
     emb = np.load(out / 'xvectors.npz')
     refs = {}
     for m in map(json.loads, open(out / 'meta_omnivoice.jsonl')):
@@ -56,8 +58,11 @@ def main():
     for s in ['gt'] + SYSTEMS:
         res[s] = {}
         for v in VOICES + ['all']:
-            c = [float(emb[f'{s}/{m["id"]}'] @ pv[m['voice']]) for m in meta
-                 if (v == 'all' or m['voice'] == v) and f'{s}/{m["id"]}' in emb]
+            c = [
+                float(emb[f'{s}/{m["id"]}'] @ pv[m['voice']])
+                for m in meta
+                if (v == 'all' or m['voice'] == v) and f'{s}/{m["id"]}' in emb
+            ]
             res[s][v] = {'n': len(c), 'sim': float(np.mean(c)), 'ci': float(1.96 * np.std(c, ddof=1) / np.sqrt(len(c)))}
     res['prompts'] = refs
     json.dump(res, open(out / 'sim_prompt.json', 'w'), indent=1)
