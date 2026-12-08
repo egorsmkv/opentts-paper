@@ -69,7 +69,8 @@ Derlemin akustik, prozodik ve fonetik özelliklerini, sesbirim çifti kapsamı a
 raporluyor ve derlemin TTS açısından sınırlılıklarını tartışıyoruz.
 Bir kıyaslama olarak, test alt kümesinde altı açık ses klonlama modelini ve konuşmacıya bağımlı modellerden
 oluşan iki seti değerlendiriyoruz: en iyi klonlama modelleri 3,96'lık bir tahmini MOS (UTMOS) değerine
-(HolosTTS) ve \%0,8'lik bir CER'e (OmniVoice) ulaşmakta, UTMOS'ta kayıtların üzerine çıkmaktadır.
+(HolosTTS) ve \%0,8'lik bir CER'e (OmniVoice) ulaşmaktadır; bunlardan üçü (HolosTTS, Higgs Audio v3 ve OmniVoice)
+UTMOS'ta gerçek kayıtların (3,59) üzerine çıkmaktadır.
 Derlem, işleme kodu ve şekiller Hugging Face'te serbestçe erişilebilir; değerlendirilen sistemlerin ses
 örnekleri ise \url{https://egorsmkv.github.io/opentts-paper/} adresinde yer almaktadır.
 \end{abstract}
@@ -610,9 +611,9 @@ vurguyla (ukrainian-word-stress) kullanıyoruz; model CPU üzerinde yaklaşık 0
 çalışır. Dört konuşmacısının 1\,098 test ifadesini kapsar.
 
 \subsection{Değerlendirme}
-1\,198 test ifadesinin tamamı her klonlama modeliyle, üç konuşmacının mevcut 753 test ifadesi GrainSpeech
-sesleriyle, dört konuşmacının 1\,098 test ifadesi de Ukrainian TTS ile sentezlenmiştir; her sentez, aynı
-cümlenin gerçek kaydıyla karşılaştırılır. Yalnızca otomatik ölçütleri raporluyoruz:
+Her klonlama modeli 1\,198 test ifadesinin tamamını sentezler. Konuşmacıya bağımlı modeller yalnızca kendi
+konuşmacılarını kapsar: GrainSpeech sesleri üç konuşmacısının mevcut 753 test ifadesini, Ukrainian TTS ise dört
+konuşmacısının 1\,098 test ifadesini sentezler. Her sentez, aynı cümlenin gerçek kaydıyla karşılaştırılır. Yalnızca otomatik ölçütleri raporluyoruz:
 \begin{itemize}\setlength\itemsep{0pt}
   \item \textbf{UTMOS}: UTMOS22 güçlü öğrenicisi (\emph{strong learner}) \citep{saeki2022utmos} ile 1--5
         ölçeğinde tahmin edilen doğallık, \%95 güven aralıklarıyla;

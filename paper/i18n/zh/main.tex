@@ -59,7 +59,7 @@
 我们描述了一套可复现的清洗流程：保持重音标记对齐的基于规则的文本规范化、静音裁剪与响度归一化，以及利用自动语音识别（ASR）模型过滤文本与音频不匹配的语句。
 发布的语料库包含23,738条语句、共24.45小时的48~kHz语音，提供训练集、验证集和测试集划分，且不同说话人之间的划分从不共享同一句子；语料库为每条语句提供规范化文本、带词重音的文本、含数字的书面形式、原始文本、ASR转写及其字符错误率。
 我们报告了语料库的声学、韵律和语音学特性，包括音素对覆盖分析，并讨论了其用于TTS时的局限性。
-作为基准测试，我们在测试集上评测了六个开源声音克隆模型和两组说话人相关模型：最好的克隆模型的预测MOS（UTMOS）达到3.96（HolosTTS），CER达到0.8\%（OmniVoice），其UTMOS高于真实录音。
+作为基准测试，我们在测试集上评测了六个开源声音克隆模型和两组说话人相关模型：最好的克隆模型的预测MOS（UTMOS）达到3.96（HolosTTS），CER达到0.8\%（OmniVoice），其中三个模型（HolosTTS、Higgs Audio v3和OmniVoice）的UTMOS高于真实录音（3.59）。
 语料库、处理代码和图表均在Hugging Face上免费提供，所评测系统的音频样例见\url{https://egorsmkv.github.io/opentts-paper/}。
 \end{abstract}
 
@@ -407,7 +407,7 @@ tetiana  & 1,404 & 877 & 49 \\
 \textbf{Ukrainian TTS} \citep{robinhad_uk_tts}是一个用ESPnet \citep{watanabe2018espnet}训练的多说话人VITS模型\citep{kim2021vits}，训练数据为lada、mykyta、oleksa和tetiana的原始录音（以及一个不在本语料库中的第五个音色），说话人由x-vector选择。其v6.0.0版本（2023年，MIT许可证）早于本文的数据划分，因此测试句子很可能包含在其训练数据中。我们向它输入普通测试文本，并使用其软件包的前端及词典重音（ukrainian-word-stress），这也是其演示程序的默认设置；它在CPU上运行，实时率约为0.6。它覆盖其四位说话人的1,098条测试语句。
 
 \subsection{评测}
-每个克隆模型合成全部1,198条测试语句，GrainSpeech音色合成其三位说话人可用的753条测试语句，Ukrainian TTS合成其四位说话人的1,098条测试语句；每条合成语音都与相同句子的真实录音进行比较。我们只报告自动指标：
+每个克隆模型合成全部1,198条测试语句。说话人相关模型只覆盖各自的说话人：GrainSpeech音色合成其三位说话人可用的753条测试语句，Ukrainian TTS合成其四位说话人的1,098条测试语句。每条合成语音都与相同句子的真实录音进行比较。我们只报告自动指标：
 \begin{itemize}\setlength\itemsep{0pt}
   \item \textbf{UTMOS}：在1--5分量表上预测的自然度，采用UTMOS22 strong learner \citep{saeki2022utmos}，并给出95\%置信区间；
   \item \textbf{CER}：w2v-bert-v6转写相对于文本的字符错误率，按第\ref{sec:corpus}节的方式规范化并在所有语句上汇总，以及CER超过10\%的语句占比，用于统计失败的合成结果（跳词、重复词或含混不清的词）；

@@ -64,7 +64,8 @@ Nous décrivons les propriétés acoustiques, prosodiques et phonétiques du cor
 couverture des paires de phonèmes, et discutons de ses limites pour la TTS.
 À titre de référence, nous évaluons six modèles ouverts de clonage de voix et deux ensembles de modèles
 dépendants du locuteur sur la partition de test : les meilleurs modèles de clonage atteignent un MOS prédit
-(UTMOS) de 3,96 (HolosTTS) et un CER de 0,8\,\% (OmniVoice), au-dessus des enregistrements en UTMOS.
+(UTMOS) de 3,96 (HolosTTS) et un CER de 0,8\,\% (OmniVoice), et trois d'entre eux (HolosTTS, Higgs Audio v3 et
+OmniVoice) dépassent les enregistrements réels en UTMOS (3,59).
 Le corpus, le code de traitement et les figures sont librement accessibles sur Hugging Face, et des exemples
 audio des systèmes évalués sont disponibles à l'adresse \url{https://egorsmkv.github.io/opentts-paper/}.
 \end{abstract}
@@ -626,10 +627,10 @@ fonctionne sur CPU avec un facteur temps réel d'environ 0,6. Il couvre les 1\,0
 locuteurs.
 
 \subsection{Évaluation}
-Les 1\,198~énoncés de test sont tous synthétisés par chaque modèle de clonage, et les 753~énoncés de test
-disponibles de leurs trois locuteurs par les voix GrainSpeech et les 1\,098~énoncés de test de ses quatre
-locuteurs par Ukrainian TTS ; chaque synthèse est comparée à l'enregistrement
-réel de la même phrase. Nous ne présentons que des métriques automatiques :
+Chaque modèle de clonage synthétise les 1\,198~énoncés de test. Les modèles dépendants du locuteur ne couvrent que
+leurs propres locuteurs : les voix GrainSpeech synthétisent les 753~énoncés de test disponibles de leurs trois
+locuteurs, et Ukrainian TTS les 1\,098~énoncés de test de ses quatre locuteurs. Chaque synthèse est comparée à
+l'enregistrement réel de la même phrase. Nous ne présentons que des métriques automatiques :
 \begin{itemize}\setlength\itemsep{0pt}
   \item \textbf{UTMOS} : naturel prédit sur une échelle de 1 à 5, par le \emph{strong learner} UTMOS22
         \citep{saeki2022utmos}, avec des intervalles de confiance à 95\,\% ;

@@ -62,7 +62,8 @@ Wir berichten über die akustischen, prosodischen und phonetischen Eigenschaften
 Analyse der Phonempaar-Abdeckung, und erörtern seine Einschränkungen für TTS.
 Als Benchmark evaluieren wir sechs offene Modelle zum Stimmklonen und zwei Reihen sprecherabhängiger Modelle auf
 dem Test-Split: Die besten Klonmodelle erreichen einen vorhergesagten MOS (UTMOS) von 3,96 (HolosTTS) und eine CER von
-0,8\,\% (OmniVoice) und liegen beim UTMOS über den Aufnahmen.
+0,8\,\% (OmniVoice), und drei von ihnen (HolosTTS, Higgs Audio v3 und OmniVoice) liegen beim UTMOS über den echten
+Aufnahmen (3,59).
 Das Korpus, der Verarbeitungscode und die Abbildungen sind frei auf Hugging Face verfügbar, Hörbeispiele der
 evaluierten Systeme unter \url{https://egorsmkv.github.io/opentts-paper/}.
 \end{abstract}
@@ -607,10 +608,10 @@ Pakets mit Wörterbuchbetonung (ukrainian-word-stress), die Voreinstellung seine
 einem Echtzeitfaktor von etwa 0,6. Es deckt die 1\,098 Testäußerungen seiner vier Sprecher ab.
 
 \subsection{Evaluation}
-Alle 1\,198 Testäußerungen werden von jedem Klonmodell synthetisiert und die 753 verfügbaren Testäußerungen
-ihrer drei Sprecher von den GrainSpeech-Stimmen sowie die 1\,098 Testäußerungen seiner vier Sprecher von
-Ukrainian TTS; jede Synthese wird mit der echten Aufnahme desselben Satzes
-verglichen. Wir geben ausschließlich automatische Metriken an:
+Jedes Klonmodell synthetisiert alle 1\,198 Testäußerungen. Die sprecherabhängigen Modelle decken nur ihre eigenen
+Sprecher ab: Die GrainSpeech-Stimmen synthetisieren die 753 verfügbaren Testäußerungen ihrer drei Sprecher und
+Ukrainian TTS die 1\,098 Testäußerungen seiner vier Sprecher. Jede Synthese wird mit der echten Aufnahme desselben
+Satzes verglichen. Wir geben ausschließlich automatische Metriken an:
 \begin{itemize}\setlength\itemsep{0pt}
   \item \textbf{UTMOS}: vorhergesagte Natürlichkeit auf einer Skala von 1--5, der UTMOS22 strong learner
         \citep{saeki2022utmos}, mit 95-\%-Konfidenzintervallen;

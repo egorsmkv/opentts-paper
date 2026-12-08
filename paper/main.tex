@@ -55,8 +55,8 @@ error rate.
 We report the acoustic, prosodic and phonetic properties of the corpus, including a phoneme-pair coverage
 analysis, and discuss its limitations for TTS.
 As a benchmark, we evaluate six open voice-cloning models and two sets of speaker-dependent models on the test
-split: the best cloning models reach a predicted MOS (UTMOS) of 3.96 (HolosTTS) and a CER of 0.8\% (OmniVoice), above the recordings
-in UTMOS.
+split: the best cloning models reach a predicted MOS (UTMOS) of 3.96 (HolosTTS) and a CER of 0.8\% (OmniVoice), and
+three of them (HolosTTS, Higgs Audio v3 and OmniVoice) score above the real recordings in UTMOS (3.59).
 The corpus, the processing code and the figures are freely available on Hugging Face, and audio samples of the
 evaluated systems at \url{https://egorsmkv.github.io/opentts-paper/}.
 \end{abstract}
@@ -566,10 +566,10 @@ the front end of its package with dictionary stress (ukrainian-word-stress), the
 CPU at a real-time factor of about 0.6. It covers the 1,098 test utterances of its four speakers.
 
 \subsection{Evaluation}
-All 1,198 test utterances are synthesised by each cloning model, and the 753 available test utterances of
-their three speakers by the GrainSpeech voices, and the 1,098 test utterances of its four speakers by Ukrainian
-TTS; every synthesis is compared with the real recording of the same
-sentence. We report automatic metrics only:
+Each cloning model synthesises all 1,198 test utterances. The speaker-dependent models cover only their own
+speakers: the GrainSpeech voices synthesise the 753 available test utterances of their three speakers, and
+Ukrainian TTS the 1,098 test utterances of its four speakers. Every synthesis is compared with the real recording
+of the same sentence. We report automatic metrics only:
 \begin{itemize}\setlength\itemsep{0pt}
   \item \textbf{UTMOS}: predicted naturalness on a 1--5 scale, the UTMOS22 strong learner
         \citep{saeki2022utmos}, with 95\% confidence intervals;

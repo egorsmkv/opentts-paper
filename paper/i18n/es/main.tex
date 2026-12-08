@@ -67,7 +67,8 @@ Describimos las propiedades acústicas, prosódicas y fonéticas del corpus, inc
 de pares de fonemas, y discutimos sus limitaciones para la TTS.
 Como referencia comparativa, evaluamos en la partición de prueba seis modelos abiertos de clonación de voz y
 dos conjuntos de modelos dependientes del locutor: los mejores modelos de clonación alcanzan un MOS predicho
-(UTMOS) de 3,96 (HolosTTS) y un CER del 0,8\,\% (OmniVoice), por encima de las grabaciones en UTMOS.
+(UTMOS) de 3,96 (HolosTTS) y un CER del 0,8\,\% (OmniVoice), y tres de ellos (HolosTTS, Higgs Audio v3 y OmniVoice)
+superan a las grabaciones reales en UTMOS (3,59).
 El corpus, el código de procesamiento y las figuras están disponibles libremente en Hugging Face, y las
 muestras de audio de los sistemas evaluados, en \url{https://egorsmkv.github.io/opentts-paper/}.
 \end{abstract}
@@ -623,9 +624,10 @@ predeterminada de su demostración; se ejecuta en CPU con un factor de tiempo re
 Cubre los 1098~enunciados de prueba de sus cuatro locutores.
 
 \subsection{Evaluación}
-Cada modelo de clonación sintetiza los 1198~enunciados de prueba; las voces GrainSpeech, los 753~enunciados de
-prueba disponibles de sus tres locutores, y Ukrainian TTS, los 1098~enunciados de prueba de sus cuatro
-locutores. Cada síntesis se compara con la grabación real de la misma oración. Solo presentamos métricas
+Cada modelo de clonación sintetiza los 1198~enunciados de prueba. Los modelos dependientes del locutor solo cubren
+sus propios locutores: las voces GrainSpeech sintetizan los 753~enunciados de prueba disponibles de sus tres
+locutores, y Ukrainian TTS, los 1098~enunciados de prueba de sus cuatro locutores. Cada síntesis se compara con la
+grabación real de la misma oración. Solo presentamos métricas
 automáticas:
 \begin{itemize}\setlength\itemsep{0pt}
   \item \textbf{UTMOS}: naturalidad predicha en una escala de 1 a~5, según el \emph{strong learner} de UTMOS22
