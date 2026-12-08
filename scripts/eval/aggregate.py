@@ -3,7 +3,7 @@
 Usage: python aggregate.py <out dir> <system> [<system> ...]
 Reads out/meta.jsonl, out/metrics.jsonl, out/asr_<gt|system>.jsonl, out/xvectors.npz.
 Writes out/results.json; prints a table.
-CER: w2v-bert-v6 transcript against the text, normalised as in the corpus (work/cer.py);
+CER: w2v-bert-v6 transcript (and, as cer_pk/bad_pk, Parakeet TDT 0.6B v3 from out/asr2_<system>.jsonl) against the text, normalised as in the corpus (work/cer.py);
 corpus-level (edit distance summed over utterances / reference characters summed).
 SIM: cosine of WavLM-base-plus-sv x-vectors between the synthesis and the real recording of the same
 sentence. Bounds: two real recordings of the same speaker (upper), of two different speakers (lower).
@@ -33,6 +33,8 @@ def main():
     asr = {}
     for s in ['gt'] + systems:
         asr[s] = {Path(a['audio']).stem: a['asr'] for a in map(json.loads, open(out / f'asr_{s}.jsonl'))}
+    asr2 = {s: {Path(a['audio']).stem: a['asr'] for a in map(json.loads, open(out / f'asr2_{s}.jsonl'))}
+            for s in ['gt'] + systems if (out / f'asr2_{s}.jsonl').exists()}
     xv = np.load(out / 'xvectors.npz')
 
     res = {}
@@ -51,6 +53,10 @@ def main():
                 bad += d / max(len(r), 1) > 0.1
             mos = ci([met[i][f'utmos_{s}'] for i in ids])
             row = {'n': len(ids), 'utmos': mos[0], 'utmos_ci': mos[1], 'cer': dist / ref, 'bad': bad / len(ids)}
+            if s in asr2:  # second ASR, Parakeet TDT 0.6B v3
+                d2 = [align(norm(meta[i]['text']), norm(asr2[s][i]))[0] for i in ids]
+                row['cer_pk'] = sum(d2) / ref
+                row['bad_pk'] = sum(d / max(len(norm(meta[i]['text'])), 1) > 0.1 for d, i in zip(d2, ids)) / len(ids)
             if s != 'gt':
                 sim = ci([met[i][f'spk_{s}'] for i in ids])
                 row.update(sim=sim[0], sim_ci=sim[1])
@@ -92,7 +98,7 @@ def main():
             if v not in res[s]:
                 continue
             r = res[s][v]
-            print(f"  {v:9s} UTMOS {r['utmos']:.2f}±{r['utmos_ci']:.2f}  CER {100 * r['cer']:5.2f}%  "
+            print(f"  {v:9s} UTMOS {r['utmos']:.2f}±{r['utmos_ci']:.2f}  CER {100 * r['cer']:5.2f}% / {100 * r.get('cer_pk', 0):5.2f}%  "
                   f"CER>10% {100 * r['bad']:4.1f}%  SIM {r['sim']:.3f}" + (f"  dur {r['dur_ratio']:.2f}" if 'dur_ratio' in r else ''))
     print('SIM different speakers', round(res['sim_other_speaker'], 3))
 

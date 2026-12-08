@@ -163,7 +163,7 @@ OpenTTS-UK(본 연구) & 5 & 23.7k & 48k & 검토\,+\,자동 \\
 코퍼스는 Open Source Ukrainian TTS datasets \citep{uk_tts_datasets}의 음성 5종을 Hugging Face 데이터셋 \citep{opentts_uk} 버전~1에 수록된 형태로 사용하여 구축하였다.
 표~\ref{tab:speakers}에 화자 목록을 제시한다.
 각 성우는 우크라이나 소설(우크라이나 고전 원작 및 번역 작품, 예: A.~뒤마의 작품)의 문장을 파일 하나에 한 문장씩 낭독하였다.
-모든 화자는 스튜디오 마이크로 녹음하였으며, 모두 녹음 공개에 동의하였다.
+다섯 음성은 서로 다른 다섯 사람의 목소리이다. 모든 화자는 스튜디오 마이크로 녹음하였으며, 모두 녹음 공개와, 음성 복제를 포함한 음성 합성에 녹음을 사용하는 데 동의하였다.
 녹음은 48~kHz의 Opus 파일로, 전사문 및 어휘 강세 표기가 추가된 전사문과 함께 공개되었다.
 강세 표기는 먼저 자동 강세 모델로 부여한 뒤 우크라이나어 교사가 검토하고 수정하였다.
 
@@ -426,9 +426,10 @@ tetiana  & 1,404 & 877 & 49 \\
 각 복제 모델은 테스트 발화 1,198개 전체를 합성한다. 화자 종속 모델은 자기 화자만 다룬다. GrainSpeech voices는 세 화자의 이용 가능한 테스트 발화 753개를, Ukrainian TTS는 네 화자의 테스트 발화 1,098개를 합성한다. 모든 합성 음성은 같은 문장의 실제 녹음과 비교된다. 평가는 자동 지표로만 수행한다.
 \begin{itemize}\setlength\itemsep{0pt}
   \item \textbf{UTMOS}: UTMOS22 strong learner \citep{saeki2022utmos}로 예측한 1--5점 척도의 자연성. 95\% 신뢰 구간을 함께 제시한다.
-  \item \textbf{CER}: \ref{sec:corpus}절과 같이 정규화한 텍스트 대비 w2v-bert-v6 전사문의 문자 오류율을 발화 전체에 대해 합산한 값, 그리고 CER이 10\%를 넘는 발화의 비율. 후자는 실패한 합성(단어 누락, 반복, 뭉개짐)의 수를 나타낸다.
-  \item \textbf{SIM}: 합성 음성과 같은 문장의 실제 녹음 사이의 WavLM-base-plus-sv \citep{chen2022wavlm} x-vector \citep{snyder2018xvectors} 코사인 유사도.
+  \item \textbf{CER}: \ref{sec:corpus}절과 같이 정규화한 텍스트 대비 w2v-bert-v6 전사문의 문자 오류율을 발화 전체에 대해 합산한 값, 그리고 CER이 10\%를 넘는 발화의 비율. 후자는 실패한 합성(단어 누락, 반복, 뭉개짐)의 수를 나타낸다. 검증을 위해 독립적으로 학습된 두 번째 ASR 모델인 Parakeet TDT 0.6B v3 \citep{sekoyan2025parakeet}로도 같은 값을 구한다.
+  \item \textbf{SIM}: 합성 음성과 같은 문장의 실제 녹음 사이의 WavLM-base-plus-sv \citep{chen2022wavlm} x-vector \citep{snyder2018xvectors} 코사인 유사도. 검증을 위해 합성 음성과 참조 녹음 사이의 유사도도 구한다.
 \end{itemize}
+신뢰 구간과 시스템 간 차이는 문장 단위의 대응 부트스트랩(paired bootstrap, 반복 10,000회)으로 추정한다. 문장은 화자별로 재표집하며, 모든 시스템이 같은 문장을 합성하므로 모든 시스템에 같은 재표집 표본을 사용한다. 두 번째 방식인 2단계 부트스트랩은 화자도 재표집하여, 결과가 다섯 음성에 얼마나 의존하는지를 보여 준다.
 SIM의 경우, 같은 화자의 실제 녹음 두 개는 평균 0.944, 코퍼스의 서로 다른 두 화자의 녹음은 0.657이다.
 
 \subsection{결과}
@@ -439,9 +440,34 @@ VoXtream3는 같은 SIM(0.953)을 기록하고 전체적으로는 화자의 발�
 FireRedTTS3는 SIM 0.954, 전체 발화 길이 101\%를 기록하지만, kateryna는 느리게(126\%), oleksa는 빠르게(87\%) 만든다. 실패율(1.9\%)과 CER(1.33\%)은 중간 수준이며, UTMOS(3.49)는 5위이다. 공유 GPU에서 문장당 약 4.9~s가 걸렸다.
 OmniVoice, HolosTTS, Higgs Audio v3의 UTMOS는 모든 화자에서 실제 녹음(전체 3.59)보다 높고, VoXtream3의 UTMOS도 전체(3.68)로는 높지만 lada에서는 그렇지 않다. 이러한 점수는 합성 음성에서 흔히 나타난다. 합성 음성은 사람의 녹음보다 깨끗하고 균일하기 때문이다.
 OmniVoice, HolosTTS, Higgs Audio v3의 CER 또한 녹음과 비슷하거나 더 낮다. 합성 음성은 텍스트를 정확히 따르고 인식하기 쉬운 반면, 낭독자는 때때로 텍스트에서 벗어나기 때문이다. 따라서 녹음보다 낮은 CER은 명료도를 보여 줄 뿐, 사람보다 더 충실한 낭독을 뜻하지는 않는다.
-SIM은 같은 문장의 실제 녹음과 비교하여 측정하므로 공유된 발화 내용 때문에 값이 부풀려진다. 같은 화자의 두 녹음 수준(0.944)의 값은 시스템이 화자를 유지한다는 것을 보여 줄 뿐, 어느 시스템이 더 가까운지를 보여 주지는 않는다. 인접한 시스템 간의 SIM 수천분의 일 수준의 차이(Higgs Audio v3, VoXtream3, FireRedTTS3)와 CER 약 0.1퍼센트포인트의 차이는 대응 부트스트랩(paired bootstrap)의 95\% 신뢰 구간 안에 있으므로 순위를 확정하지 못한다.
+SIM은 같은 문장의 실제 녹음과 비교하여 측정하므로 공유된 발화 내용 때문에 값이 부풀려진다. 같은 화자의 두 녹음 수준(0.944)의 값은 시스템이 화자를 유지한다는 것을 보여 줄 뿐, 어느 시스템이 더 가까운지를 보여 주지는 않는다. 인접한 시스템 간의 SIM 수천분의 일 수준의 차이(Higgs Audio v3, VoXtream3, FireRedTTS3)와 HolosTTS와 FireRedTTS3 사이의 CER 차이(0.11퍼센트포인트)는 대응 부트스트랩의 95\% 신뢰 구간 안에 있으므로 순위를 확정하지 못한다. UTMOS, CER, SIM에서 인접한 시스템 간의 나머지 차이는 모두 문장 재표집 기준으로 유의하다. 화자까지 재표집하면 구간이 넓어진다. 이 경우 UTMOS에서 HolosTTS는 더 이상 Higgs Audio v3를 앞서지 못하며(차이 0.02), OmniVoice도 VoXtream3를, FireRedTTS3도 mova-tts를, VoXtream3도 실제 녹음을 앞서지 못한다. 따라서 이러한 순서는 다섯 음성에 따라 달라질 수 있다. OmniVoice의 CER이 녹음보다 낮고 mova-tts의 CER이 녹음보다 높다는 결과는 두 방식 모두에서 유지된다.
 
-lada는 실제 녹음에서와 마찬가지로(2.98) 모든 복제 모델에서 가장 낮은 UTMOS를 받는다. lada의 음성은 가장 빠르고 음높이가 가장 높은 음성이기도 하다(\ref{sec:stats}절). VoXtream3, FireRedTTS3, mova-tts는 lada의 녹음보다 낮은 값(각각 2.91, 2.91, 2.52)에 머물며, mova-tts는 oleksa에서 가장 자주 실패하는데(문장의 7.7\%), VoXtream3도 마찬가지이다(5.4\%).
+\paragraph{지표의 강건성.}
+표~\ref{tab:robust}는 명료도와 유사도 측정을 두 번째 ASR 모델로, 그리고 참조 녹음을 기준으로 반복한 결과이다. Parakeet TDT 0.6B v3는 CER에 따라 6개 복제 모델을 w2v-bert-v6와 같은 순서로 정렬하며, 그 값은 w2v-bert-v6의 값과 최대 0.11퍼센트포인트 차이에 그친다. 따라서 순위는 ASR 모델에 의존하지 않는다. 다만 OmniVoice, Higgs Audio v3, HolosTTS 사이의 격차는 줄어들어 더 이상 유의하지 않다. Parakeet은 더 많은 녹음을 실패로 판정한다(2.8\%, w2v-bert-v6는 1.6\%). Parakeet의 실패는 짧은 문장(평균 약 다섯 단어)에 집중되며, 그중 몇 문장은 러시아어로 전사된다. 참조 녹음을 기준으로 하면, 참조 녹음으로부터 목소리를 복제하는 다섯 모델 가운데 HolosTTS(0.945)를 제외한 모델의 SIM이 0.959--0.965로, 테스트 문장의 실제 녹음 값인 0.955보다 높다. 합성 음성은 자신이 받은 참조 녹음의 녹음 조건을 그대로 따르기 때문이다. 순서는 같은 문장의 녹음을 기준으로 할 때와 비슷하며, OmniVoice가 가장 높고 HolosTTS가 가장 낮다.
+
+\begin{table*}[t]
+\centering
+\caption{테스트 문장 1,198개에 대한 지표의 강건성: w2v-bert-v6와 Parakeet TDT 0.6B v3로 측정한 CER과 실패율(CER이 10\%를 넘는 문장의 비율), 그리고 같은 문장의 녹음 및 참조 녹음을 기준으로 한 SIM. mova-tts는 다섯 화자 중 네 화자에 대해 자체 프리셋을 사용하므로 참조 녹음 기준 SIM이 없다.}
+\label{tab:robust}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{CER(\%)} & \multicolumn{2}{c}{실패(\%)} & \multicolumn{2}{c}{SIM} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+시스템 & w2v-bert & Parakeet & w2v-bert & Parakeet & 같은 문장 & 참조 녹음 \\
+\midrule
+실제 녹음       & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
+OmniVoice       & 0.83 & 0.85 & 0.4 & 1.3 & 0.959 & 0.965 \\
+HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
+Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
+VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
+FireRedTTS3     & 1.33 & 1.32 & 1.9 & 2.1 & 0.954 & 0.963 \\
+mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+lada는 실제 녹음에서와 마찬가지로(2.98) 모든 복제 모델에서 가장 낮은 UTMOS를 받는다. lada의 음성은 가장 빠르고 음높이가 가장 높은 음성이기도 하다(\ref{sec:stats}절). lada의 녹음에는 잡음 제거나 압축을 적용하지 않았다. VoXtream3, FireRedTTS3, mova-tts는 lada의 녹음보다 낮은 값(각각 2.91, 2.91, 2.52)에 머물며, mova-tts는 oleksa에서 가장 자주 실패하는데(문장의 7.7\%), VoXtream3도 마찬가지이다(5.4\%).
 데이터가 가장 적은 화자인 kateryna는 OmniVoice, Higgs Audio v3, VoXtream3, mova-tts에서는 문제없이 합성된다. 그러나 HolosTTS는 kateryna 문장의 8\%에서 실패하고, FireRedTTS3는 kateryna에게 본인의 녹음보다 낮은 UTMOS(3.44, 녹음은 3.66)를 주며 kateryna를 느리게 말하게 한다(발화 길이 중앙값이 녹음의 126\%). 또한 HolosTTS도 VoXtream3처럼 남성 음성이 실제 화자 본인보다 빠르게 말하게 한다. 합성 음성의 발화 길이 중앙값은 녹음의 84\%(mykyta)와 87\%(oleksa)이다.
 
 이 녹음들로 학습한 GrainSpeech voices는 세 화자의 문장에서 UTMOS 3.43, CER 2.01\%를 기록하였다. 같은 문장의 녹음은 3.86과 1.25\%로, 이 모델들이 해당 문장의 95\%를 학습 중에 보았고 녹음의 음성 기호열과 쉼을 입력으로 받았음에도 녹음에 미치지 못한다. SIM(0.968)은 각각 단일 화자만으로 학습한 모델에서 예상되듯 표의 최상위권에 가깝다. 따라서 이 모델들은 자연성과 명료도 면에서 녹음 및 최상위 복제 모델에 뚜렷이 뒤처지며, 같은 문장에서의 UTMOS도 mova-tts보다 낮다(3.43, mova-tts는 3.63). 다만 CER과 실패율은 약간 더 낮다.
@@ -478,7 +504,7 @@ kateryna(1.9~h)와 oleksa(3.9~h)는 다루는 음소 쌍이 적으므로 이들�
 코퍼스는 처리 스크립트, 제거된 발화 목록, 강세 수정 목록, 이 논문의 그림과 함께 \url{https://huggingface.co/datasets/Yehor/opentts-uk} \citep{opentts_uk}에서 이용할 수 있다. 프로젝트 페이지 \url{https://egorsmkv.github.io/opentts-paper/}에는 이 논문, 평가한 시스템의 음성 샘플, 본 코퍼스로 구축한 모델에 대한 링크가 있다.
 코퍼스의 이전 버전은 이미 파생 자원 구축에 활용되었다. 모든 발화에 대한 Audiobox Aesthetics 점수 \citep{opentts_aesthetics}와, 강세를 검토하고 IPA 전사를 추가한 음성 3종의 버전 \citep{opentts_stressed}이 그것이다.
 라이선스는 원본 음성의 라이선스를 따른다(표~\ref{tab:speakers}). lada, mykyta, oleksa, tetiana는 Apache~2.0으로, kateryna는 CC BY-NC로 공개하며, kateryna의 상업적 이용은 해당 성우와 협의해야 한다.
-처리 코드는 공개 라이선스 도구를 사용한다. w2v-bert-v6(Apache~2.0), ipa-uk(MIT), ukrainian-itn(MIT), naholos 태거(Apache~2.0, 코드는 MIT)가 그것이다.
+처리 코드는 공개 라이선스 도구를 사용한다. w2v-bert-v6(Apache~2.0), ipa-uk(MIT), ukrainian-itn(MIT), naholos 태거(Apache~2.0, 코드는 MIT)가 그것이다. 평가에는 Parakeet TDT 0.6B v3(CC BY 4.0)도 사용한다.
 
 \section{결론}
 \label{sec:conclusion}

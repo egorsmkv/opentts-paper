@@ -217,8 +217,9 @@ telles que réunies dans la version~1 du jeu de données Hugging Face \citep{ope
 Le tableau~\ref{tab:speakers} présente les locuteurs.
 Chaque comédien a lu des phrases tirées d'œuvres de fiction ukrainiennes (classiques ukrainiens
 originaux et traductions, par exemple d'A.~Dumas), à raison d'une phrase par fichier.
-Tous les locuteurs ont enregistré avec des microphones de studio, et tous ont donné leur consentement à la
-publication des enregistrements.
+Les cinq voix appartiennent à cinq personnes différentes. Tous les locuteurs ont enregistré avec des microphones
+de studio, et tous ont donné leur consentement à la publication des enregistrements ainsi qu'à leur utilisation
+pour la synthèse de la parole, y compris le clonage de voix.
 Les enregistrements ont été publiés sous forme de fichiers Opus à 48~kHz, avec une transcription et une version
 de la transcription comportant des marques d'accent lexical.
 Les marques d'accent ont d'abord été placées par un modèle d'accentuation automatique, puis vérifiées et
@@ -640,10 +641,17 @@ l'enregistrement réel de la même phrase. Nous ne présentons que des métrique
         \citep{saeki2022utmos}, avec des intervalles de confiance à 95\,\% ;
   \item \textbf{CER} : la transcription w2v-bert-v6 comparée au texte (tous deux normalisés comme dans la
         section~\ref{sec:corpus}), CER agrégé sur l'ensemble des énoncés, ainsi que la proportion d'énoncés dont
-        le CER dépasse 10\,\%, qui dénombre les prises ratées (mots omis, répétés ou déformés) ;
+        le CER dépasse 10\,\%, qui dénombre les prises ratées (mots omis, répétés ou déformés) ; à titre de
+        contrôle, les mêmes mesures avec un second modèle de RAP, entraîné indépendamment, Parakeet TDT 0.6B v3
+        \citep{sekoyan2025parakeet} ;
   \item \textbf{SIM} : similarité cosinus des x-vecteurs \citep{snyder2018xvectors} WavLM-base-plus-sv \citep{chen2022wavlm} entre la
-        synthèse et l'enregistrement réel de la même phrase.
+        synthèse et l'enregistrement réel de la même phrase ; à titre de contrôle, également entre la synthèse
+        et l'invite vocale.
 \end{itemize}
+Les intervalles de confiance et les écarts entre systèmes sont estimés par un bootstrap apparié sur les phrases
+(10\,000~rééchantillonnages) : les phrases sont rééchantillonnées au sein de chaque locuteur, et les mêmes
+rééchantillonnages servent pour tous les systèmes, qui synthétisent les mêmes phrases. Un second bootstrap, à
+deux niveaux, rééchantillonne aussi les locuteurs et montre dans quelle mesure un résultat dépend des cinq voix.
 Pour la SIM, deux enregistrements réels d'un même locuteur atteignent 0,944 en moyenne et les enregistrements
 de deux locuteurs différents du corpus 0,657.
 
@@ -676,11 +684,52 @@ l'intelligibilité, et non une lecture plus fidèle que celle de l'humain.
 La SIM est mesurée par rapport à l'enregistrement réel de la même phrase et se trouve donc gonflée par le
 contenu commun ; des valeurs comparables à celle de deux enregistrements d'un même locuteur (0,944) montrent seulement
 qu'un système préserve le locuteur, et non quel système en est le plus proche. Des écarts de quelques millièmes en SIM (Higgs Audio v3, VoXtream3
-et FireRedTTS3) et d'environ 0,1~point de pourcentage en CER entre systèmes voisins restent dans l'intervalle
-de confiance à 95\,\% d'un bootstrap apparié et n'établissent pas de classement.
+et FireRedTTS3) et l'écart de CER entre HolosTTS et FireRedTTS3 (0,11~point de pourcentage) restent dans
+l'intervalle de confiance à 95\,\% du bootstrap apparié et n'établissent pas de classement. Tous les autres
+écarts entre systèmes voisins en UTMOS, en CER et en SIM sont significatifs sur les phrases. Lorsque les
+locuteurs sont eux aussi rééchantillonnés, les intervalles s'élargissent : en UTMOS, HolosTTS ne devance alors
+plus Higgs Audio v3 (de 0,02), pas plus qu'OmniVoice ne devance VoXtream3, FireRedTTS3 mova-tts ou VoXtream3 les
+enregistrements réels ; ces classements peuvent donc dépendre des cinq voix. Le fait que le CER d'OmniVoice
+soit inférieur à celui des enregistrements, et celui de mova-tts supérieur, se vérifie dans les deux schémas.
+
+\paragraph{Robustesse des métriques.}
+Le tableau~\ref{tab:robust} reprend les mesures d'intelligibilité et de similarité avec un second modèle de RAP
+et par rapport à l'invite vocale. Parakeet TDT 0.6B v3 classe les six modèles de clonage par CER dans le même
+ordre que w2v-bert-v6, avec des valeurs qui s'en écartent d'au plus 0,11~point de pourcentage ; le classement
+ne dépend donc pas du modèle de RAP. Les écarts entre OmniVoice, Higgs Audio v3 et HolosTTS se réduisent
+toutefois et ne sont plus significatifs. Parakeet considère davantage d'enregistrements comme ratés (2,8\,\%
+contre 1,6\,\%) ; ses échecs se concentrent sur les phrases courtes (environ cinq mots en moyenne), dont il
+transcrit quelques-unes en russe. Par rapport à l'invite vocale, les cinq modèles qui clonent à partir de celle-ci, sauf HolosTTS (0,945), atteignent une SIM de 0,959 à 0,965, au-dessus des 0,955 des enregistrements réels des phrases de test : une synthèse
+reproduit les conditions d'enregistrement de son invite. L'ordre est proche de celui obtenu par rapport aux
+enregistrements des mêmes phrases, avec OmniVoice en tête et HolosTTS en dernier.
+
+\begin{table*}[t]
+\centering
+\caption{Robustesse des métriques sur les 1\,198~phrases de test : CER et taux d'échec (CER supérieur à
+10\,\%) avec w2v-bert-v6 et avec Parakeet TDT 0.6B v3, et SIM par rapport à l'enregistrement de la même phrase
+et par rapport à l'invite vocale. mova-tts utilise ses propres préréglages pour quatre des cinq locuteurs et
+n'a donc pas de SIM par rapport à l'invite.}
+\label{tab:robust}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{CER (\%)} & \multicolumn{2}{c}{Échecs (\%)} & \multicolumn{2}{c}{SIM} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Système & w2v-bert & Parakeet & w2v-bert & Parakeet & phrase & invite \\
+\midrule
+Enregistrements & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
+OmniVoice       & 0.83 & 0.85 & 0.4 & 1.3 & 0.959 & 0.965 \\
+HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
+Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
+VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
+FireRedTTS3     & 1.33 & 1.32 & 1.9 & 2.1 & 0.954 & 0.963 \\
+mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 lada obtient l'UTMOS le plus bas avec chaque modèle de clonage, comme parmi les enregistrements réels (2,98) ;
-sa voix est aussi la plus rapide et la plus aiguë (section~\ref{sec:stats}). VoXtream3, FireRedTTS3 et mova-tts restent en dessous de ses
+sa voix est aussi la plus rapide et la plus aiguë (section~\ref{sec:stats}) ; ses enregistrements n'ont été ni débruités ni compressés. VoXtream3, FireRedTTS3 et mova-tts restent en dessous de ses
 enregistrements (2,91, 2,91 et 2,52), et mova-tts échoue le plus souvent sur oleksa (7,7\,\% des phrases), de même
 que VoXtream3 (5,4\,\%).
 kateryna, la locutrice la moins représentée, est synthétisée sans problème par OmniVoice, Higgs Audio v3,
@@ -760,7 +809,8 @@ La licence suit celle des voix sources (tableau~\ref{tab:speakers}) : lada, myky
 publiées sous Apache~2.0 ; kateryna sous CC BY-NC, l'usage commercial devant faire l'objet d'un accord avec la
 comédienne.
 Le code de traitement s'appuie sur des outils sous licence ouverte : w2v-bert-v6 (Apache~2.0), ipa-uk (MIT),
-ukrainian-itn (MIT) et l'étiqueteur naholos (Apache~2.0, code sous MIT).
+ukrainian-itn (MIT) et l'étiqueteur naholos (Apache~2.0, code sous MIT) ; l'évaluation utilise en outre
+Parakeet TDT 0.6B v3 (CC BY 4.0).
 
 \section{Conclusion}
 \label{sec:conclusion}

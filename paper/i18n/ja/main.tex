@@ -150,7 +150,7 @@ OpenTTS-UK（本研究） & 5 & 23.7k & 48k & 確認\,+\,自動 \\
 本コーパスは、Open Source Ukrainian TTS datasets \citep{uk_tts_datasets}の5つの音声を、Hugging Faceデータセット\citep{opentts_uk}のバージョン~1に収録された形で用いて構築した。
 表~\ref{tab:speakers}に話者を示す。
 各声優はウクライナ語の小説（ウクライナ語の古典作品および翻訳、例えばA.~デュマの作品）の文を、1ファイルにつき1文ずつ朗読した。
-全話者がスタジオ用マイクで収録し、全員が録音の公開に同意している。
+5つの音声はそれぞれ異なる5人の話者のものである。全話者がスタジオ用マイクで収録し、全員が録音の公開と、音声クローンを含む音声合成への録音の利用に同意している。
 録音は48~kHzのOpusファイルとして、書き起こしおよび語強勢記号付きの書き起こしとともに公開された。
 強勢記号は、まず自動語強勢モデルによって付与され、その後ウクライナ語の教師によって確認・修正された。
 
@@ -412,9 +412,10 @@ tetiana  & 1,404 & 877 & 49 \\
 各クローンモデルは1,198のテスト発話すべてを合成する。話者依存モデルは自らの話者のみを対象とし、GrainSpeech voicesはその3話者の利用可能な753テスト発話を、Ukrainian TTSはその4話者の1,098テスト発話を合成する。各合成音声は、同じ文の実録音と比較する。自動評価指標のみを報告する。
 \begin{itemize}\setlength\itemsep{0pt}
   \item \textbf{UTMOS}：UTMOS22 strong learner \citep{saeki2022utmos}による1--5段階の予測自然性。95\%信頼区間を付す。
-  \item \textbf{CER}：テキストに対するw2v-bert-v6書き起こしの文字誤り率。\ref{sec:corpus}節と同様に正規化し、発話をプールして計算する。また、CERが10\%を超える発話の割合も示す。これは失敗した合成（語の脱落、繰り返し、崩れ）を数えるものである。
-  \item \textbf{SIM}：合成音声と同じ文の実録音との間の、WavLM-base-plus-sv \citep{chen2022wavlm}によるx-vector \citep{snyder2018xvectors}のコサイン類似度。
+  \item \textbf{CER}：テキストに対するw2v-bert-v6書き起こしの文字誤り率。\ref{sec:corpus}節と同様に正規化し、発話をプールして計算する。また、CERが10\%を超える発話の割合も示す。これは失敗した合成（語の脱落、繰り返し、崩れ）を数えるものである。確認のため、独立に学習された2つ目のASRモデルParakeet TDT 0.6B v3 \citep{sekoyan2025parakeet}でも同じ値を求める。
+  \item \textbf{SIM}：合成音声と同じ文の実録音との間の、WavLM-base-plus-sv \citep{chen2022wavlm}によるx-vector \citep{snyder2018xvectors}のコサイン類似度。確認のため、合成音声と参照録音の間でも求める。
 \end{itemize}
+信頼区間とシステム間の差は、文を単位とするペアブートストラップ（10,000回の反復）により推定する。文は話者ごとにリサンプリングし、全システムが同じ文を合成するため、全システムに同じ反復を用いる。2つ目の2段階ブートストラップでは話者もリサンプリングし、結果が5つの音声にどの程度依存するかを示す。
 SIMについては、同一話者の2つの実録音は平均0.944、本コーパスの異なる2話者の録音は0.657となる。
 
 \subsection{結果}
@@ -425,9 +426,34 @@ VoXtream3は同じSIM（0.953）に達し、全体では話者のテンポを保
 FireRedTTS3はSIM 0.954、全体で録音の101\%の発話長に達するが、katerynaを遅くし（126\%）、oleksaを速める（87\%）。失敗率（1.9\%）とCER（1.33\%）は中位であり、UTMOS（3.49）では5位である。共有GPU上で1文あたり約4.9~sを要した。
 OmniVoice、HolosTTS、Higgs Audio v3のUTMOSは、すべての話者で実録音（全体で3.59）を上回っており、VoXtream3も全体（3.68）では上回るがladaでは上回らない。このようなスコアは合成音声ではよく見られる。合成音声は人間の録音よりもクリーンで均質だからである。
 OmniVoice、HolosTTS、Higgs Audio v3のCERも録音と同程度かそれ以下である。合成音声はテキストに正確に従い認識しやすいのに対し、朗読者はときどきテキストから逸脱するためである。したがって、録音を下回るCERが示すのは明瞭性であり、人間より忠実な朗読ではない。
-SIMは同じ文の実録音に対して測定されるため、共通の内容によって高めに出る。同一話者の2つの録音と同程度（0.944）の値は、システムが話者性を保っていることを示すだけで、どのシステムがより近いかを示すものではない。隣り合うシステム間のSIMの千分の数程度の差（Higgs Audio v3、VoXtream3、FireRedTTS3）やCERの約0.1ポイントの差は、ペアブートストラップによる95\%信頼区間の範囲内にあり、順位を確定するものではない。
+SIMは同じ文の実録音に対して測定されるため、共通の内容によって高めに出る。同一話者の2つの録音と同程度（0.944）の値は、システムが話者性を保っていることを示すだけで、どのシステムがより近いかを示すものではない。隣り合うシステム間のSIMの千分の数程度の差（Higgs Audio v3、VoXtream3、FireRedTTS3）や、HolosTTSとFireRedTTS3のCERの差（0.11ポイント）は、ペアブートストラップによる95\%信頼区間の範囲内にあり、順位を確定するものではない。UTMOS、CER、SIMにおける隣り合うシステム間のその他の差は、文のリサンプリングではすべて有意である。話者もリサンプリングすると区間は広がり、UTMOSではHolosTTSはもはやHiggs Audio v3を上回らず（差は0.02）、OmniVoiceもVoXtream3を、FireRedTTS3もmova-ttsを、VoXtream3も実録音を上回らなくなる。したがって、これらの順序は5つの音声に依存している可能性がある。OmniVoiceのCERが録音を下回り、mova-ttsのCERが録音を上回ることは、どちらの方式でも成り立つ。
 
-ladaは、実録音の場合（2.98）と同様に、すべてのクローンモデルで最も低いUTMOSとなる。また、ladaは発話が最も速く、声も最も高い（\ref{sec:stats}節）。VoXtream3、FireRedTTS3、mova-ttsはladaの録音を下回り（2.91、2.91、2.52）、mova-ttsはoleksaで最も多く失敗し（文の7.7\%）、VoXtream3も同様である（5.4\%）。
+\paragraph{評価指標の頑健性。}
+表~\ref{tab:robust}は、明瞭性と類似度の測定を、2つ目のASRモデルを用いて、また参照録音に対して繰り返したものである。Parakeet TDT 0.6B v3はCERによって6つのクローンモデルをw2v-bert-v6と同じ順に並べ、その値とw2v-bert-v6の値との差は最大0.11ポイントである。したがって、順位はASRモデルに依存しない。ただし、OmniVoice、Higgs Audio v3、HolosTTSの間の差は縮まり、もはや有意ではない。Parakeetが失敗とみなす録音はより多い（1.6\%に対して2.8\%）。その失敗は短い文（平均約5語）に集中しており、そのうちいくつかはロシア語で書き起こされる。参照録音に対しては、参照録音から声をクローンする5モデルのうち、HolosTTS（0.945）を除くすべてのSIMが0.959--0.965となり、テスト文の実録音の0.955を上回る。合成音声は参照録音の収録条件を写し取るためである。順序は同じ文の録音に対する場合に近く、OmniVoiceが最も高く、HolosTTSが最も低い。
+
+\begin{table*}[t]
+\centering
+\caption{1,198のテスト文における評価指標の頑健性。w2v-bert-v6およびParakeet TDT 0.6B v3によるCERと失敗率（CERが10\%を超える文の割合）、ならびに同じ文の録音および参照録音に対するSIM。mova-ttsは5話者のうち4話者について自身のプリセットを用いるため、参照録音に対するSIMはない。}
+\label{tab:robust}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{CER（\%）} & \multicolumn{2}{c}{失敗（\%）} & \multicolumn{2}{c}{SIM} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+システム & w2v-bert & Parakeet & w2v-bert & Parakeet & 同一文 & 参照録音 \\
+\midrule
+実録音          & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
+OmniVoice       & 0.83 & 0.85 & 0.4 & 1.3 & 0.959 & 0.965 \\
+HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
+Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
+VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
+FireRedTTS3     & 1.33 & 1.32 & 1.9 & 2.1 & 0.954 & 0.963 \\
+mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+ladaは、実録音の場合（2.98）と同様に、すべてのクローンモデルで最も低いUTMOSとなる。また、ladaは発話が最も速く、声も最も高い（\ref{sec:stats}節）。ladaの録音にはノイズ除去も圧縮も施されていない。VoXtream3、FireRedTTS3、mova-ttsはladaの録音を下回り（2.91、2.91、2.52）、mova-ttsはoleksaで最も多く失敗し（文の7.7\%）、VoXtream3も同様である（5.4\%）。
 最もデータの少ない話者であるkaterynaは、OmniVoice、Higgs Audio v3、VoXtream3、mova-ttsでは問題なく合成されるが、HolosTTSはkaterynaの文の8\%で失敗し、FireRedTTS3ではkaterynaのUTMOSが本人の録音を下回り（3.66に対して3.44）、発話も遅くなる（発話長の中央値は録音の126\%）。HolosTTSもまた、VoXtream3と同様に、男性話者を本人より速く話させる。合成音声の発話長の中央値は録音の84\%（mykyta）および87\%（oleksa）である。
 
 本コーパスの録音で学習したGrainSpeech voicesは、その3話者の文でUTMOS 3.43、CER 2.01\%に達する。同じ文の録音では3.86と1.25\%であり、これらのモデルは学習時にこれらの文の95\%を見ており、録音の音素とポーズを受け取っているにもかかわらず、録音を下回っている。そのSIM（0.968）は表中で最上位に近く、それぞれ単一の話者のみで学習したモデルとして予想どおりである。したがって、これらは自然性と明瞭性において録音や最良のクローンモデルを明らかに下回り、同じ文でのUTMOSではmova-ttsも下回る（3.63に対して3.43）が、CERと失敗率はわずかに低い。
@@ -464,7 +490,7 @@ kateryna（1.9~h）とoleksa（3.9~h）は網羅する音素ペアが少なく�
 本コーパスは、処理スクリプト、除去した発話の一覧、語強勢の修正一覧、本稿の図とともに、\url{https://huggingface.co/datasets/Yehor/opentts-uk} \citep{opentts_uk}で公開している。プロジェクトページ\url{https://egorsmkv.github.io/opentts-paper/}には、本稿、評価したシステムの音声サンプル、および本コーパスを用いて構築したモデルへのリンクがある。
 本コーパスの以前のバージョンは、すでに派生資源の構築に用いられている。すなわち、全発話に対するAudiobox Aestheticsスコア\citep{opentts_aesthetics}と、語強勢を確認しIPA表記を加えた3音声の版\citep{opentts_stressed}である。
 ライセンスは元の音声に従う（表~\ref{tab:speakers}）。lada、mykyta、oleksa、tetianaはApache~2.0で、katerynaはCC BY-NCで公開し、商用利用については声優との合意を要する。
-処理コードはオープンなライセンスのツールに依拠している。w2v-bert-v6（Apache~2.0）、ipa-uk（MIT）、ukrainian-itn（MIT）、naholosタガー（Apache~2.0、コードはMIT）である。
+処理コードはオープンなライセンスのツールに依拠している。w2v-bert-v6（Apache~2.0）、ipa-uk（MIT）、ukrainian-itn（MIT）、naholosタガー（Apache~2.0、コードはMIT）である。評価にはParakeet TDT 0.6B v3（CC BY 4.0）も用いている。
 
 \section{おわりに}
 \label{sec:conclusion}

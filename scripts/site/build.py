@@ -1510,7 +1510,7 @@ def sync_sources(repo):
             link.symlink_to('../../references.bib')
     for f in sorted((ROOT / 'up/scripts').glob('*.py')) + [ROOT / 'up/scripts/figure_labels.json']:
         cp(f, repo / 'scripts/dataset' / f.name)
-    for f in sorted((ROOT / 'work/eval_mova').glob('*.py')) + [ROOT / 'work/stress_check.py']:
+    for f in sorted((ROOT / 'work/eval_mova').glob('*.py')) + [ROOT / 'work/stress_check.py', ROOT / 'work/cer.py']:
         cp(f, repo / 'scripts/eval' / f.name)
     for f in ('build.py', 'og.py', 'sample_ids.json', 'translations.json'):
         cp(HERE / f, repo / 'scripts/site' / f)

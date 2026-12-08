@@ -194,8 +194,9 @@ as collected in version~1 of the Hugging Face dataset \citep{opentts_uk}.
 Table~\ref{tab:speakers} lists the speakers.
 Each voice talent read sentences from Ukrainian fiction (original Ukrainian classics and translations, e.g.\ of
 A.~Dumas), one sentence per file.
-All speakers recorded with studio microphones, and all of them gave their consent to the release of the
-recordings.
+The five voices belong to five different people. All speakers recorded with studio microphones, and all of
+them gave their consent to the release of the recordings and to their use for speech synthesis, including
+voice cloning.
 The recordings were published as Opus files at 48~kHz with a transcript and a version of the transcript with
 lexical stress marks.
 The stress marks were first placed by an automatic stress model and then checked and corrected by a teacher of
@@ -578,10 +579,16 @@ of the same sentence. We report automatic metrics only:
         \citep{saeki2022utmos}, with 95\% confidence intervals;
   \item \textbf{CER}: the w2v-bert-v6 transcript against the text, normalised as in
         Section~\ref{sec:corpus} and pooled over utterances, and the share of utterances with CER above 10\%,
-        which counts failed takes (skipped, repeated or garbled words);
+        which counts failed takes (skipped, repeated or garbled words); as a check, the same with a second,
+        independently trained ASR model, Parakeet TDT 0.6B v3 \citep{sekoyan2025parakeet};
   \item \textbf{SIM}: cosine similarity of WavLM-base-plus-sv \citep{chen2022wavlm} x-vectors \citep{snyder2018xvectors} between the
-        synthesis and the real recording of the same sentence.
+        synthesis and the real recording of the same sentence; as a check, also between the synthesis and the
+        voice prompt.
 \end{itemize}
+Confidence intervals and differences between systems are estimated by a paired bootstrap over sentences
+(10,000 replicates): sentences are resampled within each speaker, and the same replicates are used for all
+systems, which synthesise the same sentences. A second, two-level bootstrap also resamples the speakers and
+shows how much a result depends on the five voices.
 For SIM, two real recordings of the same speaker reach 0.944 on average and recordings of two different
 speakers of the corpus 0.657.
 
@@ -613,11 +620,51 @@ the recordings therefore shows intelligibility, not a more faithful reading than
 SIM is measured against the real recording of the same sentence and is therefore inflated by the shared
 content; values at the level of two recordings of the same speaker (0.944) only show that a system keeps the
 speaker, not which system is closer. Differences of a few thousandths in SIM (Higgs Audio v3, VoXtream3 and
-FireRedTTS3) and of about 0.1 percentage points in CER between neighbouring systems lie within the 95\%
-confidence interval of a paired bootstrap and do not establish a ranking.
+FireRedTTS3) and the CER difference between HolosTTS and FireRedTTS3 (0.11 percentage points) lie within the
+95\% confidence interval of the paired bootstrap and do not establish a ranking. All other differences between
+neighbouring systems in UTMOS, CER and SIM are significant over sentences. Once the speakers are also
+resampled, the intervals widen: in UTMOS, HolosTTS is then no longer ahead of Higgs Audio v3 (by 0.02), nor
+OmniVoice of VoXtream3, FireRedTTS3 of mova-tts or VoXtream3 of the real recordings, so these orders may
+depend on the five voices. The CER of OmniVoice below, and that of mova-tts above, the recordings holds under
+both schemes.
+
+\paragraph{Robustness of the metrics.}
+Table~\ref{tab:robust} repeats the intelligibility and similarity measures with a second ASR model and against
+the voice prompt. Parakeet TDT 0.6B v3 ranks the six cloning models by CER in the same order as w2v-bert-v6,
+with values that differ from it by at most 0.11 percentage points, so the ranking does not depend on the ASR model. The gaps between
+OmniVoice, Higgs Audio v3 and HolosTTS shrink, however, and are no longer significant. Parakeet marks more
+recordings as failed (2.8\% against 1.6\%); its failures concentrate on short sentences (about five words on
+average), a few of which it transcribes in Russian. Against the voice prompt, the five models that clone from it, except HolosTTS (0.945),
+reach a SIM of 0.959--0.965, above the 0.955 of the real recordings of the test sentences: a synthesis copies
+the recording conditions of its prompt. The order is close to that against the recordings of the same
+sentences, with OmniVoice highest and HolosTTS lowest.
+
+\begin{table*}[t]
+\centering
+\caption{Robustness of the metrics on the 1,198 test sentences: CER and failure rate (CER above 10\%) with
+w2v-bert-v6 and with Parakeet TDT 0.6B v3, and SIM against the recording of the same sentence and against the
+voice prompt. mova-tts uses its own presets for four of the five speakers, so it has no prompt SIM.}
+\label{tab:robust}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{CER (\%)} & \multicolumn{2}{c}{Failures (\%)} & \multicolumn{2}{c}{SIM} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+System & w2v-bert & Parakeet & w2v-bert & Parakeet & sentence & prompt \\
+\midrule
+Recordings      & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
+OmniVoice       & 0.83 & 0.85 & 0.4 & 1.3 & 0.959 & 0.965 \\
+HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
+Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
+VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
+FireRedTTS3     & 1.33 & 1.32 & 1.9 & 2.1 & 0.954 & 0.963 \\
+mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 lada gets the lowest UTMOS from every cloning model, as she does among the real recordings (2.98); hers is also the fastest and highest-pitched voice
-(Section~\ref{sec:stats}). VoXtream3, FireRedTTS3 and mova-tts stay below her recordings (2.91, 2.91 and 2.52), and mova-tts fails
+(Section~\ref{sec:stats}); her recordings were not denoised or compressed. VoXtream3, FireRedTTS3 and mova-tts stay below her recordings (2.91, 2.91 and 2.52), and mova-tts fails
 most often on oleksa (7.7\% of the sentences), as does VoXtream3 (5.4\%).
 kateryna, the speaker with the least data, is synthesised without problems by OmniVoice, Higgs Audio v3, VoXtream3 and mova-tts, but
 HolosTTS fails on 8\% of her sentences, and FireRedTTS3 gives her a UTMOS below her recordings (3.44 against
@@ -683,7 +730,7 @@ transcriptions \citep{opentts_stressed}.
 The licence follows the source voices (Table~\ref{tab:speakers}): lada, mykyta, oleksa and tetiana are released
 under Apache~2.0; kateryna under CC BY-NC, with commercial use to be agreed with the voice talent.
 The processing code relies on openly licensed tools: w2v-bert-v6 (Apache~2.0), ipa-uk (MIT), ukrainian-itn (MIT)
-and the naholos tagger (Apache~2.0, code MIT).
+and the naholos tagger (Apache~2.0, code MIT); the evaluation also uses Parakeet TDT 0.6B v3 (CC BY 4.0).
 
 \section{Conclusion}
 \label{sec:conclusion}
