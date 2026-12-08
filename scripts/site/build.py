@@ -344,8 +344,8 @@ released voices (three female and two male) that read Ukrainian fiction. The ori
 loudness and no evaluation splits. We describe a reproducible cleaning pipeline: rule-based text normalisation that
 keeps stress marks aligned, trimming of silence and loudness normalisation, filtering of text–audio mismatches with
 an ASR model, and a check of the stress marks with a stress tagger. The released corpus contains 24.45 hours of
-speech in 23,738 utterances at 48 kHz, with train, validation and test splits that never share a sentence across
-speakers, and provides for every utterance the normalised text, the text with lexical stress, a written form with
+speech in 23,738 utterances at 48 kHz, with train, validation and test splits that never share a sentence, and
+provides for every utterance the normalised text, the text with lexical stress, a written form with
 digits, the original text, an ASR transcript and its character error rate. As a benchmark, we evaluate open
 voice-cloning models and speaker-dependent models on the test split.""",
         'h_glance': 'The corpus at a glance',
@@ -393,7 +393,7 @@ models.""",
 нормалізацію тексту правилами зі збереженням наголосів, обрізання тиші та нормалізацію гучності, відсіювання
 невідповідностей тексту й аудіо за допомогою моделі розпізнавання мовлення та перевірку наголосів моделлю
 наголошування. Опублікований корпус містить 24,45 години мовлення в 23 738 фразах із частотою 48 кГц, вибірки
-train, validation і test, які не мають спільних речень між дикторами, а для кожної фрази — нормалізований текст,
+train, validation і test, які не мають спільних речень, а для кожної фрази — нормалізований текст,
 текст із наголосами, запис із цифрами, оригінальний текст, транскрипт ASR і його CER. Як бенчмарк ми оцінюємо на
 тестовій вибірці відкриті моделі клонування голосу й моделі, навчені на окремих дикторах.""",
         'h_glance': 'Корпус коротко',
@@ -440,7 +440,7 @@ ungleicher Lautheit und ohne Evaluationssplits veröffentlicht. Wir beschreiben 
 regelbasierte Textnormalisierung, die die Betonungszeichen erhält, das Kürzen von Stille und die
 Lautheitsnormalisierung, das Aussortieren von Text-Audio-Abweichungen mit einem ASR-Modell und eine Prüfung der
 Betonungszeichen mit einem Betonungsmodell. Das veröffentlichte Korpus enthält 24,45 Stunden Sprache in 23.738
-Äußerungen bei 48 kHz, mit Train-, Validation- und Test-Splits ohne gemeinsame Sätze zwischen den Sprechern, und
+Äußerungen bei 48 kHz, mit Train-, Validation- und Test-Splits, die keine Sätze gemeinsam haben, und
 liefert für jede Äußerung den normalisierten Text, den Text mit Wortbetonung, eine Schreibform mit Ziffern, den
 Originaltext, ein ASR-Transkript und dessen Zeichenfehlerrate. Als Benchmark evaluieren wir offene
 Stimmklon-Modelle und sprecherabhängige Modelle auf dem Test-Split.""",
@@ -487,7 +487,7 @@ livres, de longs silences aux bords, un volume inégal et sans partition d’év
 nettoyage reproductible : normalisation du texte par règles qui conserve les accents toniques, suppression des
 silences et normalisation du volume, filtrage des désaccords texte–audio avec un modèle de reconnaissance vocale et
 vérification des accents avec un modèle d’accentuation. Le corpus publié contient 24,45 heures de parole en 23 738
-énoncés à 48 kHz, avec des partitions train, validation et test sans phrase commune entre locuteurs, et fournit pour
+énoncés à 48 kHz, avec des partitions train, validation et test sans phrase commune, et fournit pour
 chaque énoncé le texte normalisé, le texte accentué, une forme écrite avec chiffres, le texte d’origine, une
 transcription automatique et son taux d’erreur de caractères. Comme benchmark, nous évaluons sur la partition de
 test des modèles ouverts de clonage de voix et des modèles dépendants du locuteur.""",
@@ -537,7 +537,7 @@ reproducible: normalización del texto basada en reglas que mantiene alineadas l
 silencios y normalización de la sonoridad, filtrado de discrepancias entre texto y audio con un modelo de
 reconocimiento automático del habla (ASR) y verificación de las marcas de acento con un etiquetador de acento. El
 corpus publicado contiene 24,45 horas de habla en 23 738 enunciados a 48 kHz, con particiones de entrenamiento,
-validación y prueba que nunca comparten una oración entre locutores, y ofrece para cada enunciado el texto
+validación y prueba que nunca comparten una oración, y ofrece para cada enunciado el texto
 normalizado, el texto con el acento léxico, una forma escrita con cifras, el texto original, una transcripción
 automática y su tasa de error de caracteres. Como benchmark, evaluamos en la partición de prueba modelos abiertos de
 clonación de voz y modelos dependientes del locutor.""",
@@ -587,8 +587,8 @@ nas extremidades, volume irregular e sem partições de avaliação. Descrevemos
 normalização do texto baseada em regras que mantém as marcas de acento alinhadas, corte de silêncios e normalização
 da intensidade sonora, filtragem de discrepâncias entre texto e áudio com um modelo de reconhecimento automático de
 fala (ASR) e verificação das marcas de acento com um etiquetador de acento. O corpus publicado contém 24,45 horas de
-fala em 23 738 enunciados a 48 kHz, com partições de treino, validação e teste que nunca partilham uma frase entre
-locutores, e disponibiliza para cada enunciado o texto normalizado, o texto com o acento lexical, uma forma escrita
+fala em 23 738 enunciados a 48 kHz, com partições de treino, validação e teste que nunca partilham uma frase, e
+disponibiliza para cada enunciado o texto normalizado, o texto com o acento lexical, uma forma escrita
 com algarismos, o texto original, uma transcrição automática e a respetiva taxa de erro de caracteres. Como
 benchmark, avaliamos na partição de teste modelos abertos de clonagem de voz e modelos dependentes do locutor.""",
         'h_glance': 'O corpus num relance',
@@ -637,7 +637,7 @@ pulizia riproducibile: normalizzazione del testo basata su regole che mantiene a
 dei silenzi e normalizzazione della loudness, filtraggio delle discrepanze tra testo e audio con un modello di
 riconoscimento automatico del parlato (ASR) e verifica dei segni d’accento con un tagger dell’accento. Il corpus
 pubblicato contiene 24,45 ore di parlato in 23.738 enunciati a 48 kHz, con partizioni di addestramento, validazione e
-test che non condividono mai una frase tra speaker diversi, e fornisce per ogni enunciato il testo normalizzato, il
+test che non condividono mai una frase, e fornisce per ogni enunciato il testo normalizzato, il
 testo con l’accento lessicale, una forma scritta con le cifre, il testo originale, una trascrizione automatica e il
 relativo tasso di errore sui caratteri. Come benchmark, valutiamo sulla partizione di test modelli aperti di
 clonazione della voce e modelli dipendenti dallo speaker.""",
@@ -687,7 +687,7 @@ proces oczyszczania: regułową normalizację tekstu, która zachowuje wyrównan
 normalizację głośności, odfiltrowanie niezgodności między tekstem a nagraniem za pomocą modelu automatycznego
 rozpoznawania mowy (ASR) oraz weryfikację znaków akcentu modelem przypisującym akcent. Opublikowany korpus zawiera
 24,45 godziny mowy w 23 738 wypowiedziach o częstotliwości próbkowania 48 kHz, z podzbiorami treningowym,
-walidacyjnym i testowym, w których żadne zdanie nie powtarza się u różnych mówców, i udostępnia dla każdej
+walidacyjnym i testowym, które nie mają wspólnych zdań, i udostępnia dla każdej
 wypowiedzi tekst znormalizowany, tekst z akcentem wyrazowym, zapis z cyframi, tekst oryginalny, transkrypcję ASR
 oraz jej współczynnik błędów znakowych. Jako benchmark oceniamy na podzbiorze testowym otwarte modele klonowania
 głosu i modele zależne od mówcy.""",
@@ -736,7 +736,7 @@ modeli.""",
 ευθυγραμμισμένα τα σημάδια τονισμού, αποκοπή της σιωπής και κανονικοποίηση της ακουστότητας, φιλτράρισμα των
 αναντιστοιχιών κειμένου και ήχου με μοντέλο αυτόματης αναγνώρισης ομιλίας (ASR) και έλεγχο των σημαδιών τονισμού με
 επισημειωτή τονισμού. Το δημοσιευμένο σώμα περιέχει 24,45 ώρες ομιλίας σε 23.738 εκφωνήματα στα 48 kHz, με
-υποσύνολα εκπαίδευσης, επικύρωσης και ελέγχου που δεν μοιράζονται ποτέ καμία πρόταση μεταξύ ομιλητών, και παρέχει
+υποσύνολα εκπαίδευσης, επικύρωσης και ελέγχου που δεν μοιράζονται ποτέ καμία πρόταση, και παρέχει
 για κάθε εκφώνημα το κανονικοποιημένο κείμενο, το κείμενο με τον λεξικό τόνο, μια γραπτή μορφή με ψηφία, το αρχικό
 κείμενο, μια αυτόματη μεταγραφή και το ποσοστό σφάλματος χαρακτήρων της. Ως benchmark, αξιολογούμε στο υποσύνολο
 ελέγχου ανοιχτά μοντέλα κλωνοποίησης φωνής και μοντέλα εξαρτώμενα από τον ομιλητή.""",
@@ -786,7 +786,7 @@ ses yüksekliğiyle ve değerlendirme bölümleri olmadan yayımlanmıştı. Yen
 tanımlıyoruz: vurgu işaretlerini hizalı tutan kural tabanlı metin normalleştirme, sessizliklerin kırpılması ve ses
 yüksekliğinin normalleştirilmesi, otomatik konuşma tanıma (ASR) modeliyle metin–ses uyumsuzluklarının ayıklanması
 ve vurgu işaretlerinin bir vurgu etiketleyicisiyle denetlenmesi. Yayımlanan derlem, 48 kHz’de 23.738 ifadeden oluşan
-24,45 saatlik konuşma içerir; eğitim, doğrulama ve test bölümleri konuşmacılar arasında hiçbir cümleyi paylaşmaz.
+24,45 saatlik konuşma içerir; eğitim, doğrulama ve test bölümleri birbirleriyle hiçbir cümleyi paylaşmaz.
 Her ifade için normalleştirilmiş metin, sözcük vurgusu işaretlenmiş metin, sayıların rakamla yazıldığı biçim, özgün
 metin, otomatik transkripsiyon ve bu transkripsiyonun karakter hata oranı verilir. Kıyaslama olarak açık ses klonlama
 modellerini ve konuşmacıya bağımlı modelleri test bölümünde değerlendiriyoruz.""",
@@ -833,7 +833,7 @@ lisansları kapsamında sunulmaktadır.""",
 مسارًا قابلًا لإعادة الإنتاج للتنقيح: تطبيعًا للنص بالقواعد يحافظ على علامات النبر، وقصّ الصمت وتطبيع علوّ الصوت،
 واستبعاد حالات عدم التطابق بين النص والصوت باستخدام نموذج للتعرّف على الكلام، وفحص علامات النبر بنموذج للنبر.
 تحتوي المدوَّنة المنشورة على 24.45 ساعة من الكلام في 23738 مقطعًا بتردد 48 كيلوهرتز، مع أقسام للتدريب والتحقق
-والاختبار لا تتشارك أي جملة بين المتحدثين، وتوفّر لكل مقطع النص المُطبَّع، والنص مع النبر المعجمي، وصيغة مكتوبة
+والاختبار لا تتشارك فيما بينها أي جملة، وتوفّر لكل مقطع النص المُطبَّع، والنص مع النبر المعجمي، وصيغة مكتوبة
 بالأرقام، والنص الأصلي، ونسخًا آليًّا ومعدّل خطأ الأحرف فيه. وكمعيار للمقارنة، نقيّم على قسم الاختبار نماذج مفتوحة
 لاستنساخ الصوت ونماذج خاصة بالمتحدث.""",
         'h_glance': 'المدوَّنة في لمحة',
@@ -877,7 +877,7 @@ w2v-bert-v6. Fail: نسبة الجمل التي يتجاوز فيها CER ‏10%
 להערכה. אנו מתארים תהליך ניקוי שניתן לשחזר: נרמול טקסט מבוסס כללים השומר על מיקום סימני ההטעמה, קיצוץ שקט
 ונרמול עוצמה, סינון אי-התאמות בין טקסט לשמע באמצעות מודל לזיהוי דיבור (ASR), ובדיקה של סימני ההטעמה באמצעות
 מתייג הטעמה. הקורפוס שפורסם מכיל 24.45 שעות דיבור ב‑23,738 מבעים ב‑48 קילוהרץ, עם חלוקות אימון, אימות ומבחן
-שאינן חולקות אף משפט בין דוברים, ולכל מבע הוא מספק את הטקסט המנורמל, את הטקסט עם ההטעמה המילונית, צורה כתובה
+שאינן חולקות ביניהן אף משפט, ולכל מבע הוא מספק את הטקסט המנורמל, את הטקסט עם ההטעמה המילונית, צורה כתובה
 עם ספרות, את הטקסט המקורי, תמליל ASR ואת שיעור שגיאות התווים שלו. כמדד השוואה, אנו מעריכים על חלוקת המבחן מודלים
 פתוחים לשיבוט קול ומודלים תלויי-דובר.""",
         'h_glance': 'הקורפוס במבט חטוף',
@@ -919,7 +919,7 @@ w2v-bert-v6. Fail: نسبة الجمل التي يتجاوز فيها CER ‏10%
 构建，内容为朗读乌克兰语文学作品。原始录音共 37.4 小时、23,983 条语句，发布时文本保持书中原样，两端有较长静音，
 响度不均，也没有评测划分。我们描述了一套可复现的清洗流程：保持重音标记对齐的基于规则的文本规范化、静音裁剪与响度
 规范化、借助语音识别模型过滤文本与音频不匹配的语句，以及用重音标注模型检查重音标记。发布的语料库包含 48 kHz 下 23,738 条语句、
-共 24.45 小时语音，训练集、验证集和测试集之间的说话人不共享任何句子；每条语句都提供规范化文本、
+共 24.45 小时语音，训练集、验证集和测试集之间不共享任何句子；每条语句都提供规范化文本、
 带词重音的文本、含数字的书写形式、原始文本、语音识别转写及其字符错误率。作为基准，我们在测试集上评测了开放的
 声音克隆模型和特定说话人模型。""",
         'h_glance': '语料库概览',
@@ -962,7 +962,7 @@ Fail：CER 超过 10% 的句子比例。SIM：与同一句录音的说话人相�
 विभाजनों के प्रकाशित हुई थीं। हम एक पुनरुत्पादनीय सफ़ाई प्रक्रिया का वर्णन करते हैं: नियम-आधारित पाठ सामान्यीकरण
 जो बलाघात चिह्नों को बनाए रखता है, चुप्पी की कटाई और ध्वनि-स्तर का सामान्यीकरण, वाक् पहचान मॉडल से पाठ और ऑडियो
 के बेमेल को छाँटना, और बलाघात मॉडल से बलाघात चिह्नों की जाँच। प्रकाशित कॉर्पस में 48 kHz पर 23,738 उच्चारणों में
-24.45 घंटे का भाषण है, ट्रेन, वैलिडेशन और टेस्ट विभाजनों के साथ जिनमें वक्ताओं के बीच कोई वाक्य साझा नहीं होता, और
+24.45 घंटे का भाषण है, ट्रेन, वैलिडेशन और टेस्ट विभाजनों के साथ जिनके बीच कोई वाक्य साझा नहीं होता, और
 हर उच्चारण के लिए सामान्यीकृत पाठ, शब्द-बलाघात वाला पाठ, अंकों वाला लिखित रूप, मूल पाठ, ASR प्रतिलेख और उसकी अक्षर
 त्रुटि दर दी गई है। बेंचमार्क के रूप में, हम टेस्ट विभाजन पर खुले आवाज़-क्लोनिंग मॉडलों और वक्ता-विशिष्ट मॉडलों
 का मूल्यांकन करते हैं।""",
@@ -1006,7 +1006,7 @@ Fail：CER 超过 10% 的句子比例。SIM：与同一句录音的说话人相�
 テキスト、両端の長い無音、不均一な音量のまま、評価用の分割なしで公開されていた。本研究では再現可能なクリーニング
 手順を示す。アクセント記号の対応を保つ規則ベースのテキスト正規化、無音のトリミングと音量の正規化、音声認識モデル
 によるテキストと音声の不一致の除去、アクセント付与モデルによるアクセント記号の検査である。公開するコーパスは 48 kHz で 23,738 発話、
-計 24.45 時間の音声を含み、話者間で文を共有しない train、validation、test の分割を備え、
+計 24.45 時間の音声を含み、互いに文を共有しない train、validation、test の分割を備え、
 各発話について正規化テキスト、語アクセント付きテキスト、数字を含む表記、元のテキスト、音声認識による書き起こしと
 その文字誤り率を提供する。ベンチマークとして、テスト分割で公開の音声クローンモデルと話者依存モデルを評価する。""",
         'h_glance': 'コーパスの概要',
@@ -1049,7 +1049,7 @@ kateryna 以外の全話者。""",
 그대로의 텍스트, 양 끝의 긴 무음, 고르지 않은 음량을 그대로 지닌 채 평가용 분할 없이 공개되어 있었다. 본 연구는
 재현 가능한 정제 절차를 제시한다. 이 절차는 강세 표시의 정렬을 유지하는 규칙 기반 텍스트 정규화, 무음 제거와
 음량 정규화, 음성 인식 모델을 이용한 텍스트–음성 불일치 필터링, 강세 태거를 이용한 강세 표시 검사로 이루어진다.
-공개하는 코퍼스는 48 kHz의 23,738개 발화, 총 24.45시간의 음성으로 구성되며, 화자 간에 문장을 공유하지 않는
+공개하는 코퍼스는 48 kHz의 23,738개 발화, 총 24.45시간의 음성으로 구성되며, 서로 문장을 공유하지 않는
 train, validation, test 분할을 갖추고, 각 발화에 대해 정규화된 텍스트, 어휘 강세가 표시된 텍스트, 숫자를 포함한
 표기, 원문 텍스트, 음성 인식 전사와 그 문자 오류율을 제공한다. 벤치마크로서 공개 음성 복제 모델과 화자 종속
 모델을 test 분할에서 평가한다.""",

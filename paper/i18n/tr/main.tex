@@ -31,7 +31,7 @@
 % placeholders the authors must fill in before submission
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 \newcommand{\uk}[1]{\foreignlanguage{ukrainian}{\textit{#1}}}          % Ukrainian example
-\newcommand{\ipa}[1]{/#1/}                % IPA
+\newcommand{\ipa}[1]{[#1]}                % IPA
 % 0.944 -> 0,944 (used by tab_tts.tex, generated from tab_labels.json)
 \makeatletter
 \newcommand*{\decimalcomma}[1]{\decimalcomma@aux#1\relax}
@@ -62,15 +62,15 @@ Yeniden üretilebilir bir temizleme süreci tanımlıyoruz: vurgu işaretlerini 
 normalleştirme, sessizlik kırpma ve ses yüksekliği normalleştirme ile metin--ses uyuşmazlıklarının bir otomatik
 konuşma tanıma (ASR) modeliyle ayıklanması.
 Yayımlanan derlem, 48~kHz'de 23\,738 ifadede 24,45~saatlik konuşma içerir; eğitim, doğrulama ve test alt
-kümeleri, farklı konuşmacılarda bile hiçbir cümleyi ortak içermez. Her ifade için normalleştirilmiş metin,
+kümeleri hiçbir cümleyi ortak içermez. Her ifade için normalleştirilmiş metin,
 sözcük vurgusu işaretlenmiş metin, rakamlarla yazılmış biçim, özgün metin, bir ASR transkripsiyonu ve bu
 transkripsiyonun karakter hata oranı sağlanır.
 Derlemin akustik, prozodik ve fonetik özelliklerini, sesbirim çifti kapsamı analizi de dahil olmak üzere
 raporluyor ve derlemin TTS açısından sınırlılıklarını tartışıyoruz.
 Bir kıyaslama olarak, test alt kümesinde altı açık ses klonlama modelini ve konuşmacıya bağımlı modellerden
 oluşan iki seti değerlendiriyoruz: en iyi klonlama modelleri 3,96'lık bir tahmini MOS (UTMOS) değerine
-(HolosTTS) ve \%0,8'lik bir CER'e (OmniVoice) ulaşmaktadır; bunlardan üçü (HolosTTS, Higgs Audio v3 ve OmniVoice)
-UTMOS'ta gerçek kayıtların (3,59) üzerine çıkmaktadır.
+(HolosTTS) ve \%0,8'lik bir CER'e (OmniVoice) ulaşmaktadır; bunlardan dördü UTMOS'ta gerçek
+kayıtların (3,59) üzerine çıkmakta, üçü (HolosTTS, Higgs Audio v3 ve OmniVoice) ise her konuşmacı için bunu başarmaktadır.
 Derlem, işleme kodu ve şekiller Hugging Face'te serbestçe erişilebilir; değerlendirilen sistemlerin ses
 örnekleri ise \url{https://egorsmkv.github.io/opentts-paper/} adresinde yer almaktadır.
 \end{abstract}
@@ -185,13 +185,13 @@ tetiana ve mykyta'nın RAD-TTS modelleri, Balacoon sesleri \citep{balacoon_uk}, 
 lada'nın Piper sesi \citep{piper} yer alır; katalogda başka verilerle eğitilmiş modeller de (ör.\ MMS-TTS
 \citep{mms_tts_ukr}) bulunur. Katalog ayrıca bu tür sistemlerde kullanılan Ukraynaca vurgu modellerini,
 grafemden sesbirime dönüştürücüleri ve metin normalleştiricilerini bir araya getirir.
-OpenTTS-UK, her iki cinsiyetten birden fazla konuşmacıyı 48~kHz'de, insan tarafından denetlenmiş vurgu, ortak
+OpenTTS-UK, her iki cinsiyetten birden fazla konuşmacıyı 48~kHz'de, kaynak yayında denetlenmiş ve bir vurgu etiketleyicisiyle tamamlanmış vurgu işaretleri, ortak
 ve cümle düzeyinde ayrık bir alt küme bölünmesi ve ifade başına kalite etiketleriyle bir araya getirmesi
 bakımından yukarıdaki derlemlerden ayrılır.
 
 \begin{table}[t]
 \centering\small
-\caption{İnsan konuşmacılı açık Ukraynaca TTS derlemleri. Boyutlar, yazarların belirttiği gibidir.}
+\caption{İnsan konuşmacılı açık Ukraynaca TTS derlemleri. Boyutlar, yazarların belirttiği gibidir; den.\,+\,otom.: vurgu kaynakta denetlenmiş ve otomatik olarak tamamlanmıştır.}
 \label{tab:related}
 \setlength\tabcolsep{3pt}
 \resizebox{\columnwidth}{!}{%
@@ -203,7 +203,7 @@ filatov\_24000 \citep{filatov24000} & 1 & 48.6k & 24k & -- \\
 Serhiy \citep{serhiy_stressed} & 1 & 47.8k & 22k & denetlenmiş \\
 Pani Nina \citep{pani_nina} & 1 & -- & 16k & -- \\
 Expressive \citep{expressive_uk} & 1 & 5.5k & -- & -- \\
-OpenTTS-UK (bu çalışma) & 5 & 23.7k & 48k & denetlenmiş \\
+OpenTTS-UK (bu çalışma) & 5 & 23.7k & 48k & den.\,+\,otom. \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -331,8 +331,8 @@ olmasını şart koşmak, tek bir transkripsiyon hatasının CER'i şişirdiği 
 İkinci kural, özgün yayında yarıda kesilmiş kayıtları çıkarır (52 ifade); bu durumlarda ASR transkripsiyonu
 genellikle bir sözcüğün ortasında biter.
 İşleme, tanıma başarımını düşürmemiştir: 23\,983 ifadenin tamamında ortalama CER, işlemeden önce 0,0194
-ve sonra 0,0188'dir. 12 ifadede harfler yalnızca işlemeden sonra bir uçta eksikti; bunların çoğunda özgün kayıt
-zaten kesikti ve beş ya da daha fazla harfi eksik olanlar ikinci kuralla çıkarılır.
+ve sonra 0,0188'dir. 23 ifadede ASR yalnızca işlemeden sonra bir uçta harf kaçırır, bunların 14'ünde tek bir harf;
+beş harfi eksik olan tek ifade ikinci kuralla çıkarılır.
 Tablo~\ref{tab:cleaning} ve Şekil~\ref{fig:cleaning}, temizlemenin etkisini özetler.
 Çıkarılan ifadelerin listesi, çıkarılma nedenleriyle birlikte derlemle yayımlanır.
 
@@ -445,12 +445,12 @@ Süreler her uçta 0,15~s sessizlik içerdiğinden kısa ifadelerin hızları bi
 \end{figure}
 
 \paragraph{Temel frekans.}
-F0, her ifade için WORLD'ün \citep{morise2016world} DIO ve StoneMask algoritmalarıyla çıkarılmıştır (10~ms'lik
+F0, her ifade için WORLD'ün \citep{morise2016world} DIO \citep{morise2009dio} ve StoneMask algoritmalarıyla çıkarılmıştır (10~ms'lik
 çerçeveler, 60--500~Hz arama aralığı).
 Şekil~\ref{fig:f0}, F0'ın ötümlü çerçeveler üzerindeki dağılımını gösterir; medyanlar şöyledir: 188~Hz
 (kateryna), 289~Hz (lada), 114~Hz (mykyta), 121~Hz (oleksa) ve 189~Hz (tetiana).
 kateryna'nın, medyanının yaklaşık yarısı civarındaki alt kuyruğu kısmen söz öbeği sonlarındaki gırtlaksı sesten
-(\emph{creaky voice}), kısmen de oktav hatalarından kaynaklanır; WORLD'ün Harvest algoritması, bir ifade
+(\emph{creaky voice}), kısmen de oktav hatalarından kaynaklanır; WORLD'ün Harvest algoritması \citep{morise2017harvest}, bir ifade
 örnekleminde aynı medyanları ve benzer bir kuyruğu vermiştir.
 
 \begin{figure}[t]
@@ -478,16 +478,19 @@ sayılarak), konuşmacı başına ifade oranı; etiket, CER~=~0 olan ifadelerin 
 \section{Fonetik Kapsam}
 \label{sec:phonetic}
 
-Sesbirimsel transkripsiyonlar, vurgulu metinden, Ukraynaca Vikisözlük'ün telaffuz modülünün bir uyarlaması olan
+Fonetik transkripsiyonlar, vurgulu metinden, Ukraynaca Vikisözlük'ün telaffuz modülünün bir uyarlaması olan
 ipa-uk \citep{ipa_uk} ile elde edilmiştir.
-Bu araç gerileyici benzeşmeyi (ör.\ \uk{щастя} \ipa{ʃt͡ʃɐsʲtʲɐ}), vurgusuz ünlülerin zayıflamasını,
-\uk{в} harfinin altsesbirimlerini (\ipa{ʋ}, \ipa{w}, \ipa{ʍ}), hece oluşturmayan \ipa{i̯} ve \ipa{u̯} seslerini
+Bu araç gerileyici benzeşmeyi (ör.\ \uk{ща́стя} \ipa{ˈʃt͡ʃasʲtʲɐ}), vurgusuz ünlülerin zayıflamasını,
+\uk{в} harfinin altsesbirimlerini (\ipa{ʋ}, \ipa{w}, \ipa{ʍ}, \ipa{u̯}), hece oluşturmayan \ipa{i̯} sesini
 ve uzun ünsüzleri modeller.
+Sembolleri bu tür konumsal altsesbirimleri de içerdiğinden aşağıda sayılan 83 tür, Ukraynacanın yaklaşık
+38 sesbirimi değil, seslerdir (\emph{phone}); kolaylık olsun diye bunlar için ``sesbirim'' sözcüğünü koruyoruz.
 Derlem, 83 türde 797\,498 sesbirim içerir (Şekil~\ref{fig:phonemes}).
 
-Tüm ünlüler ve yalın ünsüzler binlerce kez geçer.
-En nadir sesler \ipa{d͡ʒʲ} (17), \ipa{d͡zʲ} (158) ve \ipa{d͡z} (259) kapantılı-sürtünmeli ünsüzleri, \ipa{fʲ}
-(167) ve uzun ünsüzlerin çoğudur.
+Tüm ünlüler ve yalın ünsüzlerin çoğu binlerce kez geçer; en nadir yalın ünsüzler \ipa{d͡z} (259),
+\ipa{ɡ} (403), \ipa{d͡ʒ} (581) ve \ipa{f} (616) seslerdir.
+Daha nadir sesler arasında damaksıllaşmış \ipa{ɡʲ} (10), \ipa{d͡ʒʲ} (17), \ipa{d͡zʲ} (158) ve \ipa{fʲ}
+(167) ile uzun ünsüzlerin çoğu yer alır.
 En nadir yedi tür (2--4 geçiş), uzun ünsüzler ve bir sahte sesbirimdir; bunların bir kısmı kaynak metinlerdeki
 alışılmadık yazımlardan kaynaklanır (\uk{троьх} yazım hatası \ipa{ɔʲ}, lehçe biçimi \uk{куппанія} ise
 \ipa{pː} üretir).
@@ -621,7 +624,7 @@ konuşmacısının 1\,098 test ifadesini sentezler. Her sentez, aynı cümlenin 
         metne göre tüm ifadeler üzerinden toplu olarak hesaplanan hata oranı; ayrıca başarısız çekimleri
         (atlanmış, tekrarlanmış veya bozuk sözcükler) sayan, CER'i \%10'un üzerinde olan ifadelerin oranı;
   \item \textbf{SIM}: sentez ile aynı cümlenin gerçek kaydı arasında, WavLM-base-plus-sv \citep{chen2022wavlm}
-        x-vektörlerinin kosinüs benzerliği.
+        x-vektörlerinin \citep{snyder2018xvectors} kosinüs benzerliği.
 \end{itemize}
 SIM için, aynı konuşmacının iki gerçek kaydı ortalama 0,944'e; derlemin iki farklı konuşmacısının kayıtları ise
 0,657'ye ulaşır.
@@ -636,24 +639,28 @@ Higgs Audio v3 (3,94), ardından OmniVoice (3,77), VoXtream3 (3,68), FireRedTTS3
 izler. HolosTTS açık ara en hızlı model de olup 1\,198 cümleyi tek bir GPU'da yaklaşık üç dakikada
 sentezlemiştir. Ancak konuşmacı benzerliği en düşüktür (diğerlerinin 0,948--0,959 değerlerine karşılık 0,933);
 bu, sesin tek bir 256 boyutlu vektörle temsil edilmesiyle uyumludur.
-Higgs Audio v3 en dengeli modeldir: UTMOS, CER ve başarısızlık oranında ikinci, SIM'de üçüncüdür (0,953) ve
-konuşmacıların temposunu korur (medyan süre, kaydın \%95--110'u); ancak cümle başına yaklaşık 3,5~s ile
+Higgs Audio v3 en dengeli modeldir: UTMOS, CER ve başarısızlık oranında ikincidir, SIM'i (0,953) VoXtream3
+ve FireRedTTS3'ünkiyle aynı düzeydedir ve her konuşmacının temposunu koruyan tek klonlama modelidir (medyan süre,
+kaydın \%95--110'u); ancak cümle başına yaklaşık 3,5~s ile
 FireRedTTS3'ten sonra en yavaş ikinci modeldir.
-VoXtream3 aynı SIM değerine (0,953) ulaşır ve tempoyu da korur (genel olarak \%98), ancak UTMOS'ta dördüncü
+VoXtream3 aynı SIM değerine (0,953) ve genel olarak konuşmacıların temposuna (\%98) ulaşır, ancak erkek sesleri
+hızlandırır (mykyta için \%90, oleksa için \%85); UTMOS'ta dördüncü
 (3,68), CER (\%1,65) ve başarısızlık oranında (\%2,8) ise yalnızca mova-tts'nin önünde, beşinci sıradadır;
 paylaşılan bir GPU'da cümle başına yaklaşık 1~s sürmüştür.
-FireRedTTS3 ikinci en yüksek SIM değerine (0,954) sahiptir ve tempoyu korur (genel olarak \%101); başarısızlık
-oranında en düşük üçüncü (\%1,9), CER'de en düşük dördüncü (\%1,33) değere sahiptir, ancak UTMOS'ta beşinci sıradadır
-(3,49); paylaşılan bir GPU'da cümle başına yaklaşık 4,9~s sürmüştür.
-OmniVoice, HolosTTS ve Higgs Audio v3'ün UTMOS değeri, her konuşmacı için gerçek kayıtlarınkinin (3,59)
-üzerindedir; bu, sentetik konuşmada yaygın bir durumdur: sentetik konuşma, insan kaydından daha temiz ve daha
+FireRedTTS3, 0,954'lük bir SIM değerine ve genel olarak sürenin \%101'ine ulaşır, ancak kateryna'yı yavaşlatır
+(\%126) ve oleksa'yı hızlandırır (\%87); başarısızlık oranı (\%1,9) ve CER'i (\%1,33) alanın ortasındadır ve
+UTMOS'ta beşinci sıradadır (3,49); paylaşılan bir GPU'da cümle başına yaklaşık 4,9~s sürmüştür.
+OmniVoice, HolosTTS ve Higgs Audio v3'ün UTMOS değeri her konuşmacı için, VoXtream3'ünkü ise genel olarak
+(3,68) ama lada için değil, gerçek kayıtlarınkinin (3,59) üzerindedir; bu, sentetik konuşmada yaygın bir durumdur: sentetik konuşma, insan kaydından daha temiz ve daha
 tek biçimlidir.
 Bu üç modelin CER'i de kayıtlarınkine yakın ya da onun altındadır: sentetik konuşma metni birebir izler ve
-kolayca tanınır, okuyucular ise zaman zaman metinden sapar. Bu nedenle CER, sese sadakati değil, anlaşılırlığı
-ölçer.
+kolayca tanınır, okuyucular ise zaman zaman metinden sapar. Bu nedenle kayıtlarınkinin altındaki bir CER,
+insan okumasından daha sadık bir okumayı değil, anlaşılırlığı gösterir.
 SIM, aynı cümlenin gerçek kaydına göre ölçüldüğü için ortak içerik nedeniyle olduğundan yüksek çıkar; aynı
 konuşmacının iki kaydı düzeyindeki (0,944) değerler yalnızca bir sistemin konuşmacıyı koruduğunu gösterir,
-hangi sistemin konuşmacıya daha yakın olduğunu değil.
+hangi sistemin konuşmacıya daha yakın olduğunu değil. Komşu sistemler arasında SIM'de binde birkaçlık (Higgs
+Audio v3, VoXtream3 ve FireRedTTS3) ve CER'de yaklaşık 0,1 yüzde puanlık farklar, eşleştirilmiş bir bootstrap'in
+\%95'lik güven aralığı içinde kalır ve bir sıralama ortaya koymaz.
 
 Tüm klonlama modellerinde en düşük UTMOS değerini lada alır; gerçek kayıtlarda da durum böyledir (2,98).
 lada aynı zamanda en hızlı ve en tiz sestir (Bölüm~\ref{sec:stats}). VoXtream3, FireRedTTS3 ve mova-tts, lada'nın
@@ -662,14 +669,14 @@ kayıtlarının altında kalır (2,91; 2,91 ve 2,52); mova-tts en sık oleksa'da
 En az veriye sahip konuşmacı olan kateryna, OmniVoice, Higgs Audio v3, VoXtream3 ve mova-tts ile bundan zarar
 görmez; ancak HolosTTS bu konuşmacının cümlelerinin \%8'inde başarısız olur, FireRedTTS3 ise ona, kateryna'nın kayıtlarının
 UTMOS değerinin (3,66) altında kalan bir UTMOS (3,44) verir ve onu yavaş konuşturur (medyan süre, kaydın
-\%126'sı). HolosTTS erkek sesleri de konuşmacıların kendilerinden daha hızlı konuşturur: sentezinin medyan
+\%126'sı). HolosTTS da VoXtream3 gibi erkek sesleri konuşmacıların kendilerinden daha hızlı konuşturur: sentezinin medyan
 süresi, kaydın \%84'ü (mykyta) ve \%87'sidir (oleksa).
 
 Bu kayıtlarla eğitilmiş GrainSpeech sesleri, üç konuşmacının cümlelerinde 3,43 UTMOS ve \%2,01 CER değerine
 ulaşır; aynı cümlelerin kayıtlarında bu değerler 3,86 ve \%1,25'tir. Oysa bu modeller söz konusu cümlelerin
 \%95'ini eğitimde görmüştür ve kayıtların fonlarını ve duraklamalarını girdi olarak alır. SIM değerleri (0,968), yalnızca o konuşmacıyla eğitilmiş modellerden beklendiği gibi tablonun en üst
-düzeyine yakındır. Dolayısıyla bu tür küçük modeller, doğallık ve anlaşılırlık açısından hâlâ kayıtların ve
-büyük sıfır atış modellerinin açıkça gerisindedir.
+düzeyine yakındır. Dolayısıyla doğallık ve anlaşılırlık açısından kayıtların ve en iyi
+klonlama modellerinin açıkça gerisinde, aynı konuşmacılarda yaklaşık mova-tts düzeyinde kalırlar.
 Ukrainian TTS, tablodaki en yüksek SIM değerine (0,969) ve aynı cümlelerin kayıtlarınınkine (\%1,30) yakın,
 \%1,35'lik bir CER'e ulaşır; başarısızlık oranı \%2,2'dir. Ancak UTMOS değeri (3,21; kayıtlarda 3,58) tüm
 sistemler arasında en düşüktür: en düşük puanı yine lada alır (2,83) ve model konuşmacılardan daha hızlı
@@ -738,7 +745,7 @@ naholos etiketleyicisi (Apache~2.0, kod MIT).
 Bu çalışmada OpenTTS-UK adlı, 48~kHz'de 24,45~saatlik, temizlenmiş, beş konuşmacılı bir Ukraynaca TTS derlemi
 sunduk.
 Metin normalleştirme, vurgu etiketlerini hizalı tutarak kaynak kitapların tipografisini kaldırmış ve bir vurgu
-etiketleyicisi yaklaşık 7\,000 vurgu işaretini düzeltmiş ya da tamamlamıştır;
+etiketleyicisi 273 vurgu işaretinin yerini değiştirmiş ve işaretsiz sözcüklere yaklaşık 6\,700 işaret eklemiştir;
 sessizlik kırpma, neredeyse tamamı sessizlik olmak üzere özgün sesin üçte birini kaldırmış; ASR tabanlı
 ayıklama, uyuşmayan veya kesik 245 ifadeyi çıkarmış; tüm konuşmacılar için ortak, cümle düzeyinde ayrık alt
 kümeler ise test kümelerini çok konuşmacılı modeller için kullanılabilir kılmıştır.
@@ -746,7 +753,7 @@ Her ifade; vurgulu metin, yazılı biçim, özgün metin, bir ASR transkripsiyon
 değeriyle birlikte sunulur.
 Derlemin test alt kümesinde, değerlendirilen klonlama modelleri arasında Ukraynaca LoRA'lı OmniVoice en
 anlaşılır ve en gürbüz, HolosTTS UTMOS'a göre en doğal model olmuş, Higgs Audio v3 ise UTMOS, CER ve
-başarısızlık oranında ikinci sırada yer almıştır; üçü de UTMOS'ta gerçek kayıtların üzerindedir. Derlemle
+başarısızlık oranında ikinci sırada yer almıştır; üçü de UTMOS'ta her konuşmacı için gerçek kayıtların üzerindedir (VoXtream3 yalnızca genel olarak). Derlemle
 eğitilmiş konuşmacıya bağımlı modeller ise UTMOS'ta kayıtların altında kalsa da seslere en yakın sonucu verir.
 Ana dili Ukraynaca olan dinleyicilerle bir dinleme testi gelecek çalışmalara bırakılmıştır.
 

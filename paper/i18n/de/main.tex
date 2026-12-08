@@ -30,7 +30,7 @@
 % placeholders the authors must fill in before submission
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 \newcommand{\uk}[1]{\textukrainian{\textit{#1}}}  % Ukrainian example
-\newcommand{\ipa}[1]{/#1/}                % IPA
+\newcommand{\ipa}[1]{[#1]}                % IPA
 
 \title{\textbf{OpenTTS-UK: Ein bereinigtes und annotiertes ukrainisches\\Text-to-Speech-Korpus mit mehreren Sprechern}}
 \author{Yehor Smoliakov\\[2pt]
@@ -55,15 +55,15 @@ Wir beschreiben eine reproduzierbare Bereinigungspipeline: regelbasierte Textnor
 Betonungszeichen ausgerichtet bleiben, das Entfernen von Stille und eine Lautheitsnormalisierung sowie das
 Herausfiltern von Text-Audio-Abweichungen mit einem Modell zur automatischen Spracherkennung (ASR).
 Das veröffentlichte Korpus umfasst 24,45 Stunden Sprache in 23\,738 Äußerungen bei 48~kHz mit Trainings-,
-Validierungs- und Test-Splits, die über die Sprecher hinweg nie einen Satz gemeinsam haben, und stellt für jede
+Validierungs- und Test-Splits, die nie einen Satz gemeinsam haben, und stellt für jede
 Äußerung den normalisierten Text, den Text mit Wortakzent, eine Schriftform mit Ziffern, den Originaltext, ein
 ASR-Transkript und dessen Zeichenfehlerrate bereit.
 Wir berichten über die akustischen, prosodischen und phonetischen Eigenschaften des Korpus, einschließlich einer
 Analyse der Phonempaar-Abdeckung, und erörtern seine Einschränkungen für TTS.
 Als Benchmark evaluieren wir sechs offene Modelle zum Stimmklonen und zwei Reihen sprecherabhängiger Modelle auf
 dem Test-Split: Die besten Klonmodelle erreichen einen vorhergesagten MOS (UTMOS) von 3,96 (HolosTTS) und eine CER von
-0,8\,\% (OmniVoice), und drei von ihnen (HolosTTS, Higgs Audio v3 und OmniVoice) liegen beim UTMOS über den echten
-Aufnahmen (3,59).
+0,8\,\% (OmniVoice), und vier von ihnen liegen beim UTMOS über den echten Aufnahmen (3,59), drei (HolosTTS,
+Higgs Audio v3 und OmniVoice) für jeden Sprecher.
 Das Korpus, der Verarbeitungscode und die Abbildungen sind frei auf Hugging Face verfügbar, Hörbeispiele der
 evaluierten Systeme unter \url{https://egorsmkv.github.io/opentts-paper/}.
 \end{abstract}
@@ -176,12 +176,13 @@ Piper-Stimme von lada \citep{piper}, ebenso Modelle, die auf anderen Daten train
 \citep{mms_tts_ukr}; er sammelt außerdem die ukrainischen Betonungsmodelle, Graphem-zu-Phonem-Konverter und
 Textnormalisierer, die in solchen Systemen verwendet werden.
 OpenTTS-UK unterscheidet sich von den genannten Korpora dadurch, dass es mehrere Sprecher beiderlei Geschlechts
-bei 48~kHz mit von Menschen geprüftem Wortakzent, einem gemeinsamen satzdisjunkten Split und
+bei 48~kHz mit Betonungszeichen, die in der Quellveröffentlichung geprüft und von einem Betonungs-Tagger ergänzt
+wurden, einem gemeinsamen satzdisjunkten Split und
 Qualitätsannotationen pro Äußerung verbindet.
 
 \begin{table}[t]
 \centering\small
-\caption{Offene ukrainische TTS-Korpora mit menschlichen Sprechern. Größenangaben laut den Autoren.}
+\caption{Offene ukrainische TTS-Korpora mit menschlichen Sprechern. Größenangaben laut den Autoren; gepr.\,+\,auto: Betonung in der Quelle geprüft und automatisch ergänzt.}
 \label{tab:related}
 \setlength\tabcolsep{3pt}
 \resizebox{\columnwidth}{!}{%
@@ -193,7 +194,7 @@ filatov\_24000 \citep{filatov24000} & 1 & 48.6k & 24k & -- \\
 Serhiy \citep{serhiy_stressed} & 1 & 47.8k & 22k & geprüft \\
 Pani Nina \citep{pani_nina} & 1 & -- & 16k & -- \\
 Expressive \citep{expressive_uk} & 1 & 5.5k & -- & -- \\
-OpenTTS-UK (diese Arbeit) & 5 & 23.7k & 48k & geprüft \\
+OpenTTS-UK (diese Arbeit) & 5 & 23.7k & 48k & gepr.\,+\,auto \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -324,9 +325,8 @@ müssen, bewahrt Äußerungen, bei denen ein einzelner Transkriptionsfehler die 
 Die zweite Regel entfernt Aufnahmen, die bereits in der ursprünglichen Veröffentlichung abgeschnitten waren (52
 Äußerungen); in diesen Fällen endet das ASR-Transkript typischerweise mitten in einem Wort.
 Die Verarbeitung hat die Erkennung nicht verschlechtert: Über alle 23\,983 Äußerungen beträgt die mittlere CER
-0,0194 davor und 0,0188 danach. Bei 12 Äußerungen fehlten erst nach der Verarbeitung Buchstaben an einem Rand; in
-den meisten davon war die Originalaufnahme bereits abgeschnitten, und diejenigen mit fünf oder mehr fehlenden
-Buchstaben werden durch die zweite Regel entfernt.
+0,0194 davor und 0,0188 danach. Bei 23 Äußerungen fehlen dem ASR-Transkript erst nach der Verarbeitung Buchstaben an einem Rand, bei 14 davon
+ein einziger Buchstabe; die eine Äußerung mit fünf fehlenden Buchstaben wird durch die zweite Regel entfernt.
 Tabelle~\ref{tab:cleaning} und Abbildung~\ref{fig:cleaning} fassen die Wirkung der Bereinigung zusammen.
 Die Liste der entfernten Äußerungen samt Grund wird mit dem Korpus veröffentlicht.
 
@@ -440,12 +440,12 @@ Linie und Beschriftung: Median; Whisker: 1,5 IQR; Ausreißer nicht dargestellt.}
 \end{figure}
 
 \paragraph{Grundfrequenz.}
-F0 wurde für jede Äußerung mit den Algorithmen DIO und StoneMask von WORLD \citep{morise2016world} extrahiert
+F0 wurde für jede Äußerung mit den Algorithmen DIO \citep{morise2009dio} und StoneMask von WORLD \citep{morise2016world} extrahiert
 (10-ms-Frames, Suchbereich 60--500~Hz).
 Abbildung~\ref{fig:f0} zeigt ihre Verteilung über stimmhafte Frames; die Mediane betragen 188~Hz (kateryna),
 289~Hz (lada), 114~Hz (mykyta), 121~Hz (oleksa) und 189~Hz (tetiana).
 Der untere Ausläufer bei kateryna, etwa bei der Hälfte ihres Medians, besteht teils aus Knarrstimme an
-Phrasenenden und teils aus Oktavfehlern; der Harvest-Algorithmus von WORLD ergab auf einer Stichprobe von
+Phrasenenden und teils aus Oktavfehlern; der Harvest-Algorithmus \citep{morise2017harvest} von WORLD ergab auf einer Stichprobe von
 Äußerungen dieselben Mediane und einen ähnlichen Ausläufer.
 
 \begin{figure}[t]
@@ -475,15 +475,18 @@ Anteil mit CER~=~0 an.}
 \section{Phonetische Abdeckung}
 \label{sec:phonetic}
 
-Phonemische Transkriptionen wurden aus dem betonten Text mit ipa-uk \citep{ipa_uk} gewonnen, einer Portierung des
+Phonetische Transkriptionen wurden aus dem betonten Text mit ipa-uk \citep{ipa_uk} gewonnen, einer Portierung des
 Aussprachemoduls des ukrainischen Wiktionary.
-Es modelliert die regressive Assimilation (z.\,B. \uk{щастя} \ipa{ʃt͡ʃɐsʲtʲɐ}), die Reduktion unbetonter Vokale,
-die Allophone von \uk{в} (\ipa{ʋ}, \ipa{w}, \ipa{ʍ}), die unsilbischen \ipa{i̯} und \ipa{u̯} sowie lange
+Es modelliert die regressive Assimilation (z.\,B. \uk{ща́стя} \ipa{ˈʃt͡ʃasʲtʲɐ}), die Reduktion unbetonter Vokale,
+die Allophone von \uk{в} (\ipa{ʋ}, \ipa{w}, \ipa{ʍ}, \ipa{u̯}), das unsilbische \ipa{i̯} sowie lange
 Konsonanten.
+Seine Symbole umfassen solche stellungsbedingten Allophone, sodass die unten gezählten 83 Typen Phone sind und
+nicht die etwa 38 Phoneme des Ukrainischen; der Einfachheit halber bleiben wir für sie beim Wort »Phonem«.
 Das Korpus enthält 797\,498 Phoneme von 83 Typen (Abbildung~\ref{fig:phonemes}).
 
-Alle Vokale und einfachen Konsonanten kommen tausendfach vor.
-Die seltensten Laute sind die Affrikaten \ipa{d͡ʒʲ} (17), \ipa{d͡zʲ} (158) und \ipa{d͡z} (259), \ipa{fʲ} (167)
+Alle Vokale und die meisten einfachen Konsonanten kommen tausendfach vor; die seltensten einfachen Konsonanten
+sind \ipa{d͡z} (259), \ipa{ɡ} (403), \ipa{d͡ʒ} (581) und \ipa{f} (616).
+Zu den selteneren Lauten gehören die palatalisierten \ipa{ɡʲ} (10), \ipa{d͡ʒʲ} (17), \ipa{d͡zʲ} (158) und \ipa{fʲ} (167)
 sowie die meisten langen Konsonanten.
 Die sieben seltensten Typen (2--4 Vorkommen) sind lange Konsonanten und ein fehlerhaftes Phonem; einige davon
 stammen aus ungewöhnlichen Schreibungen in den Quelltexten (der Tippfehler \uk{троьх} ergibt \ipa{ɔʲ}, das
@@ -619,7 +622,7 @@ Satzes verglichen. Wir geben ausschließlich automatische Metriken an:
         Abschnitt~\ref{sec:corpus} und über die Äußerungen gepoolt, sowie der Anteil der Äußerungen mit einer
         CER über 10\,\%, der misslungene Durchgänge zählt (ausgelassene, wiederholte oder verstümmelte
         Wörter);
-  \item \textbf{SIM}: Kosinusähnlichkeit der x-Vektoren von WavLM-base-plus-sv \citep{chen2022wavlm} zwischen
+  \item \textbf{SIM}: Kosinusähnlichkeit der x-Vektoren \citep{snyder2018xvectors} von WavLM-base-plus-sv \citep{chen2022wavlm} zwischen
         der Synthese und der echten Aufnahme desselben Satzes.
 \end{itemize}
 Bei SIM erreichen zwei echte Aufnahmen desselben Sprechers im Mittel 0,944 und Aufnahmen zweier verschiedener
@@ -634,24 +637,27 @@ vorhergesagte Natürlichkeit auf, mit einem UTMOS von 3,96, dicht gefolgt von Hi
 OmniVoice (3,77), VoXtream3 (3,68), FireRedTTS3 (3,49) und mova-tts (3,33), und ist zudem bei Weitem das schnellste: Es synthetisierte die 1\,198 Sätze
 in etwa drei Minuten auf einer GPU. Seine Sprecherähnlichkeit ist jedoch die niedrigste (0,933 gegenüber
 0,948--0,959), was zu einer Stimme passt, die durch einen einzigen 256-dimensionalen Vektor repräsentiert wird.
-Higgs Audio v3 ist das ausgewogenste: Es liegt bei UTMOS, CER und Fehlerrate an zweiter Stelle und bei SIM
-(0,953) an dritter und hält das Tempo der Sprecher ein (mediane Dauer 95--110\,\% der Aufnahme), ist aber mit etwa 3,5~s
+Higgs Audio v3 ist das ausgewogenste: Es liegt bei UTMOS, CER und Fehlerrate an zweiter Stelle, seine SIM
+(0,953) liegt gleichauf mit der von VoXtream3 und FireRedTTS3, und es ist das einzige Klonmodell, das das Tempo
+jedes Sprechers einhält (mediane Dauer 95--110\,\% der Aufnahme), ist aber mit etwa 3,5~s
 pro Satz nach FireRedTTS3 das zweitlangsamste.
-VoXtream3 erreicht dieselbe SIM (0,953) und hält ebenfalls das Tempo ein (98\,\% insgesamt), liegt aber beim
-UTMOS (3,68) nur an vierter Stelle und bei CER (1,65\,\%) und Fehlerrate (2,8\,\%) an fünfter, einzig vor mova-tts; es benötigte
+VoXtream3 erreicht dieselbe SIM (0,953) und insgesamt das Tempo der Sprecher (98\,\%), beschleunigt aber die
+männlichen Stimmen (90\,\% bei mykyta, 85\,\% bei oleksa); es liegt beim UTMOS (3,68) nur an vierter Stelle und bei CER (1,65\,\%) und Fehlerrate (2,8\,\%) an fünfter, einzig vor mova-tts; es benötigte
 auf einer gemeinsam genutzten GPU etwa 1~s pro Satz.
-FireRedTTS3 hat die zweithöchste SIM (0,954) und hält das Tempo ein (101\,\% insgesamt), mit der drittniedrigsten
-Fehlerrate (1,9\,\%) und der viertniedrigsten CER (1,33\,\%), liegt aber beim UTMOS (3,49) nur an fünfter
-Stelle; es benötigte auf einer gemeinsam genutzten GPU etwa 4,9~s pro Satz.
+FireRedTTS3 erreicht eine SIM von 0,954 und insgesamt 101\,\% der Dauer, verlangsamt aber kateryna (126\,\%) und
+beschleunigt oleksa (87\,\%); seine Fehlerrate (1,9\,\%) und CER (1,33\,\%) liegen im Mittelfeld, und beim UTMOS
+(3,49) liegt es an fünfter Stelle; es benötigte auf einer gemeinsam genutzten GPU etwa 4,9~s pro Satz.
 Der UTMOS von OmniVoice, HolosTTS und Higgs Audio v3 liegt für jeden Sprecher über dem der echten Aufnahmen
-(3,59), was bei synthetischer Sprache üblich ist: Sie ist sauberer und gleichmäßiger als eine menschliche
+(3,59), der von VoXtream3 insgesamt (3,68), aber nicht für lada, was bei synthetischer Sprache üblich ist: Sie ist sauberer und gleichmäßiger als eine menschliche
 Aufnahme.
 Auch die CER dieser drei Modelle liegt nahe an oder unter derjenigen der Aufnahmen: Synthetische Sprache folgt
-dem Text exakt und ist leicht zu erkennen, während die Vorleser gelegentlich davon abweichen. Die CER misst daher
-die Verständlichkeit, nicht die Treue zur Stimme.
+dem Text exakt und ist leicht zu erkennen, während die Vorleser gelegentlich davon abweichen. Eine CER unter
+derjenigen der Aufnahmen zeigt daher Verständlichkeit, nicht ein treueres Vorlesen als das menschliche.
 SIM wird gegenüber der echten Aufnahme desselben Satzes gemessen und ist daher durch den gemeinsamen Inhalt
 überhöht; Werte auf dem Niveau zweier Aufnahmen desselben Sprechers (0,944) zeigen lediglich, dass ein System den
-Sprecher beibehält, nicht aber, welches System näher liegt.
+Sprecher beibehält, nicht aber, welches System näher liegt. Unterschiede von wenigen Tausendsteln bei SIM (Higgs Audio v3,
+VoXtream3 und FireRedTTS3) und von etwa 0,1 Prozentpunkten bei CER zwischen benachbarten Systemen liegen
+innerhalb des 95-\%-Konfidenzintervalls eines gepaarten Bootstraps und begründen keine Rangfolge.
 
 lada erhält von jedem Klonmodell den niedrigsten UTMOS, wie auch unter den echten Aufnahmen (2,98); sie ist zudem
 die schnellste und am höchsten liegende Stimme (Abschnitt~\ref{sec:stats}). VoXtream3, FireRedTTS3 und mova-tts bleiben unter den Aufnahmen von lada
@@ -659,16 +665,16 @@ die schnellste und am höchsten liegende Stimme (Abschnitt~\ref{sec:stats}). VoX
 (5,4\,\%).
 kateryna, die Sprecherin mit den wenigsten Daten, leidet bei OmniVoice, Higgs Audio v3, VoXtream3 und mova-tts nicht
 darunter, HolosTTS scheitert jedoch bei 8\,\% ihrer Sätze, und FireRedTTS3 gibt ihr einen UTMOS unter dem ihrer Aufnahmen
-(3,44 gegenüber 3,66) und lässt sie langsam sprechen (mediane Dauer 126\,\% der Aufnahme). HolosTTS lässt zudem die männlichen Stimmen schneller sprechen
+(3,44 gegenüber 3,66) und lässt sie langsam sprechen (mediane Dauer 126\,\% der Aufnahme). HolosTTS lässt, wie VoXtream3, zudem die männlichen Stimmen schneller sprechen
 als die Sprecher selbst: Die mediane Dauer seiner Synthese beträgt 84\,\% (mykyta) bzw. 87\,\% (oleksa) der
 Aufnahme.
 
 Die GrainSpeech-Stimmen, die auf diesen Aufnahmen trainiert wurden, erreichen auf den Sätzen ihrer drei Sprecher
 einen UTMOS von 3,43 und eine CER von 2,01\,\%, gegenüber 3,86 und 1,25\,\% für die Aufnahmen derselben Sätze,
 obwohl sie 95\,\% dieser Sätze im Training gesehen haben und die Phone und Pausen der Aufnahmen erhalten. Ihre
-SIM (0,968) liegt nahe an der Spitze der Tabelle, wie es für Modelle zu erwarten ist, die nur auf diesem Sprecher trainiert wurden. Solche
-kleinen Modelle liegen daher in Natürlichkeit und Verständlichkeit noch deutlich unter den Aufnahmen und den
-großen Zero-Shot-Modellen.
+SIM (0,968) liegt nahe an der Spitze der Tabelle, wie es für Modelle zu erwarten ist, die nur auf diesem Sprecher trainiert wurden. Sie
+liegen daher in Natürlichkeit und Verständlichkeit deutlich unter den Aufnahmen und den besten Klonmodellen,
+etwa auf dem Niveau von mova-tts bei denselben Sprechern.
 Ukrainian TTS erreicht die höchste SIM der Tabelle (0,969) und eine CER von 1,35\,\%, nahe an den Aufnahmen
 derselben Sätze (1,30\,\%), bei einer Fehlerrate von 2,2\,\%, doch sein UTMOS (3,21 gegenüber 3,58 für die
 Aufnahmen) ist der niedrigste aller Systeme: lada erhält erneut die niedrigste Bewertung (2,83), und das Modell spricht
@@ -737,7 +743,7 @@ ukrainian-itn (MIT) und den naholos-Tagger (Apache~2.0, Code MIT).
 Wir haben OpenTTS-UK vorgestellt, ein bereinigtes ukrainisches TTS-Korpus mit fünf Sprechern und 24,45 Stunden
 bei 48~kHz.
 Die Textnormalisierung hat die Typografie der Quellbücher entfernt und dabei die Betonungsannotation ausgerichtet
-gehalten, und ein Betonungs-Tagger hat etwa 7\,000 Betonungszeichen korrigiert oder ergänzt;
+gehalten, und ein Betonungs-Tagger hat 273 Betonungszeichen verschoben und etwa 6\,700 in Wörtern ohne Betonungszeichen ergänzt;
 das Entfernen von Stille hat ein Drittel des ursprünglichen Audios entfernt, fast ausschließlich Stille; die
 ASR-basierte Filterung hat 245 nicht passende oder abgeschnittene Äußerungen entfernt; und satzdisjunkte Splits,
 die allen Sprechern gemeinsam sind, machen die Testmengen für Modelle mit mehreren Sprechern nutzbar.
@@ -745,7 +751,7 @@ Jede Äußerung wird mit betontem Text, einer Schriftform, dem Originaltext, ein
 geliefert.
 Auf dem Test-Split des Korpus ist OmniVoice mit einer ukrainischen LoRA das verständlichste und robusteste der
 evaluierten Klonmodelle, HolosTTS nach UTMOS das natürlichste, und Higgs Audio v3 liegt bei UTMOS, CER und
-Fehlerrate an zweiter Stelle; alle drei liegen beim UTMOS über den echten Aufnahmen, während die sprecherabhängigen Modelle,
+Fehlerrate an zweiter Stelle; alle drei liegen beim UTMOS für jeden Sprecher über den echten Aufnahmen (VoXtream3 nur insgesamt), während die sprecherabhängigen Modelle,
 die auf dem Korpus trainiert wurden, beim UTMOS darunter bleiben, die Stimmen aber am genauesten treffen; ein Hörtest mit Muttersprachlern steht noch aus.
 
 \section*{Danksagung}
