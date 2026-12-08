@@ -672,6 +672,55 @@ Audio v3 (um 0,02), ebenso wenig OmniVoice vor VoXtream3, FireRedTTS3 vor mova-t
 Aufnahmen; diese Reihenfolgen können also von den fünf Stimmen abhängen. Dass die CER von OmniVoice unter und
 die von mova-tts über derjenigen der Aufnahmen liegt, gilt unter beiden Verfahren.
 
+\begin{table*}[t]
+\centering
+\caption{Robustheit der Metriken auf den 1\,198 Testsätzen: CER und Fehlerrate (CER über 10\,\%) mit
+w2v-bert-v6 und mit Parakeet TDT 0.6B v3 sowie SIM gegenüber der Aufnahme desselben Satzes und gegenüber dem
+Stimm-Prompt. mova-tts verwendet für vier der fünf Sprecher eigene Presets und hat daher keine SIM gegenüber dem Prompt.}
+\label{tab:robust}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{CER (\%)} & \multicolumn{2}{c}{Fehlerrate (\%)} & \multicolumn{2}{c}{SIM} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+System & w2v-bert & Parakeet & w2v-bert & Parakeet & Satz & Prompt \\
+\midrule
+Aufnahmen       & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
+OmniVoice       & 0.82 & 0.82 & 0.6 & 0.9 & 0.959 & 0.965 \\
+HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
+Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
+VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
+FireRedTTS3     & 1.33 & 1.32 & 1.9 & 2.1 & 0.954 & 0.963 \\
+mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Weitere Qualitätsmaße auf den 1\,198 Testsätzen: drei Prädiktoren ohne Referenz (UTMOS22 und
+UTMOSv2 auf einer Skala von 1--5, Audiobox-Aesthetics-Produktionsqualität PQ und inhaltlicher Genuss CE auf
+einer Skala von 1--10), MCD zur Aufnahme desselben Satzes und FAD$_\infty$ zu allen Aufnahmen
+(EnCodec-Embeddings; zwischen zwei Hälften der Aufnahmen beträgt sie 0,1). Die 95-\%-Konfidenzintervalle
+über die Sätze betragen höchstens $\pm$0,02 für die Prädiktoren und $\pm$0,03~dB für MCD. Bestes Klonmodell
+fett.}
+\label{tab:quality}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+System & UTMOS22 & UTMOSv2 & PQ & CE & MCD (dB) $\downarrow$ & FAD$_\infty$ $\downarrow$ \\
+\midrule
+Aufnahmen       & 3.59 & 2.81 & 7.55 & 5.57 & ---  & ---  \\
+OmniVoice       & 3.77 & 2.98 & 7.67 & 5.69 & 6.83 & \textbf{4.1} \\
+HolosTTS        & \textbf{3.96} & 3.03 & 7.65 & 5.76 & \textbf{6.65} & 7.2 \\
+Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 4.4 \\
+VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
+FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
+mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \paragraph{Robustheit der Metriken.}
 Tabelle~\ref{tab:robust} wiederholt die Maße für Verständlichkeit und Ähnlichkeit mit einem zweiten ASR-Modell
 und gegenüber dem Stimm-Prompt. Parakeet TDT 0.6B v3 ordnet die sechs Klonmodelle nach der CER in derselben
@@ -727,55 +776,6 @@ ordnen wir die Systeme nicht nach dem Tonhöhenverlauf: Nach der Ausrichtung wei
 von derjenigen der Aufnahme um einen RMSE von 355--428 Cent ab (mova-tts am wenigsten), was vor allem die
 vielen Möglichkeiten widerspiegelt, einen Satz zu intonieren, und weniger Fehler.
 
-\begin{table*}[t]
-\centering
-\caption{Robustheit der Metriken auf den 1\,198 Testsätzen: CER und Fehlerrate (CER über 10\,\%) mit
-w2v-bert-v6 und mit Parakeet TDT 0.6B v3 sowie SIM gegenüber der Aufnahme desselben Satzes und gegenüber dem
-Stimm-Prompt. mova-tts verwendet für vier der fünf Sprecher eigene Presets und hat daher keine SIM gegenüber dem Prompt.}
-\label{tab:robust}
-\small
-\begin{tabular}{lrrrrrr}
-\toprule
- & \multicolumn{2}{c}{CER (\%)} & \multicolumn{2}{c}{Fehlerrate (\%)} & \multicolumn{2}{c}{SIM} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-System & w2v-bert & Parakeet & w2v-bert & Parakeet & Satz & Prompt \\
-\midrule
-Aufnahmen       & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
-OmniVoice       & 0.82 & 0.82 & 0.6 & 0.9 & 0.959 & 0.965 \\
-HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
-Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
-VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
-FireRedTTS3     & 1.33 & 1.32 & 1.9 & 2.1 & 0.954 & 0.963 \\
-mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\begin{table*}[t]
-\centering
-\caption{Weitere Qualitätsmaße auf den 1\,198 Testsätzen: drei Prädiktoren ohne Referenz (UTMOS22 und
-UTMOSv2 auf einer Skala von 1--5, Audiobox-Aesthetics-Produktionsqualität PQ und inhaltlicher Genuss CE auf
-einer Skala von 1--10), MCD zur Aufnahme desselben Satzes und FAD$_\infty$ zu allen Aufnahmen
-(EnCodec-Embeddings; zwischen zwei Hälften der Aufnahmen beträgt sie 0,1). Die 95-\%-Konfidenzintervalle
-über die Sätze betragen höchstens $\pm$0,02 für die Prädiktoren und $\pm$0,03~dB für MCD. Bestes Klonmodell
-fett.}
-\label{tab:quality}
-\small
-\begin{tabular}{lrrrrrr}
-\toprule
-System & UTMOS22 & UTMOSv2 & PQ & CE & MCD (dB) $\downarrow$ & FAD$_\infty$ $\downarrow$ \\
-\midrule
-Aufnahmen       & 3.59 & 2.81 & 7.55 & 5.57 & ---  & ---  \\
-OmniVoice       & 3.77 & 2.98 & 7.67 & 5.69 & 6.83 & \textbf{4.1} \\
-HolosTTS        & \textbf{3.96} & 3.03 & 7.65 & 5.76 & \textbf{6.65} & 7.2 \\
-Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 4.4 \\
-VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
-FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
-mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
 lada erhält von jedem Klonmodell den niedrigsten UTMOS, wie auch unter den echten Aufnahmen (2,98); sie ist zudem
 die schnellste und am höchsten liegende Stimme (Abschnitt~\ref{sec:stats}); ihre Aufnahmen wurden weder entrauscht noch komprimiert. VoXtream3, FireRedTTS3 und mova-tts bleiben unter den Aufnahmen von lada
 (2,91, 2,91 bzw. 2,52), und mova-tts scheitert am häufigsten bei oleksa (7,7\,\% der Sätze), ebenso VoXtream3
@@ -807,7 +807,6 @@ sodass die Testsätze im Training gesehen worden sein könnten. Schließlich ist
 englischen Hörtests trainiert wurde; UTMOSv2 und Audiobox Aesthetics ergeben eine ähnliche Rangfolge (Absatz
 \emph{Weitere Qualitätsmaße} oben), sind aber ebenfalls überwiegend auf anderen Sprachen trainiert, und ein
 Hörtest mit Muttersprachlern ist erforderlich, um die Rangfolge zu bestätigen.
-
 
 \section{Einschränkungen und künftige Arbeiten}
 \label{sec:limitations}

@@ -675,6 +675,54 @@ OmniVoice da VoXtream3'ün, FireRedTTS3 mova-tts'nin, VoXtream3 de gerçek kayı
 bu sıralamalar beş sese bağlı olabilir. OmniVoice'un CER'inin kayıtlarınkinin altında, mova-tts'ninkinin ise
 üstünde olması her iki şemada da geçerlidir.
 
+\begin{table*}[t]
+\centering
+\caption{1\,198 test cümlesinde ölçütlerin gürbüzlüğü: w2v-bert-v6 ve Parakeet TDT 0.6B v3 ile CER ve
+başarısızlık oranı (CER'i \%10'un üzerinde olan cümleler); aynı cümlenin kaydına ve ses istemine göre SIM.
+mova-tts, beş konuşmacının dördü için kendi ön ayarlarını kullanır; bu nedenle isteme göre SIM değeri yoktur.}
+\label{tab:robust}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{CER (\%)} & \multicolumn{2}{c}{Hatalı (\%)} & \multicolumn{2}{c}{SIM} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Sistem & w2v-bert & Parakeet & w2v-bert & Parakeet & cümle & istem \\
+\midrule
+Kayıtlar        & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
+OmniVoice       & 0.82 & 0.82 & 0.6 & 0.9 & 0.959 & 0.965 \\
+HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
+Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
+VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
+FireRedTTS3     & 1.33 & 1.32 & 1.9 & 2.1 & 0.954 & 0.963 \\
+mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{1\,198 test cümlesinde diğer kalite ölçüleri: referanssız üç tahminci (1--5 ölçeğinde UTMOS22 ve
+UTMOSv2; 1--10 ölçeğinde Audiobox Aesthetics üretim kalitesi PQ ve içerikten alınan keyif CE), aynı cümlenin
+kaydına göre MCD ve tüm kayıtlara göre FAD$_\infty$ (EnCodec gömmeleri; kayıtların iki yarısı arasında 0,1'e
+ulaşır). Cümleler üzerinden \%95 güven aralıkları tahminciler için en fazla $\pm$0,02, MCD için en fazla
+$\pm$0,03~dB'dir. En iyi klonlama modeli kalın yazılmıştır.}
+\label{tab:quality}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Sistem & UTMOS22 & UTMOSv2 & PQ & CE & MCD (dB) $\downarrow$ & FAD$_\infty$ $\downarrow$ \\
+\midrule
+Kayıtlar        & 3.59 & 2.81 & 7.55 & 5.57 & ---  & ---  \\
+OmniVoice       & 3.77 & 2.98 & 7.67 & 5.69 & 6.83 & \textbf{4.1} \\
+HolosTTS        & \textbf{3.96} & 3.03 & 7.65 & 5.76 & \textbf{6.65} & 7.2 \\
+Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 4.4 \\
+VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
+FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
+mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \paragraph{Ölçütlerin gürbüzlüğü.}
 Tablo~\ref{tab:robust}, anlaşılırlık ve benzerlik ölçümlerini ikinci bir ASR modeliyle ve ses istemine göre
 yineler. Parakeet TDT 0.6B v3, altı klonlama modelini CER'e göre w2v-bert-v6 ile aynı sırada dizer; değerleri
@@ -726,54 +774,6 @@ kaliteyle aynı şey değildir. Aynı nedenle sistemleri perde eğrisine göre s
 klonlama modelinin F0'ı kaydınkinden 355--428 sentlik bir RMSE ile sapar (en düşük mova-tts'de); bu da
 hatalardan çok, bir cümlenin tonlanabileceği pek çok farklı yolu yansıtır.
 
-\begin{table*}[t]
-\centering
-\caption{1\,198 test cümlesinde ölçütlerin gürbüzlüğü: w2v-bert-v6 ve Parakeet TDT 0.6B v3 ile CER ve
-başarısızlık oranı (CER'i \%10'un üzerinde olan cümleler); aynı cümlenin kaydına ve ses istemine göre SIM.
-mova-tts, beş konuşmacının dördü için kendi ön ayarlarını kullanır; bu nedenle isteme göre SIM değeri yoktur.}
-\label{tab:robust}
-\small
-\begin{tabular}{lrrrrrr}
-\toprule
- & \multicolumn{2}{c}{CER (\%)} & \multicolumn{2}{c}{Hatalı (\%)} & \multicolumn{2}{c}{SIM} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Sistem & w2v-bert & Parakeet & w2v-bert & Parakeet & cümle & istem \\
-\midrule
-Kayıtlar        & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
-OmniVoice       & 0.82 & 0.82 & 0.6 & 0.9 & 0.959 & 0.965 \\
-HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
-Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
-VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
-FireRedTTS3     & 1.33 & 1.32 & 1.9 & 2.1 & 0.954 & 0.963 \\
-mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\begin{table*}[t]
-\centering
-\caption{1\,198 test cümlesinde diğer kalite ölçüleri: referanssız üç tahminci (1--5 ölçeğinde UTMOS22 ve
-UTMOSv2; 1--10 ölçeğinde Audiobox Aesthetics üretim kalitesi PQ ve içerikten alınan keyif CE), aynı cümlenin
-kaydına göre MCD ve tüm kayıtlara göre FAD$_\infty$ (EnCodec gömmeleri; kayıtların iki yarısı arasında 0,1'e
-ulaşır). Cümleler üzerinden \%95 güven aralıkları tahminciler için en fazla $\pm$0,02, MCD için en fazla
-$\pm$0,03~dB'dir. En iyi klonlama modeli kalın yazılmıştır.}
-\label{tab:quality}
-\small
-\begin{tabular}{lrrrrrr}
-\toprule
-Sistem & UTMOS22 & UTMOSv2 & PQ & CE & MCD (dB) $\downarrow$ & FAD$_\infty$ $\downarrow$ \\
-\midrule
-Kayıtlar        & 3.59 & 2.81 & 7.55 & 5.57 & ---  & ---  \\
-OmniVoice       & 3.77 & 2.98 & 7.67 & 5.69 & 6.83 & \textbf{4.1} \\
-HolosTTS        & \textbf{3.96} & 3.03 & 7.65 & 5.76 & \textbf{6.65} & 7.2 \\
-Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 4.4 \\
-VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
-FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
-mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
 Tüm klonlama modellerinde en düşük UTMOS değerini lada alır; gerçek kayıtlarda da durum böyledir (2,98).
 lada aynı zamanda en hızlı ve en tiz sestir (Bölüm~\ref{sec:stats}); kayıtlarına gürültü giderme ya da
 sıkıştırma uygulanmamıştır. VoXtream3, FireRedTTS3 ve mova-tts, lada'nın
@@ -805,7 +805,6 @@ olduğundan test cümleleri eğitimde görülmüş olabilir. Son olarak UTMOS, �
 eğitilmiş bir tahmincidir; UTMOSv2 ve Audiobox Aesthetics benzer bir sıralama verir (yukarıdaki \emph{Diğer
 kalite ölçüleri} paragrafı), ancak onlar da çoğunlukla başka dillerde eğitilmiştir ve sıralamayı doğrulamak için
 ana dili Ukraynaca olan dinleyicilerle bir dinleme testi gereklidir.
-
 
 \section{Sınırlılıklar ve Gelecek Çalışmalar}
 \label{sec:limitations}

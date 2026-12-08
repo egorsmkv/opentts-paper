@@ -1,4 +1,4 @@
-"""Bootstrap confidence intervals for the six cloning systems on the 756 shared test sentences.
+"""Bootstrap confidence intervals for the six cloning systems on all 1,198 test sentences.
 
 Usage: python bootstrap.py <out dir> [<extra system> ...]
 Two resampling schemes, 10,000 replicates each, the same replicates for every system (paired):

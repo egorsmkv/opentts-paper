@@ -442,17 +442,6 @@ OmniVoice, HolosTTS, Higgs Audio v3의 UTMOS는 모든 화자에서 실제 녹�
 OmniVoice, HolosTTS, Higgs Audio v3의 CER 또한 녹음과 비슷하거나 더 낮다. 합성 음성은 텍스트를 정확히 따르고 인식하기 쉬운 반면, 낭독자는 때때로 텍스트에서 벗어나기 때문이다. 따라서 녹음보다 낮은 CER은 명료도를 보여 줄 뿐, 사람보다 더 충실한 낭독을 뜻하지는 않는다.
 SIM은 같은 문장의 실제 녹음과 비교하여 측정하므로 공유된 발화 내용 때문에 값이 부풀려진다. 같은 화자의 두 녹음 수준(0.944)의 값은 시스템이 화자를 유지한다는 것을 보여 줄 뿐, 어느 시스템이 더 가까운지를 보여 주지는 않는다. 인접한 시스템 간의 SIM 수천분의 일 수준의 차이(Higgs Audio v3, VoXtream3, FireRedTTS3)와 HolosTTS와 FireRedTTS3 사이의 CER 차이(0.11퍼센트포인트)는 대응 부트스트랩의 95\% 신뢰 구간 안에 있으므로 순위를 확정하지 못한다. UTMOS, CER, SIM에서 인접한 시스템 간의 나머지 차이는 모두 문장 재표집 기준으로 유의하다. 화자까지 재표집하면 구간이 넓어진다. 이 경우 UTMOS에서 HolosTTS는 더 이상 Higgs Audio v3를 앞서지 못하며(차이 0.02), OmniVoice도 VoXtream3를, FireRedTTS3도 mova-tts를, VoXtream3도 실제 녹음을 앞서지 못한다. 따라서 이러한 순서는 다섯 음성에 따라 달라질 수 있다. OmniVoice의 CER이 녹음보다 낮고 mova-tts의 CER이 녹음보다 높다는 결과는 두 방식 모두에서 유지된다.
 
-\paragraph{지표의 강건성}
-표~\ref{tab:robust}는 명료도와 유사도 측정을 두 번째 ASR 모델로, 그리고 참조 녹음을 기준으로 반복한 결과이다. Parakeet TDT 0.6B v3는 CER에 따라 6개 복제 모델을 w2v-bert-v6와 같은 순서로 정렬하며, 그 값은 w2v-bert-v6의 값과 최대 0.11퍼센트포인트 차이에 그친다. 따라서 순위는 ASR 모델에 의존하지 않는다. 다만 OmniVoice, Higgs Audio v3, HolosTTS 사이의 격차는 줄어들어 더 이상 유의하지 않다. Parakeet은 더 많은 녹음을 실패로 판정한다(2.8\%, w2v-bert-v6는 1.6\%). Parakeet의 실패는 짧은 문장(평균 약 다섯 단어)에 집중되며, 그중 몇 문장은 러시아어로 전사된다. 참조 녹음을 기준으로 하면, 참조 녹음으로부터 목소리를 복제하는 다섯 모델 가운데 HolosTTS(0.945)를 제외한 모델의 SIM이 0.959--0.965로, 테스트 문장의 실제 녹음 값인 0.955보다 높다. 합성 음성은 자신이 받은 참조 녹음의 녹음 조건을 그대로 따르기 때문이다. 순서는 같은 문장의 녹음을 기준으로 할 때와 비슷하며, OmniVoice가 가장 높고 HolosTTS가 가장 낮다.
-
-\paragraph{강세 입력}
-코퍼스의 강세를 입력으로 받는 복제 모델은 OmniVoice뿐이다. 이것이 OmniVoice의 낮은 CER을 설명하는지 확인하기 위해 Higgs Audio v3와 FireRedTTS3에도 문장과 참조 녹음의 전사문 모두에 대해 강세 표기 텍스트를 제공하였다. 두 모델 모두 강세 표기를 소리 내어 읽지는 않으며, UTMOS는 약간 오르지만(3.94에서 3.97로, 3.49에서 3.50으로) CER은 낮아지지 않는다. FireRedTTS3의 CER은 거의 그대로이고(1.33\%와 1.43\%, 유의하지 않음), Higgs Audio v3의 CER은 오히려 오른다(w2v-bert-v6 기준 1.02\%에서 1.47\%로, Parakeet 기준 0.99\%에서 1.81\%로, 둘 다 유의함). 이때 Higgs Audio v3는 의문문이나 감탄문 뒤의 단어처럼 문장의 끝부분을 더 자주 빠뜨리며, 이는 주로 lada와 tetiana에서 나타난다. 따라서 강세 표기는 이를 포함한 데이터로 학습한 모델에만 도움이 되며, OmniVoice의 낮은 CER은 코퍼스의 강세에서만 비롯된 것이 아니다. OmniVoice 자체는 강세에 따른 변화가 작다. 평가에는 공개된 코퍼스의 강세 표기를 사용하며, 태거 검사 이전의 강세 표기(\ref{sec:corpus}절, 테스트 문장 314개가 다름)로 실행해도 UTMOS와 SIM은 같고 CER은 0.83\%이다.
-
-\paragraph{기타 품질 지표}
-UTMOS 순위가 하나의 예측기에 의존하는지 확인하기 위해, 표~\ref{tab:quality}에는 참조가 필요 없는 다른 두 예측기인 UTMOSv2 \citep{baba2024utmosv2}와 Audiobox Aesthetics \citep{tjandra2025aesthetics}(제작 품질 PQ와 콘텐츠 만족도 CE, 1--10 척도), 그리고 실제 녹음을 기준으로 한 두 지표를 추가하였다. 하나는 동적 시간 정합 후 같은 문장의 녹음에 대한 멜 켑스트럼 왜곡(MCD) \citep{kubichek1993mcd}으로, 에너지 항을 제외하고 WORLD 스펙트럼 포락선 \citep{morise2016world}의 멜 켑스트럼 계수 24개로 계산한다. 다른 하나는 EnCodec 임베딩 \citep{defossez2023encodec}에서 모든 합성 음성과 모든 녹음 사이의 프레셰 오디오 거리 \citep{kilgour2019fad}를 무한 표본으로 외삽한 값(FAD$_\infty$) \citep{gui2024fadtk}이다.
-세 예측기는 서로 일치한다. 일곱 시스템에 걸쳐 UTMOS22의 순위 상관은 UTMOSv2와 0.93, PQ 및 CE와는 각각 0.86이다. 세 예측기 모두 HolosTTS, Higgs Audio v3, OmniVoice를 실제 녹음보다 위에 두고(두 부트스트랩 방식 모두에서 유의하다. 단, PQ에서의 HolosTTS는 문장 재표집 기준으로만 유의하다) mova-tts를 최하위에 두며, 실제 녹음 가운데서는 모두 lada에게 가장 낮은 점수를 준다. 자리가 바뀌는 것은 HolosTTS와 Higgs Audio v3뿐이다. UTMOSv2, PQ, CE에서는 Higgs Audio v3가 앞서며, 둘 사이의 차이는 문장 재표집 기준으로만 유의하다. 이 예측기들 역시 주로 다른 언어로 학습되었고 실제 녹음을 합성 음성보다 낮게 평가하므로, 이들이 일치한다고 해서 청취 평가를 대신할 수는 없다.
-실제 녹음을 기준으로 한 지표는 예측기와 부분적으로 어긋난다. MCD로는 HolosTTS가 녹음에 가장 가깝고 FireRedTTS3가 가장 멀다(여섯 복제 모델에서 UTMOS22와의 순위 상관 $-0.89$). FAD로는 OmniVoice와 Higgs Audio v3가 가장 가깝고 VoXtream3와 mova-tts가 가장 멀며, 화자 간 차이가 크다. 녹음을 절반씩 나눈 두 집합 사이의 값은 0.1이다. 외삽은 문장이 아니라 프레임 단위로 이루어지므로, FAD의 불확실성은 그 값이 시사하는 것보다 크다. 화자 종속 모델은 MCD로는 가장 가깝지만(GrainSpeech 5.83~dB, Ukrainian TTS 5.68~dB) 모든 예측기에서 가장 낮고 FAD로는 가장 멀다(39.5와 80.4). 한 문장의 한 차례 낭독에 가깝다는 것이 곧 품질을 뜻하지는 않는다. 같은 이유로 피치 곡선으로는 시스템의 순위를 매기지 않는다. 정렬 후 모든 복제 모델의 F0는 녹음의 F0에서 RMSE 355--428센트만큼 벗어나는데(mova-tts가 가장 낮음), 이는 오류라기보다 대체로 한 문장을 여러 가지 억양으로 읽을 수 있음을 반영한다.
-
 \begin{table*}[t]
 \centering
 \caption{테스트 문장 1,198개에 대한 지표의 강건성: w2v-bert-v6와 Parakeet TDT 0.6B v3로 측정한 CER과 실패율(CER이 10\%를 넘는 문장의 비율), 그리고 같은 문장의 녹음 및 참조 녹음을 기준으로 한 SIM. mova-tts는 다섯 화자 중 네 화자에 대해 자체 프리셋을 사용하므로 참조 녹음 기준 SIM이 없다.}
@@ -495,6 +484,17 @@ mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
 \end{tabular}
 \end{table*}
 
+\paragraph{지표의 강건성}
+표~\ref{tab:robust}는 명료도와 유사도 측정을 두 번째 ASR 모델로, 그리고 참조 녹음을 기준으로 반복한 결과이다. Parakeet TDT 0.6B v3는 CER에 따라 6개 복제 모델을 w2v-bert-v6와 같은 순서로 정렬하며, 그 값은 w2v-bert-v6의 값과 최대 0.11퍼센트포인트 차이에 그친다. 따라서 순위는 ASR 모델에 의존하지 않는다. 다만 OmniVoice, Higgs Audio v3, HolosTTS 사이의 격차는 줄어들어 더 이상 유의하지 않다. Parakeet은 더 많은 녹음을 실패로 판정한다(2.8\%, w2v-bert-v6는 1.6\%). Parakeet의 실패는 짧은 문장(평균 약 다섯 단어)에 집중되며, 그중 몇 문장은 러시아어로 전사된다. 참조 녹음을 기준으로 하면, 참조 녹음으로부터 목소리를 복제하는 다섯 모델 가운데 HolosTTS(0.945)를 제외한 모델의 SIM이 0.959--0.965로, 테스트 문장의 실제 녹음 값인 0.955보다 높다. 합성 음성은 자신이 받은 참조 녹음의 녹음 조건을 그대로 따르기 때문이다. 순서는 같은 문장의 녹음을 기준으로 할 때와 비슷하며, OmniVoice가 가장 높고 HolosTTS가 가장 낮다.
+
+\paragraph{강세 입력}
+코퍼스의 강세를 입력으로 받는 복제 모델은 OmniVoice뿐이다. 이것이 OmniVoice의 낮은 CER을 설명하는지 확인하기 위해 Higgs Audio v3와 FireRedTTS3에도 문장과 참조 녹음의 전사문 모두에 대해 강세 표기 텍스트를 제공하였다. 두 모델 모두 강세 표기를 소리 내어 읽지는 않으며, UTMOS는 약간 오르지만(3.94에서 3.97로, 3.49에서 3.50으로) CER은 낮아지지 않는다. FireRedTTS3의 CER은 거의 그대로이고(1.33\%와 1.43\%, 유의하지 않음), Higgs Audio v3의 CER은 오히려 오른다(w2v-bert-v6 기준 1.02\%에서 1.47\%로, Parakeet 기준 0.99\%에서 1.81\%로, 둘 다 유의함). 이때 Higgs Audio v3는 의문문이나 감탄문 뒤의 단어처럼 문장의 끝부분을 더 자주 빠뜨리며, 이는 주로 lada와 tetiana에서 나타난다. 따라서 강세 표기는 이를 포함한 데이터로 학습한 모델에만 도움이 되며, OmniVoice의 낮은 CER은 코퍼스의 강세에서만 비롯된 것이 아니다. OmniVoice 자체는 강세에 따른 변화가 작다. 평가에는 공개된 코퍼스의 강세 표기를 사용하며, 태거 검사 이전의 강세 표기(\ref{sec:corpus}절, 테스트 문장 314개가 다름)로 실행해도 UTMOS와 SIM은 같고 CER은 0.83\%이다.
+
+\paragraph{기타 품질 지표}
+UTMOS 순위가 하나의 예측기에 의존하는지 확인하기 위해, 표~\ref{tab:quality}에는 참조가 필요 없는 다른 두 예측기인 UTMOSv2 \citep{baba2024utmosv2}와 Audiobox Aesthetics \citep{tjandra2025aesthetics}(제작 품질 PQ와 콘텐츠 만족도 CE, 1--10 척도), 그리고 실제 녹음을 기준으로 한 두 지표를 추가하였다. 하나는 동적 시간 정합 후 같은 문장의 녹음에 대한 멜 켑스트럼 왜곡(MCD) \citep{kubichek1993mcd}으로, 에너지 항을 제외하고 WORLD 스펙트럼 포락선 \citep{morise2016world}의 멜 켑스트럼 계수 24개로 계산한다. 다른 하나는 EnCodec 임베딩 \citep{defossez2023encodec}에서 모든 합성 음성과 모든 녹음 사이의 프레셰 오디오 거리 \citep{kilgour2019fad}를 무한 표본으로 외삽한 값(FAD$_\infty$) \citep{gui2024fadtk}이다.
+세 예측기는 서로 일치한다. 일곱 시스템에 걸쳐 UTMOS22의 순위 상관은 UTMOSv2와 0.93, PQ 및 CE와는 각각 0.86이다. 세 예측기 모두 HolosTTS, Higgs Audio v3, OmniVoice를 실제 녹음보다 위에 두고(두 부트스트랩 방식 모두에서 유의하다. 단, PQ에서의 HolosTTS는 문장 재표집 기준으로만 유의하다) mova-tts를 최하위에 두며, 실제 녹음 가운데서는 모두 lada에게 가장 낮은 점수를 준다. 자리가 바뀌는 것은 HolosTTS와 Higgs Audio v3뿐이다. UTMOSv2, PQ, CE에서는 Higgs Audio v3가 앞서며, 둘 사이의 차이는 문장 재표집 기준으로만 유의하다. 이 예측기들 역시 주로 다른 언어로 학습되었고 실제 녹음을 합성 음성보다 낮게 평가하므로, 이들이 일치한다고 해서 청취 평가를 대신할 수는 없다.
+실제 녹음을 기준으로 한 지표는 예측기와 부분적으로 어긋난다. MCD로는 HolosTTS가 녹음에 가장 가깝고 FireRedTTS3가 가장 멀다(여섯 복제 모델에서 UTMOS22와의 순위 상관 $-0.89$). FAD로는 OmniVoice와 Higgs Audio v3가 가장 가깝고 VoXtream3와 mova-tts가 가장 멀며, 화자 간 차이가 크다. 녹음을 절반씩 나눈 두 집합 사이의 값은 0.1이다. 외삽은 문장이 아니라 프레임 단위로 이루어지므로, FAD의 불확실성은 그 값이 시사하는 것보다 크다. 화자 종속 모델은 MCD로는 가장 가깝지만(GrainSpeech 5.83~dB, Ukrainian TTS 5.68~dB) 모든 예측기에서 가장 낮고 FAD로는 가장 멀다(39.5와 80.4). 한 문장의 한 차례 낭독에 가깝다는 것이 곧 품질을 뜻하지는 않는다. 같은 이유로 피치 곡선으로는 시스템의 순위를 매기지 않는다. 정렬 후 모든 복제 모델의 F0는 녹음의 F0에서 RMSE 355--428센트만큼 벗어나는데(mova-tts가 가장 낮음), 이는 오류라기보다 대체로 한 문장을 여러 가지 억양으로 읽을 수 있음을 반영한다.
+
 lada는 실제 녹음에서와 마찬가지로(2.98) 모든 복제 모델에서 가장 낮은 UTMOS를 받는다. lada의 음성은 가장 빠르고 음높이가 가장 높은 음성이기도 하다(\ref{sec:stats}절). lada의 녹음에는 잡음 제거나 압축을 적용하지 않았다. VoXtream3, FireRedTTS3, mova-tts는 lada의 녹음보다 낮은 값(각각 2.91, 2.91, 2.52)에 머물며, mova-tts는 oleksa에서 가장 자주 실패하는데(문장의 7.7\%), VoXtream3도 마찬가지이다(5.4\%).
 데이터가 가장 적은 화자인 kateryna는 OmniVoice, Higgs Audio v3, VoXtream3, mova-tts에서는 문제없이 합성된다. 그러나 HolosTTS는 kateryna 문장의 8\%에서 실패하고, FireRedTTS3는 kateryna에게 본인의 녹음보다 낮은 UTMOS(3.44, 녹음은 3.66)를 주며 kateryna를 느리게 말하게 한다(발화 길이 중앙값이 녹음의 126\%). 또한 HolosTTS도 VoXtream3처럼 남성 음성이 실제 화자 본인보다 빠르게 말하게 한다. 합성 음성의 발화 길이 중앙값은 녹음의 84\%(mykyta)와 87\%(oleksa)이다.
 
@@ -503,7 +503,6 @@ Ukrainian TTS는 표에서 가장 높은 SIM(0.969)을 기록하고, CER은 1.35
 
 복제 모델의 비교에는 세 가지 유의점이 있다. 첫째, 시스템마다 입력 텍스트가 다르다. OmniVoice는 코퍼스의 강세를, HolosTTS는 사전 기반 모델의 강세를, VoXtream3는 espeak-ng의 강세를 받고, mova-tts, Higgs Audio v3, FireRedTTS3는 강세를 스스로 예측한다. 이 중 두 모델에 코퍼스의 강세를 제공해도 CER은 낮아지지 않으므로(앞의 ‘강세 입력’ 문단), CER 차이가 강세 입력만의 문제는 아니다.
 둘째, 학습 데이터를 상세히 밝힌 모델 카드가 없고 본 코퍼스의 음성은 공개되어 있으므로, 테스트 문장이 학습 중에 노출되었을 수 있다. 마지막으로, UTMOS는 영어 청취 평가로 학습된 예측기이다. UTMOSv2와 Audiobox Aesthetics도 비슷한 순위를 보이지만(앞의 ‘기타 품질 지표’ 문단), 이들 역시 주로 다른 언어로 학습되었으므로 순위를 확정하려면 원어민 화자를 대상으로 한 청취 평가가 필요하다.
-
 
 \section{한계와 향후 연구}
 \label{sec:limitations}
