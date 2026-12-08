@@ -336,7 +336,7 @@ antes y de 0,0188 después. En 23~enunciados la transcripción automática omite
 procesamiento, en 14 de ellos una sola letra; el único enunciado al que le faltan cinco letras se elimina con
 la segunda regla.
 La tabla~\ref{tab:cleaning} y la figura~\ref{fig:cleaning} resumen el efecto de la depuración.
-La lista de enunciados eliminados, con el motivo, se publica junto con el corpus.
+La lista de enunciados eliminados, con el motivo de cada uno, se publica junto con el corpus.
 
 \begin{table}[t]
 \centering\small
@@ -611,7 +611,7 @@ EfficientSpeech \citep{atienza2023efficientspeech} y ajustado a partir de un mod
 \citep{serhiy_stressed}, con un vocodificador HiFi-GAN \citep{kong2020hifigan} ajustado al locutor, a
 22,05~kHz. Los modelos leen fonos con acento; como no se ha publicado ningún módulo de preprocesamiento, tomamos
 los fonos de sus datos de entrenamiento \citep{opentts_stressed}, que se obtuvieron mediante alineamiento
-forzado de las grabaciones e incluyen las pausas presentes en ellas. Así pues, el modelo recibe los fonos y
+forzado de las grabaciones e incluyen las pausas presentes en ellas. Así pues, los modelos reciben los fonos y
 las posiciones de pausa reales (oráculo). El 95\,\% de nuestros enunciados de prueba está en la partición de
 entrenamiento de estas voces; 3 de los 756~enunciados de prueba de los tres locutores no figuran en sus datos y
 se omiten.
@@ -665,9 +665,9 @@ FireRedTTS3 alcanza una SIM de 0,954 y el 101\,\% de la duración en conjunto, p
 (126\,\%) y acelera a oleksa (87\,\%); su tasa de fallos (1,9\,\%) y su CER (1,33\,\%) quedan en la zona media,
 y es quinto en UTMOS (3,49); necesitó
 alrededor de 4,9~s por oración en una GPU compartida.
-El UTMOS de OmniVoice, HolosTTS y Higgs Audio v3 supera al de las grabaciones reales (3,59) para todos los
-locutores, y el de VoXtream3 lo supera en conjunto (3,68), pero no para lada, algo habitual en el habla sintética, que es más limpia y uniforme que una grabación humana.
-El CER de estos tres modelos también es cercano o inferior al de las grabaciones: el habla sintética sigue el
+El UTMOS de OmniVoice, HolosTTS y Higgs Audio v3 supera al de las grabaciones reales para todos los
+locutores (3,59 en conjunto), y el de VoXtream3 lo supera en conjunto (3,68), pero no para lada. Estas puntuaciones son habituales en el habla sintética, que es más limpia y uniforme que una grabación humana.
+El CER de OmniVoice, HolosTTS y Higgs Audio v3 también es cercano o inferior al de las grabaciones: el habla sintética sigue el
 texto con exactitud y es fácil de reconocer, mientras que los lectores se apartan de él en ocasiones. Por
 tanto, un CER inferior al de las grabaciones indica inteligibilidad, no una lectura más fiel que la humana.
 La SIM se mide frente a la grabación real de la misma oración y, por ello, queda inflada por el contenido
@@ -680,7 +680,7 @@ lada obtiene el UTMOS más bajo con todos los modelos de clonación, como ocurre
 reales (2,98); su voz es además la más rápida y la más aguda (sección~\ref{sec:stats}). VoXtream3, FireRedTTS3 y
 mova-tts se quedan por debajo de las grabaciones de lada (2,91; 2,91 y 2,52), y mova-tts falla con más frecuencia en
 oleksa (7,7\,\% de las oraciones), al igual que VoXtream3 (5,4\,\%).
-kateryna, la locutora con menos datos, no se ve perjudicada por ello con OmniVoice, Higgs Audio v3, VoXtream3 y
+kateryna, la locutora con menos datos, se sintetiza sin problemas con OmniVoice, Higgs Audio v3, VoXtream3 y
 mova-tts, pero HolosTTS falla en el 8\,\% de las oraciones de kateryna, y FireRedTTS3 le da un UTMOS inferior al de sus
 grabaciones (3,44 frente a 3,66) y la hace hablar despacio (duración mediana del 126\,\% respecto a la
 grabación). HolosTTS, como VoXtream3, también hace hablar a las voces masculinas más rápido que los propios locutores: la
@@ -691,10 +691,10 @@ las oraciones de sus tres locutores, frente a 3,86 y 1,25\,\% de las grabaciones
 a haber visto el 95\,\% de estas oraciones durante el entrenamiento y a recibir los fonos y las pausas de las
 grabaciones. Su SIM (0,968) está cerca de la más alta de la tabla, como cabe esperar de modelos entrenados
 cada uno con un único locutor. Así pues, estas voces quedan claramente por debajo de las grabaciones
-y de los mejores modelos de clonación en naturalidad e inteligibilidad, aproximadamente al nivel de mova-tts en
-los mismos locutores.
+y de los mejores modelos de clonación en naturalidad e inteligibilidad, y por debajo de mova-tts en UTMOS en
+las mismas oraciones (3,43 frente a 3,63), aunque con un CER y una tasa de fallos algo menores.
 Ukrainian TTS alcanza la SIM más alta de la tabla (0,969) y un CER del 1,35\,\%, próximo al de las grabaciones
-de las mismas oraciones (1,30\,\%), con una tasa de fallos del 2,2\,\%, pero su UTMOS (3,21, frente a 3,58 de
+de las mismas oraciones (1,30\,\%), con una tasa de fallos del 2,2\,\%, pero su UTMOS (3,21 frente a 3,58 de
 las grabaciones) es el más bajo de todos los sistemas: lada vuelve a obtener la puntuación más baja (2,83), y
 el modelo habla más rápido que los locutores (duración mediana del 90\,\% respecto a la grabación).
 
@@ -724,12 +724,12 @@ Como máximo 10,6~s y 18~palabras; las entradas más largas deben dividirse en o
 \paragraph{Dominio y ortografía.}
 El corpus consiste en ficción leída con abundante diálogo; los textos periodísticos, técnicos y
 conversacionales quedan fuera del dominio.
-Algunos libros conservan la ortografía antigua o galitziana (\uk{се}, \uk{иншими}, \uk{ґімназія}), y quedan
+Algunos libros conservan la ortografía antigua o galitziana (del oeste de Ucrania) (\uk{се}, \uk{иншими}, \uk{ґімназія}), y quedan
 algunas erratas.
 
 \paragraph{Locutores con pocos datos.}
-kateryna (1,9~h) y oleksa (3,9~h) cubren menos pares de fonemas y conviene entrenarlos junto con los demás
-locutores.
+kateryna (1,9~h) y oleksa (3,9~h) cubren menos pares de fonemas; conviene usar sus grabaciones junto con las de los
+demás locutores.
 
 \paragraph{Comprobaciones automáticas.}
 Las discrepancias se detectaron con un modelo de ASR; pueden quedar errores compartidos por el modelo y el
@@ -764,7 +764,7 @@ Hemos presentado OpenTTS-UK, un corpus depurado de TTS en ucraniano con cinco lo
 La normalización del texto eliminó la tipografía de los libros de partida manteniendo alineada la anotación del
 acento, y un etiquetador de acento desplazó 273~marcas de acento y añadió unas 6700 a palabras sin marcar;
 el recorte de silencios eliminó un tercio del audio original, casi todo silencio; el filtrado basado en ASR
-eliminó 245~enunciados discrepantes o truncados; y las particiones disjuntas a nivel de oración y comunes a
+eliminó 243~enunciados discrepantes o truncados; y las particiones disjuntas a nivel de oración y comunes a
 todos los locutores hacen que los conjuntos de prueba sirvan para modelos multilocutor.
 Cada enunciado va acompañado del texto acentuado, una forma escrita, el texto original, una transcripción
 automática y su CER.

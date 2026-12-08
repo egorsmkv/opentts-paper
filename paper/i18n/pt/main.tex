@@ -587,7 +587,7 @@ que o código de referência executa com \emph{autocast} em bf16, são carregado
 partilhada.
 
 Os seis modelos clonam a voz a partir de uma única gravação de referência, fornecida com a respetiva
-transcrição a todos exceto ao HolosTTS e ao VoXtream3, que precisam apenas do áudio. Para lada, mykyta, oleksa e
+transcrição a todos, exceto ao HolosTTS e ao VoXtream3, que precisam apenas do áudio. Para lada, mykyta, oleksa e
 tetiana usamos as gravações de referência das predefinições incluídas no mova-tts, que provêm das partições de
 treino e de validação do corpus; para kateryna, que não tem predefinição, o primeiro enunciado de treino de 4 a
 8~s com CER de~0. Todos os sistemas recebem a mesma referência por locutor. Cada frase de teste é sintetizada
@@ -604,7 +604,7 @@ modelo acústico GrainSpeech de 267\,000~parâmetros \citep{liang2026grainspeech
 um vocoder HiFi-GAN \citep{kong2020hifigan} ajustado ao locutor, a 22,05~kHz. Os modelos leem fones com acento;
 como não foi publicado nenhum módulo de pré-processamento, tomamos os fones dos seus dados de treino
 \citep{opentts_stressed}, que foram obtidos por alinhamento forçado das gravações e incluem as pausas aí
-encontradas. O modelo recebe, assim, os fones e as posições das pausas reais (oráculo). 95\,\% dos nossos
+encontradas. Os modelos recebem, assim, os fones e as posições das pausas reais (oráculo). 95\,\% dos nossos
 enunciados de teste estão na partição de treino destas vozes; 3 dos 756~enunciados de teste dos três locutores
 não constam dos seus dados e são omitidos.
 Estes modelos pequenos funcionam sem ligação à rede em dispositivos de baixo consumo: o TalkToMe
@@ -621,7 +621,7 @@ com um fator de tempo real de cerca de 0,6. Abrange os 1098~enunciados de teste 
 \subsection{Avaliação}
 Cada modelo de clonagem sintetiza os 1198~enunciados de teste. Os modelos dependentes do locutor cobrem apenas os
 seus próprios locutores: as vozes GrainSpeech sintetizam os 753~enunciados de teste disponíveis dos seus três
-locutores, e o Ukrainian TTS os 1098~enunciados de teste dos seus quatro locutores. Cada síntese é comparada com a
+locutores, e o Ukrainian TTS, os 1098~enunciados de teste dos seus quatro locutores. Cada síntese é comparada com a
 gravação real da mesma frase. Apresentamos apenas métricas automáticas:
 \begin{itemize}\setlength\itemsep{0pt}
   \item \textbf{UTMOS}: naturalidade prevista numa escala de 1 a~5, segundo o \emph{strong learner} do UTMOS22
@@ -655,9 +655,9 @@ O FireRedTTS3 atinge uma SIM de 0,954 e 101\,\% da duração no conjunto, mas to
 e oleksa mais rápida (87\,\%); a sua taxa de falhas (1,9\,\%) e o seu CER (1,33\,\%) ficam a meio do grupo, e fica
 em quinto lugar em UTMOS (3,49);
 precisou de cerca de 4,9~s por frase numa GPU partilhada.
-O UTMOS do OmniVoice, do HolosTTS e do Higgs Audio v3 está acima do das gravações reais (3,59) para todos os
-locutores, e o do VoXtream3 no conjunto (3,68), mas não para lada, o que é comum na fala sintética: é mais limpa e uniforme do que uma gravação humana.
-O CER destes três modelos é também próximo do das gravações ou inferior a este: a fala sintética segue o texto com
+O UTMOS do OmniVoice, do HolosTTS e do Higgs Audio v3 está acima do das gravações reais (3,59 no conjunto) para todos os
+locutores, e o do VoXtream3 no conjunto (3,68), mas não para lada. Estas pontuações são comuns na fala sintética: é mais limpa e uniforme do que uma gravação humana.
+O CER do OmniVoice, do HolosTTS e do Higgs Audio v3 é também próximo do das gravações ou inferior a este: a fala sintética segue o texto com
 exatidão e é fácil de reconhecer, ao passo que os leitores ocasionalmente se afastam dele. Um CER inferior ao das
 gravações indica, portanto, inteligibilidade, e não uma leitura mais fiel do que a humana.
 A SIM é medida face à gravação real da mesma frase e é, por isso, inflacionada pelo conteúdo partilhado; valores
@@ -670,8 +670,8 @@ lada obtém o UTMOS mais baixo com todos os modelos de clonagem, tal como entre 
 voz é também a mais rápida e a mais aguda (secção~\ref{sec:stats}). O VoXtream3, o FireRedTTS3 e o mova-tts ficam
 abaixo das gravações de lada (2,91; 2,91 e 2,52), e o mova-tts falha com mais frequência em oleksa (7,7\,\% das
 frases), tal como o VoXtream3 (5,4\,\%).
-kateryna, a locutora com menos dados, não é prejudicada por isso com o OmniVoice, o Higgs Audio v3, o VoXtream3
-e o mova-tts, mas o HolosTTS falha em 8\,\% das frases de kateryna, e o FireRedTTS3 dá-lhe um UTMOS inferior ao das
+kateryna, a locutora com menos dados, é sintetizada sem problemas pelo OmniVoice, pelo Higgs Audio v3, pelo VoXtream3
+e pelo mova-tts, mas o HolosTTS falha em 8\,\% das frases de kateryna, e o FireRedTTS3 dá-lhe um UTMOS inferior ao das
 gravações dela (3,44 contra 3,66) e fá-la falar devagar (duração mediana de 126\,\% da gravação). O HolosTTS,
 tal como o VoXtream3, também faz as vozes masculinas falarem mais depressa do que os locutores: a duração mediana da sua síntese é de
 84\,\% (mykyta) e 87\,\% (oleksa) da gravação.
@@ -679,9 +679,9 @@ tal como o VoXtream3, também faz as vozes masculinas falarem mais depressa do q
 As vozes GrainSpeech, treinadas com estas gravações, atingem um UTMOS de 3,43 e um CER de 2,01\,\% nas frases
 dos seus três locutores, contra 3,86 e 1,25\,\% das gravações das mesmas frases, embora tenham visto 95\,\%
 destas frases no treino e recebam os fones e as pausas das gravações. A sua SIM (0,968) está perto do topo da
-tabela, como é de esperar de modelos treinados apenas com esse locutor. Ficam, portanto,
-claramente abaixo das gravações e dos melhores modelos de clonagem em naturalidade e inteligibilidade, mais ou
-menos ao nível do mova-tts nos mesmos locutores.
+tabela, como é de esperar de modelos treinados, cada um, com um único locutor. Ficam, portanto,
+claramente abaixo das gravações e dos melhores modelos de clonagem em naturalidade e inteligibilidade, e abaixo do
+mova-tts em UTMOS nas mesmas frases (3,43 contra 3,63), embora com um CER e uma taxa de falhas ligeiramente inferiores.
 O Ukrainian TTS atinge a SIM mais alta da tabela (0,969) e um CER de 1,35\,\%, próximo do das gravações das
 mesmas frases (1,30\,\%), com uma taxa de falhas de 2,2\,\%, mas o seu UTMOS (3,21, contra 3,58 das gravações) é
 o mais baixo de todos os sistemas: lada volta a obter a pontuação mais baixa (2,83), e o modelo fala mais
@@ -712,12 +712,12 @@ No máximo 10,6~s e 18~palavras; entradas mais longas devem ser divididas em fra
 
 \paragraph{Domínio e ortografia.}
 O corpus é composto por ficção lida em voz alta, com muito diálogo; textos noticiosos, técnicos e conversacionais estão fora do domínio.
-Alguns livros mantêm a ortografia antiga ou galiciana (\uk{се}, \uk{иншими}, \uk{ґімназія}), e restam algumas
+Alguns livros mantêm a ortografia antiga ou galiciana (do oeste da Ucrânia) (\uk{се}, \uk{иншими}, \uk{ґімназія}), e restam algumas
 gralhas.
 
 \paragraph{Locutores com poucos dados.}
-kateryna (1,9~h) e oleksa (3,9~h) cobrem menos pares de fonemas, pelo que é preferível treiná-los juntamente
-com os restantes locutores.
+kateryna (1,9~h) e oleksa (3,9~h) cobrem menos pares de fonemas, pelo que é preferível usar as suas gravações
+juntamente com as dos restantes locutores.
 
 \paragraph{Verificações automáticas.}
 As discrepâncias foram detetadas com um modelo de ASR; podem permanecer erros partilhados pelo modelo e pelo
@@ -750,7 +750,7 @@ Apresentámos o OpenTTS-UK, um corpus de TTS ucraniano limpo, com cinco locutore
 A normalização do texto removeu a tipografia dos livros de origem, mantendo alinhada a anotação do acento, e um
 etiquetador de acento deslocou 273~marcas de acento e acrescentou cerca de 6700 em palavras sem marca;
 o corte de silêncios removeu um terço do áudio original, quase todo silêncio; a filtragem baseada em ASR
-removeu 245~enunciados discrepantes ou cortados; e as partições disjuntas ao nível da frase e comuns a todos os
+removeu 243~enunciados discrepantes ou cortados; e as partições disjuntas ao nível da frase e comuns a todos os
 locutores tornam os conjuntos de teste utilizáveis para modelos multilocutor.
 Cada enunciado é acompanhado do texto acentuado, de uma forma escrita, do texto original, de uma transcrição
 automática e do respetivo CER.

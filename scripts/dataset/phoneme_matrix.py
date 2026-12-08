@@ -135,6 +135,12 @@ def main():
     cb = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02)
     cb.set_label(_('count (log scale)'), color=ink2, fontsize=lab_fs)
     cb.ax.tick_params(labelsize=6 if paper else 9)
+    if lang == 'he':  # Noto Sans Hebrew has no digits and mathtext does not fall back
+        import math
+        from matplotlib.ticker import FuncFormatter
+        sup = str.maketrans('0123456789-', '⁰¹²³⁴⁵⁶⁷⁸⁹⁻')
+        cb.ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: '10' + str(round(math.log10(v))).translate(sup)
+                                                      if v > 0 and abs(math.log10(v) - round(math.log10(v))) < 1e-9 else ''))
     if paper:
         fig.savefig(out, bbox_inches='tight', facecolor='white')
         print('saved', out)

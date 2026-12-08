@@ -57,7 +57,7 @@ l'alignement des marques d'accent, la suppression des silences et la normalisati
 filtrage des discordances entre texte et audio au moyen d'un modèle de reconnaissance automatique de la parole
 (RAP).
 Le corpus publié contient 24,45~heures de parole en 23\,738~énoncés à 48~kHz, avec des partitions
-d'entraînement, de validation et de test qui ne partagent jamais une phrase, et fournit
+d'entraînement, de validation et de test qui ne partagent aucune phrase, et fournit
 pour chaque énoncé le texte normalisé, le texte avec l'accent lexical, une forme écrite avec chiffres, le texte
 d'origine, une transcription automatique et son taux d'erreur sur les caractères.
 Nous décrivons les propriétés acoustiques, prosodiques et phonétiques du corpus, y compris une analyse de la
@@ -99,7 +99,7 @@ Cette collection n'était toutefois pas prête à servir de corpus d'entraîneme
 Cet article décrit OpenTTS-UK, la version nettoyée et annotée de cette collection. Nos contributions sont les
 suivantes :
 \begin{enumerate}\setlength\itemsep{0pt}
-  \item un corpus de TTS ukrainien de 24,45~heures et cinq locuteurs à 48~kHz, avec des partitions
+  \item un corpus de TTS ukrainien de 24,45~heures à cinq locuteurs et à 48~kHz, avec des partitions
         d'entraînement, de validation et de test disjointes au niveau des phrases et communes à tous les
         locuteurs ;
   \item une chaîne de nettoyage reproductible (normalisation du texte, suppression des silences,
@@ -269,7 +269,7 @@ règle n'ajoute ni ne supprime de lettre.
         9,6\,\% des mots polysyllabiques restent sans marque.
   \item \textbf{Vérification de l'accent} : les marques sont ensuite vérifiées avec l'étiqueteur naholos
         \citep{naholos}, un encodeur ByT5 qui attribue un score à chaque voyelle d'une phrase ; une fonction
-        softmax sur les voyelles d'un mot donne la probabilité de chaque position de l'accent. Il concorde
+        softmax sur les voyelles d'un mot donne la probabilité de chaque position de l'accent. L'étiqueteur concorde
         avec 98,0\,\% des marques. Seules les modifications quasi certaines sont appliquées (probabilité
         d'au moins 0,99) : 273~marques sont déplacées lorsque le dictionnaire ukrainian-word-stress n'admet
         lui aussi que l'accent proposé par l'étiqueteur (\uk{засто́гнав} $\rightarrow$ \uk{застогна́в}), et
@@ -338,7 +338,7 @@ Le traitement n'a pas dégradé la reconnaissance : sur l'ensemble des 23\,983~�
 à une extrémité qu'après traitement, dont une seule lettre dans 14 d'entre eux ; l'unique énoncé auquel il
 manque cinq lettres est éliminé par la seconde règle.
 Le tableau~\ref{tab:cleaning} et la figure~\ref{fig:cleaning} résument l'effet du nettoyage.
-La liste des énoncés supprimés, avec le motif de suppression, est publiée avec le corpus.
+La liste des énoncés supprimés, avec le motif de chaque suppression, est publiée avec le corpus.
 
 \begin{table}[t]
 \centering\small
@@ -615,7 +615,7 @@ d'EfficientSpeech \citep{atienza2023efficientspeech}, affiné à partir d'un mod
 \citep{serhiy_stressed}, avec un vocodeur HiFi-GAN \citep{kong2020hifigan} affiné sur le locuteur, à
 22,05~kHz. Les modèles lisent des phones avec accent ; aucun module de prétraitement n'étant publié, nous
 prenons les phones dans leurs données d'entraînement \citep{opentts_stressed}, qui ont été obtenus par
-alignement forcé des enregistrements et incluent les pauses qui s'y trouvent. Le modèle reçoit ainsi des phones
+alignement forcé des enregistrements et incluent les pauses qui s'y trouvent. Les modèles reçoivent ainsi des phones
 et des positions de pauses oracles. 95\,\% de nos énoncés de test figurent dans la partition d'entraînement de
 ces voix ; 3 des 756~énoncés de test des trois locuteurs sont absents de leurs données et sont ignorés.
 Ces petits modèles fonctionnent hors ligne sur des appareils à faible consommation : TalkToMe \citep{talktome},
@@ -666,10 +666,10 @@ nécessité environ 1~s par phrase sur un GPU partagé.
 FireRedTTS3 atteint une SIM de 0,954 et 101\,\% de la durée au total, mais ralentit kateryna (126\,\%) et
 accélère oleksa (87\,\%) ; son taux d'échec (1,9\,\%) et son CER (1,33\,\%) se situent au milieu du peloton, et il
 est cinquième en UTMOS (3,49) ; il a nécessité environ 4,9~s par phrase sur un GPU partagé.
-L'UTMOS d'OmniVoice, de HolosTTS et de Higgs Audio v3 est supérieur à celui des enregistrements réels (3,59)
-pour chaque locuteur, et celui de VoXtream3 l'est au total (3,68) mais pas pour lada, ce qui est courant pour la parole de synthèse, plus propre et plus uniforme qu'un
+L'UTMOS d'OmniVoice, de HolosTTS et de Higgs Audio v3 est supérieur à celui des enregistrements réels (3,59 au total)
+pour chaque locuteur, et celui de VoXtream3 l'est au total (3,68) mais pas pour lada. De tels scores sont courants pour la parole de synthèse, plus propre et plus uniforme qu'un
 enregistrement humain.
-Le CER de ces trois modèles est également proche de celui des enregistrements, voire inférieur : la parole de
+Le CER d'OmniVoice, de HolosTTS et de Higgs Audio v3 est également proche de celui des enregistrements, voire inférieur : la parole de
 synthèse suit exactement le texte et se reconnaît facilement, tandis que les lecteurs s'en écartent
 occasionnellement. Un CER inférieur à celui des enregistrements traduit donc
 l'intelligibilité, et non une lecture plus fidèle que celle de l'humain.
@@ -683,7 +683,7 @@ lada obtient l'UTMOS le plus bas avec chaque modèle de clonage, comme parmi les
 sa voix est aussi la plus rapide et la plus aiguë (section~\ref{sec:stats}). VoXtream3, FireRedTTS3 et mova-tts restent en dessous de ses
 enregistrements (2,91, 2,91 et 2,52), et mova-tts échoue le plus souvent sur oleksa (7,7\,\% des phrases), de même
 que VoXtream3 (5,4\,\%).
-kateryna, la locutrice la moins représentée, ne pâtit pas de ce faible volume avec OmniVoice, Higgs Audio v3,
+kateryna, la locutrice la moins représentée, est synthétisée sans problème par OmniVoice, Higgs Audio v3,
 VoXtream3 et mova-tts, mais HolosTTS échoue sur 8\,\% des phrases de kateryna, et FireRedTTS3 lui donne un UTMOS inférieur à ses propres
 enregistrements (3,44 contre 3,66) et la fait parler lentement (durée médiane de 126\,\% de celle de
 l'enregistrement). HolosTTS, comme VoXtream3, fait également parler les voix masculines
@@ -695,8 +695,8 @@ les phrases de leurs trois locuteurs, contre 3,86 et 1,25\,\% pour les enregistr
 qu'elles aient vu 95\,\% de ces phrases à l'entraînement et qu'elles reçoivent les phones et les pauses des
 enregistrements. Leur SIM (0,968) est proche du sommet du tableau, comme on peut s'y attendre de modèles
 entraînés chacun sur un seul locuteur. Ces voix restent donc nettement en deçà des enregistrements et des meilleurs
-modèles de clonage en matière de naturel et d'intelligibilité, à peu près au niveau de mova-tts sur les mêmes
-locuteurs.
+modèles de clonage en matière de naturel et d'intelligibilité, et en deçà de mova-tts en UTMOS sur les mêmes
+phrases (3,43 contre 3,63), avec toutefois un CER et un taux d'échec légèrement inférieurs.
 Ukrainian TTS atteint la SIM la plus élevée du tableau (0,969) et un CER de 1,35\,\%, proche de celui des
 enregistrements des mêmes phrases (1,30\,\%), avec un taux d'échec de 2,2\,\%, mais son UTMOS (3,21, contre 3,58
 pour les enregistrements) est le plus bas de tous les systèmes : lada obtient de nouveau le score le plus bas
@@ -728,12 +728,12 @@ Au plus 10,6~s et 18~mots ; les entrées plus longues doivent être découpées 
 \paragraph{Domaine et orthographe.}
 Le corpus est constitué de fiction lue, riche en dialogues ; les textes journalistiques, techniques et
 conversationnels sont hors domaine.
-Certains livres conservent une orthographe ancienne ou galicienne (\uk{се}, \uk{иншими}, \uk{ґімназія}) et
+Certains livres conservent une orthographe ancienne ou galicienne (de l'ouest de l'Ukraine) (\uk{се}, \uk{иншими}, \uk{ґімназія}) et
 quelques coquilles subsistent.
 
 \paragraph{Locuteurs peu représentés.}
-kateryna (1,9~h) et oleksa (3,9~h) couvrent moins de paires de phonèmes et gagnent à être entraînés
-conjointement avec les autres locuteurs.
+kateryna (1,9~h) et oleksa (3,9~h) couvrent moins de paires de phonèmes ; leurs enregistrements gagnent à être
+utilisés conjointement avec ceux des autres locuteurs.
 
 \paragraph{Contrôles automatiques.}
 Les discordances ont été détectées au moyen d'un modèle de RAP ; des erreurs partagées par le modèle et le
@@ -771,7 +771,7 @@ La normalisation du texte a éliminé la typographie des livres sources tout en 
 l'annotation de l'accent, et un étiqueteur d'accentuation a déplacé 273~marques d'accent et en a ajouté
 environ 6\,700 à des mots non marqués ;
 la suppression des silences a retiré un tiers de l'audio d'origine, presque entièrement du silence ; le
-filtrage fondé sur la RAP a éliminé 245~énoncés discordants ou tronqués ; et des partitions disjointes au
+filtrage fondé sur la RAP a éliminé 243~énoncés discordants ou tronqués ; et des partitions disjointes au
 niveau des phrases et communes à tous les locuteurs rendent les ensembles de test utilisables pour des modèles
 multilocuteurs.
 Chaque énoncé est accompagné du texte accentué, d'une forme écrite, du texte d'origine, d'une transcription

@@ -74,6 +74,19 @@ def load(root):
     return rows
 
 
+SUP = str.maketrans('0123456789-', '⁰¹²³⁴⁵⁶⁷⁸⁹⁻')
+
+
+def plain_log(axis):
+    """10^n tick labels as plain text: mathtext does not fall back to another font, and Noto Sans Hebrew has no digits."""
+    from matplotlib.ticker import FuncFormatter
+    import math
+    def f(v, _):
+        e = math.log10(v) if v > 0 else 0
+        return '10' + str(round(e)).translate(SUP) if v > 0 and abs(e - round(e)) < 1e-9 else ''
+    axis.set_major_formatter(FuncFormatter(f))
+
+
 def style(plt):
     plt.rcParams.update({
         'font.family': FONTS.get(LANG, ['DejaVu Sans']), 'font.size': 7.5 if PAPER else 9,
@@ -313,6 +326,8 @@ def main():
         ax.set_yticks(y, [p for p, _ in chunk], fontsize=8 if PAPER else 8.5)
         ax.set_ylim(-0.6, half - 0.4)
         ax.set_xscale('log')
+        if LANG == 'he':
+            plain_log(ax.xaxis)
         ax.xaxis.grid(True)
         ax.set_axisbelow(True)
         ax.tick_params(axis='y', length=0)

@@ -241,7 +241,7 @@ its stress marks, and the marks are re-inserted after the same letters, since no
         determined from the text; 9.6\% of polysyllabic words are left without a mark.
   \item \textbf{Stress check}: the marks are then checked with the naholos tagger \citep{naholos}, a ByT5
         encoder that scores every vowel of a sentence; a softmax over the vowels of a word gives the probability
-        of each stress position. It agrees with 98.0\% of the marks. Only near-certain changes are applied
+        of each stress position. The tagger agrees with 98.0\% of the marks. Only near-certain changes are applied
         (probability at least 0.99): 273 marks are moved where the ukrainian-word-stress dictionary also allows
         only the tagger's stress (\uk{засто́гнав} $\rightarrow$ \uk{застогна́в}), and 6,673 marks are added to
         unmarked words, mostly names and pronouns (\uk{д'Артанья́н}, \uk{її́}). The tagger is confidently wrong on
@@ -302,7 +302,7 @@ Processing did not degrade recognition: over all 23,983 utterances the mean CER 
 it. In 23 utterances the ASR misses letters at an edge only after processing, in 14 of them a single letter;
 the one utterance with five missing letters is removed by the second rule.
 Table~\ref{tab:cleaning} and Figure~\ref{fig:cleaning} summarise the effect of cleaning.
-The list of removed utterances and the reason is released with the corpus.
+The list of removed utterances, with the reason for each, is released with the corpus.
 
 \begin{table}[t]
 \centering\small
@@ -498,7 +498,7 @@ most to the least frequent, log scale.}
 \includegraphics[width=\textwidth]{figures/phoneme_matrix.pdf}
 \caption{Pairs of adjacent phonemes within words, all speakers: 1,486 of 7,055 possible pairs occur.
 Rows: phoneme, columns: following phoneme; \# marks a word edge; lines separate the word edge, vowels and
-consonants; gray cells do not occur. Phonemes from ipa-uk on the stressed text.}
+consonants; grey cells do not occur. Phonemes from ipa-uk on the stressed text.}
 \label{fig:matrix}
 \end{figure*}
 
@@ -543,7 +543,7 @@ the reference code runs under bf16 autocast, are loaded in bf16 to fit a shared 
 
 All six models clone the voice from one reference recording, given with its transcript to all but HolosTTS
 and VoXtream3, which need the audio only. For lada, mykyta, oleksa and tetiana we use the reference recordings of the presets shipped with mova-tts, which come from the training
-and validation splits of the corpus; for kateryna, which has no preset, the first training utterance of
+and validation splits of the corpus; for kateryna, who has no preset, the first training utterance of
 4--8~s with CER~0. All systems receive the same reference per speaker. Every test sentence is synthesised
 once with a fixed seed, with the watermark of mova-tts turned off.
 
@@ -556,8 +556,8 @@ a 267k-parameter GrainSpeech acoustic model \citep{liang2026grainspeech}, an Eff
 \citep{atienza2023efficientspeech}, fine-tuned from a model of the Serhiy corpus \citep{serhiy_stressed}, with a
 HiFi-GAN vocoder \citep{kong2020hifigan} fine-tuned on the speaker, at 22.05~kHz. The models read phones with
 stress; as no front end is published, we take the phones from their training data \citep{opentts_stressed},
-which were obtained by forced alignment of the recordings and include the pauses found there. The model thus
-receives oracle phones and pause positions. 95\% of our test utterances are in the training split of these
+which were obtained by forced alignment of the recordings and include the pauses found there. The models thus
+receive oracle phones and pause positions. 95\% of our test utterances are in the training split of these
 voices; 3 of the 756 test utterances of the three speakers are missing from their data and are skipped.
 These small models run offline on low-power devices: TalkToMe \citep{talktome}, an application by the same
 author, uses them as its Ukrainian voices on the M5Stack Cardputer Zero, an ARM64 handheld, and on Linux and macOS hosts.
@@ -604,10 +604,10 @@ FireRedTTS3 reaches a SIM of 0.954 and 101\% of the duration overall, but slows 
 oleksa up (87\%); its failure rate (1.9\%) and CER (1.33\%) are in the middle of the field, and it ranks fifth
 in UTMOS (3.49); it took about 4.9~s per
 sentence on a shared GPU.
-The UTMOS of OmniVoice, HolosTTS and Higgs Audio v3 is above that of the real recordings (3.59) for every speaker,
-and that of VoXtream3 overall (3.68) but not for lada, which is
+The UTMOS of OmniVoice, HolosTTS and Higgs Audio v3 is above that of the real recordings for every speaker (3.59 overall),
+and that of VoXtream3 overall (3.68) but not for lada. Such scores are
 common for synthetic speech: it is cleaner and more uniform than a human recording.
-The CER of these three models is also close to or below that of the recordings: synthetic speech follows
+The CER of OmniVoice, HolosTTS and Higgs Audio v3 is also close to or below that of the recordings: synthetic speech follows
 the text exactly and is easy to recognise, while the readers occasionally deviate from it. A CER below that of
 the recordings therefore shows intelligibility, not a more faithful reading than the human one.
 SIM is measured against the real recording of the same sentence and is therefore inflated by the shared
@@ -619,7 +619,7 @@ confidence interval of a paired bootstrap and do not establish a ranking.
 lada gets the lowest UTMOS from every cloning model, as she does among the real recordings (2.98); hers is also the fastest and highest-pitched voice
 (Section~\ref{sec:stats}). VoXtream3, FireRedTTS3 and mova-tts stay below her recordings (2.91, 2.91 and 2.52), and mova-tts fails
 most often on oleksa (7.7\% of the sentences), as does VoXtream3 (5.4\%).
-kateryna, the speaker with the least data, does not suffer from it with OmniVoice, Higgs Audio v3, VoXtream3 and mova-tts, but
+kateryna, the speaker with the least data, is synthesised without problems by OmniVoice, Higgs Audio v3, VoXtream3 and mova-tts, but
 HolosTTS fails on 8\% of her sentences, and FireRedTTS3 gives her a UTMOS below her recordings (3.44 against
 3.66) and makes her speak slowly (median duration 126\% of the recording). HolosTTS, like VoXtream3, also makes the male voices speak faster than the speakers themselves: the median duration of
 its synthesis is 84\% (mykyta) and 87\% (oleksa) of the recording.
@@ -627,9 +627,9 @@ its synthesis is 84\% (mykyta) and 87\% (oleksa) of the recording.
 The GrainSpeech voices, trained on these recordings, reach a UTMOS of 3.43 and a CER of 2.01\% on the
 sentences of their three speakers, against 3.86 and 1.25\% for the recordings of the same sentences, although
 they saw 95\% of these sentences in training and receive the phones and pauses of the recordings. Their SIM
-(0.968) is close to the top of the table, as expected for models trained on that speaker alone. They therefore stay
-clearly below the recordings and the best cloning models in naturalness and intelligibility, at about
-the level of mova-tts on the same speakers.
+(0.968) is close to the top of the table, as expected for models each trained on a single speaker. They therefore stay
+clearly below the recordings and the best cloning models in naturalness and intelligibility, below
+mova-tts in UTMOS on the same sentences (3.43 against 3.63), though with a slightly lower CER and failure rate.
 Ukrainian TTS reaches the highest SIM in the table (0.969) and a CER of 1.35\%, close to the recordings of
 the same sentences (1.30\%), with a failure rate of 2.2\%, but its UTMOS (3.21, against 3.58 for the
 recordings) is the lowest of all systems: lada again gets the lowest score (2.83), and the model speaks faster than the real
@@ -656,10 +656,10 @@ At most 10.6~s and 18 words; longer inputs should be split into sentences at inf
 
 \paragraph{Domain and spelling.}
 The corpus is read fiction with much dialogue; news, technical and conversational text are out of domain.
-Some books keep old or Galician spelling (\uk{се}, \uk{иншими}, \uk{ґімназія}) and a few typos remain.
+Some books keep old or Galician (western Ukrainian) spelling (\uk{се}, \uk{иншими}, \uk{ґімназія}) and a few typos remain.
 
 \paragraph{Speakers with little data.}
-kateryna (1.9~h) and oleksa (3.9~h) cover fewer phoneme pairs and are better trained together with the other
+kateryna (1.9~h) and oleksa (3.9~h) cover fewer phoneme pairs; their recordings are better used together with those of the other
 speakers.
 
 \paragraph{Automatic checks.}
@@ -692,7 +692,7 @@ We presented OpenTTS-UK, a cleaned five-speaker Ukrainian TTS corpus of 24.45 ho
 Text normalisation removed the typography of the source books while keeping the stress annotation aligned, and
 a stress tagger moved 273 stress marks and added about 6,700 to unmarked words;
 silence trimming removed a third of the original audio, almost all of it silence; ASR-based filtering removed
-245 mismatched or cut-off utterances; and sentence-disjoint splits shared by all speakers make the test sets
+243 mismatched or cut-off utterances; and sentence-disjoint splits shared by all speakers make the test sets
 usable for multi-speaker models.
 Each utterance comes with stressed text, a written form, the original text, an ASR transcript and its CER.
 On its test split, OmniVoice with a Ukrainian LoRA is the most intelligible and robust of the evaluated

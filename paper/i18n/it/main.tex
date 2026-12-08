@@ -607,9 +607,9 @@ un modello acustico GrainSpeech da 267\,000~parametri \citep{liang2026grainspeec
 \citep{serhiy_stressed}, con un vocoder HiFi-GAN \citep{kong2020hifigan} adattato al parlante, a 22,05~kHz. I
 modelli leggono foni con l’accento; poiché non è stato pubblicato alcun front end, prendiamo i foni dai loro
 dati di addestramento \citep{opentts_stressed}, ottenuti per allineamento forzato delle registrazioni e
-comprensivi delle pause ivi presenti. Il modello riceve quindi come oracolo i foni e le posizioni delle pause. Il
+comprensivi delle pause ivi presenti. I modelli ricevono quindi come oracolo i foni e le posizioni delle pause. Il
 95\,\% dei nostri enunciati di test si trova nella partizione di addestramento di queste voci; 3 dei
-756~enunciati di test dei tre parlanti mancano dai loro dati e vengono saltati.
+756~enunciati di test dei tre parlanti non sono presenti nei loro dati e vengono saltati.
 Questi piccoli modelli funzionano offline su dispositivi a basso consumo: TalkToMe \citep{talktome},
 un’applicazione dello stesso autore, li usa come voci ucraine sull’M5Stack Cardputer Zero, un dispositivo
 portatile ARM64, e su host Linux e macOS.
@@ -660,9 +660,9 @@ FireRedTTS3 raggiunge una SIM di 0,954 e il 101\,\% della durata nel complesso, 
 e accelera oleksa (87\,\%); il suo tasso di fallimento (1,9\,\%) e il suo CER (1,33\,\%) sono a metà classifica,
 ed è quinto in UTMOS (3,49); ha
 impiegato circa 4,9~s per frase su una GPU condivisa.
-L’UTMOS di OmniVoice, HolosTTS e Higgs Audio v3 supera quello delle registrazioni reali (3,59) per ogni
-parlante, e quello di VoXtream3 nel complesso (3,68) ma non per lada, il che è frequente per il parlato sintetico, più pulito e uniforme di una registrazione umana.
-Anche il CER di questi tre modelli è vicino o inferiore a quello delle registrazioni: il parlato sintetico segue
+L’UTMOS di OmniVoice, HolosTTS e Higgs Audio v3 supera quello delle registrazioni reali per ogni parlante
+(3,59 nel complesso), e quello di VoXtream3 nel complesso (3,68) ma non per lada. Punteggi simili sono frequenti per il parlato sintetico, più pulito e uniforme di una registrazione umana.
+Anche il CER di OmniVoice, HolosTTS e Higgs Audio v3 è vicino o inferiore a quello delle registrazioni: il parlato sintetico segue
 esattamente il testo ed è facile da riconoscere, mentre i lettori talvolta se ne discostano. Un CER inferiore a
 quello delle registrazioni indica quindi intelligibilità, non una lettura più fedele di quella umana.
 La SIM è misurata rispetto alla registrazione reale della stessa frase ed è pertanto gonfiata dal contenuto
@@ -675,9 +675,9 @@ lada ottiene l’UTMOS più basso con tutti i modelli di clonazione, come avvien
 (2,98); la sua voce è inoltre la più veloce e la più acuta (sezione~\ref{sec:stats}). VoXtream3, FireRedTTS3 e mova-tts
 restano al di sotto delle sue registrazioni (2,91; 2,91; 2,52), e mova-tts fallisce più spesso su oleksa
 (7,7\,\% delle frasi), come anche VoXtream3 (5,4\,\%).
-kateryna, la parlante con meno dati, non ne risente con OmniVoice, Higgs Audio v3, VoXtream3 e mova-tts, ma
+kateryna, la parlante con meno dati, è sintetizzata senza problemi da OmniVoice, Higgs Audio v3, VoXtream3 e mova-tts, ma
 HolosTTS fallisce sull’8\,\% delle frasi di kateryna, e FireRedTTS3 le attribuisce un UTMOS inferiore a quello delle
-registrazioni di lei (3,44 contro 3,66) e la fa parlare lentamente (durata mediana pari al 126\,\% della
+sue registrazioni (3,44 contro 3,66) e la fa parlare lentamente (durata mediana pari al 126\,\% della
 registrazione). HolosTTS, come VoXtream3, fa inoltre parlare le voci maschili più velocemente dei parlanti: la durata mediana
 della sua sintesi è l’84\,\% (mykyta) e l’87\,\% (oleksa) di quella della registrazione.
 
@@ -686,7 +686,7 @@ sulle frasi dei loro tre parlanti, contro 3,86 e 1,25\,\% delle registrazioni de
 visto il 95\,\% di queste frasi in addestramento e ricevendo i foni e le pause delle registrazioni. La loro SIM
 (0,968) è vicina al massimo della tabella, come ci si aspetta da modelli addestrati ciascuno su un solo
 parlante. Restano quindi nettamente al di sotto delle registrazioni e dei migliori modelli di
-clonazione per naturalezza e intelligibilità, all’incirca al livello di mova-tts sugli stessi parlanti.
+clonazione per naturalezza e intelligibilità, e al di sotto di mova-tts per UTMOS sulle stesse frasi (3,43 contro 3,63), pur con un CER e un tasso di fallimento leggermente inferiori.
 Ukrainian TTS raggiunge la SIM più alta della tabella (0,969) e un CER dell’1,35\,\%, vicino a quello delle
 registrazioni delle stesse frasi (1,30\,\%), con un tasso di fallimento del 2,2\,\%, ma il suo UTMOS (3,21,
 contro 3,58 delle registrazioni) è il più basso di tutti i sistemi: lada ottiene di nuovo il punteggio più basso
@@ -718,12 +718,12 @@ Al massimo 10,6~s e 18~parole; in inferenza, gli input più lunghi vanno suddivi
 \paragraph{Dominio e ortografia.}
 Il corpus è costituito da narrativa letta, con molto dialogo; testi giornalistici, tecnici e colloquiali sono
 fuori dominio.
-Alcuni libri conservano l’ortografia antiquata o galiziana (\uk{се}, \uk{иншими}, \uk{ґімназія}), e restano
+Alcuni libri conservano l’ortografia antiquata o galiziana (dell’Ucraina occidentale) (\uk{се}, \uk{иншими}, \uk{ґімназія}), e restano
 alcuni refusi.
 
 \paragraph{Parlanti con pochi dati.}
-kateryna (1,9~h) e oleksa (3,9~h) coprono meno coppie di fonemi ed è preferibile addestrarle insieme agli altri
-parlanti.
+kateryna (1,9~h) e oleksa (3,9~h) coprono meno coppie di fonemi; è preferibile usarne le registrazioni insieme a
+quelle degli altri parlanti.
 
 \paragraph{Verifiche automatiche.}
 Le discrepanze sono state individuate con un modello di ASR; possono rimanere errori condivisi dal modello e dal
@@ -756,7 +756,7 @@ Abbiamo presentato OpenTTS-UK, un corpus ucraino di TTS ripulito, con cinque par
 La normalizzazione del testo ha rimosso la tipografia dei libri di partenza mantenendo allineata l’annotazione
 dell’accento, e un etichettatore dell’accento ha spostato 273~segni d’accento e ne ha aggiunti circa 6700 a parole che ne erano prive;
 il taglio dei silenzi ha eliminato un terzo dell’audio originale, costituito quasi interamente da silenzio; il
-filtraggio basato su ASR ha rimosso 245~enunciati discrepanti o troncati; e le partizioni disgiunte a livello di
+filtraggio basato su ASR ha rimosso 243~enunciati discrepanti o troncati; e le partizioni disgiunte a livello di
 frase e comuni a tutti i parlanti rendono gli insiemi di test utilizzabili per modelli a più parlanti.
 Ogni enunciato è corredato di testo accentato, forma scritta, testo originale, trascrizione automatica e
 relativo CER.

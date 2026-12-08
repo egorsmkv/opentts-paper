@@ -249,7 +249,7 @@ keine Regel einen Buchstaben hinzufügt oder entfernt.
         einen solchen.
   \item \textbf{Leerzeichen und Interpunktion}: Leerzeichen vor Satzzeichen werden entfernt und fehlende
         Leerzeichen nach Kommas ergänzt, \uk{,.} wird zu \uk{.}, \uk{!?} wird zu \uk{?!}, fehlende
-        Schlusszeichen werden ergänzt, und der erste Buchstabe wird großgeschrieben (47 Äußerungen sind
+        Satzschlusszeichen werden ergänzt, und der erste Buchstabe wird großgeschrieben (47 Äußerungen sind
         Fragmente, die mit einem Kleinbuchstaben beginnen).
   \item \textbf{Wörter}: In der alten Orthografie angehängte Partikeln werden abgetrennt (\uk{Невжеж}
         $\rightarrow$ \uk{Невже ж}, \uk{Алеж} $\rightarrow$ \uk{Але ж}), und in den Quelltexten verlorene
@@ -261,7 +261,7 @@ keine Regel einen Buchstaben hinzufügt oder entfernt.
         Zeichen.
   \item \textbf{Betonungsprüfung}: Die Zeichen werden anschließend mit dem naholos-Tagger \citep{naholos}
         geprüft, einem ByT5-Encoder, der jeden Vokal eines Satzes bewertet; ein Softmax über die Vokale eines
-        Wortes liefert die Wahrscheinlichkeit jeder Betonungsposition. Er stimmt mit 98,0\,\% der Zeichen
+        Wortes liefert die Wahrscheinlichkeit jeder Betonungsposition. Der Tagger stimmt mit 98,0\,\% der Zeichen
         überein. Nur nahezu sichere Änderungen werden übernommen (Wahrscheinlichkeit mindestens 0,99): 273
         Zeichen werden verschoben, wo auch das Wörterbuch ukrainian-word-stress nur die Betonung des Taggers
         zulässt (\uk{засто́гнав} $\rightarrow$ \uk{застогна́в}), und 6\,673 Zeichen werden unmarkierten Wörtern
@@ -328,7 +328,7 @@ Die Verarbeitung hat die Erkennung nicht verschlechtert: Über alle 23\,983 Äu�
 0,0194 davor und 0,0188 danach. Bei 23 Äußerungen fehlen dem ASR-Transkript erst nach der Verarbeitung Buchstaben an einem Rand, bei 14 davon
 ein einziger Buchstabe; die eine Äußerung mit fünf fehlenden Buchstaben wird durch die zweite Regel entfernt.
 Tabelle~\ref{tab:cleaning} und Abbildung~\ref{fig:cleaning} fassen die Wirkung der Bereinigung zusammen.
-Die Liste der entfernten Äußerungen samt Grund wird mit dem Korpus veröffentlicht.
+Die Liste der entfernten Äußerungen samt dem Grund für jede wird mit dem Korpus veröffentlicht.
 
 \begin{table}[t]
 \centering\small
@@ -481,7 +481,7 @@ Es modelliert die regressive Assimilation (z.\,B. \uk{ща́стя} \ipa{ˈʃt͡
 die Allophone von \uk{в} (\ipa{ʋ}, \ipa{w}, \ipa{ʍ}, \ipa{u̯}), das unsilbische \ipa{i̯} sowie lange
 Konsonanten.
 Seine Symbole umfassen solche stellungsbedingten Allophone, sodass die unten gezählten 83 Typen Phone sind und
-nicht die etwa 38 Phoneme des Ukrainischen; der Einfachheit halber bleiben wir für sie beim Wort »Phonem«.
+nicht die etwa 38 Phoneme des Ukrainischen; der Einfachheit halber bleiben wir für sie beim Wort „Phonem“.
 Das Korpus enthält 797\,498 Phoneme von 83 Typen (Abbildung~\ref{fig:phonemes}).
 
 Alle Vokale und die meisten einfachen Konsonanten kommen tausendfach vor; die seltensten einfachen Konsonanten
@@ -550,7 +550,7 @@ verfügbar.
 \subsection{Systeme}
 \textbf{mova-tts} \citep{mova_tts} ist NeuTTS Air \citep{neutts_air}, ein Qwen-basiertes Codec-Sprachmodell mit
 0,7~Mrd. Parametern, das vollständig auf etwa 1\,460 Stunden ukrainischer Sprache feinabgestimmt wurde. Es erzeugt
-NeuCodec-Tokens autoregressiv aus IPA, das sein eigenes Frontend liefert (Ausschreiben von Zahlen, ein
+NeuCodec-Tokens autoregressiv aus IPA, das von seinem eigenen Frontend erzeugt wird (Ausschreiben von Zahlen, ein
 automatisches Betonungsmodell und ipa-uk). Wir verwenden die Q8\_0-GGUF-Gewichte über das Paket mova-tts
 (Version 0.2.3).
 \textbf{OmniVoice + ukrainische LoRA} \citep{omnivoice,omnivoice_lora_uk} ist das Modell OmniVoice, ein
@@ -596,7 +596,7 @@ EfficientSpeech \citep{atienza2023efficientspeech}, feinabgestimmt ausgehend von
 \citep{serhiy_stressed}, mit einem auf den jeweiligen Sprecher feinabgestimmten HiFi-GAN-Vocoder
 \citep{kong2020hifigan}, bei 22,05~kHz. Die Modelle lesen Phone mit Betonung; da kein Frontend veröffentlicht
 ist, entnehmen wir die Phone ihren Trainingsdaten \citep{opentts_stressed}, die durch Forced Alignment der
-Aufnahmen gewonnen wurden und die dort gefundenen Pausen enthalten. Das Modell erhält somit Orakel-Phone und
+Aufnahmen gewonnen wurden und die dort gefundenen Pausen enthalten. Die Modelle erhalten somit Orakel-Phone und
 -Pausenpositionen. 95\,\% unserer Testäußerungen liegen im Trainings-Split dieser Stimmen; 3 der 756
 Testäußerungen der drei Sprecher fehlen in ihren Daten und werden übersprungen.
 Diese kleinen Modelle laufen offline auf Geräten mit geringer Leistungsaufnahme: TalkToMe \citep{talktome}, eine
@@ -648,9 +648,9 @@ FireRedTTS3 erreicht eine SIM von 0,954 und insgesamt 101\,\% der Dauer, verlang
 beschleunigt oleksa (87\,\%); seine Fehlerrate (1,9\,\%) und CER (1,33\,\%) liegen im Mittelfeld, und beim UTMOS
 (3,49) liegt es an fünfter Stelle; es benötigte auf einer gemeinsam genutzten GPU etwa 4,9~s pro Satz.
 Der UTMOS von OmniVoice, HolosTTS und Higgs Audio v3 liegt für jeden Sprecher über dem der echten Aufnahmen
-(3,59), der von VoXtream3 insgesamt (3,68), aber nicht für lada, was bei synthetischer Sprache üblich ist: Sie ist sauberer und gleichmäßiger als eine menschliche
+(insgesamt 3,59), der von VoXtream3 insgesamt (3,68), aber nicht für lada. Solche Werte sind bei synthetischer Sprache üblich: Sie ist sauberer und gleichmäßiger als eine menschliche
 Aufnahme.
-Auch die CER dieser drei Modelle liegt nahe an oder unter derjenigen der Aufnahmen: Synthetische Sprache folgt
+Auch die CER von OmniVoice, HolosTTS und Higgs Audio v3 liegt nahe an oder unter derjenigen der Aufnahmen: Synthetische Sprache folgt
 dem Text exakt und ist leicht zu erkennen, während die Vorleser gelegentlich davon abweichen. Eine CER unter
 derjenigen der Aufnahmen zeigt daher Verständlichkeit, nicht ein treueres Vorlesen als das menschliche.
 SIM wird gegenüber der echten Aufnahme desselben Satzes gemessen und ist daher durch den gemeinsamen Inhalt
@@ -663,8 +663,8 @@ lada erhält von jedem Klonmodell den niedrigsten UTMOS, wie auch unter den echt
 die schnellste und am höchsten liegende Stimme (Abschnitt~\ref{sec:stats}). VoXtream3, FireRedTTS3 und mova-tts bleiben unter den Aufnahmen von lada
 (2,91, 2,91 bzw. 2,52), und mova-tts scheitert am häufigsten bei oleksa (7,7\,\% der Sätze), ebenso VoXtream3
 (5,4\,\%).
-kateryna, die Sprecherin mit den wenigsten Daten, leidet bei OmniVoice, Higgs Audio v3, VoXtream3 und mova-tts nicht
-darunter, HolosTTS scheitert jedoch bei 8\,\% ihrer Sätze, und FireRedTTS3 gibt ihr einen UTMOS unter dem ihrer Aufnahmen
+kateryna, die Sprecherin mit den wenigsten Daten, wird von OmniVoice, Higgs Audio v3, VoXtream3 und mova-tts ohne
+Probleme synthetisiert, HolosTTS scheitert jedoch bei 8\,\% ihrer Sätze, und FireRedTTS3 gibt ihr einen UTMOS unter dem ihrer Aufnahmen
 (3,44 gegenüber 3,66) und lässt sie langsam sprechen (mediane Dauer 126\,\% der Aufnahme). HolosTTS lässt, wie VoXtream3, zudem die männlichen Stimmen schneller sprechen
 als die Sprecher selbst: Die mediane Dauer seiner Synthese beträgt 84\,\% (mykyta) bzw. 87\,\% (oleksa) der
 Aufnahme.
@@ -672,9 +672,9 @@ Aufnahme.
 Die GrainSpeech-Stimmen, die auf diesen Aufnahmen trainiert wurden, erreichen auf den Sätzen ihrer drei Sprecher
 einen UTMOS von 3,43 und eine CER von 2,01\,\%, gegenüber 3,86 und 1,25\,\% für die Aufnahmen derselben Sätze,
 obwohl sie 95\,\% dieser Sätze im Training gesehen haben und die Phone und Pausen der Aufnahmen erhalten. Ihre
-SIM (0,968) liegt nahe an der Spitze der Tabelle, wie es für Modelle zu erwarten ist, die nur auf diesem Sprecher trainiert wurden. Sie
+SIM (0,968) liegt nahe an der Spitze der Tabelle, wie es für Modelle zu erwarten ist, die jeweils auf einem einzigen Sprecher trainiert wurden. Sie
 liegen daher in Natürlichkeit und Verständlichkeit deutlich unter den Aufnahmen und den besten Klonmodellen,
-etwa auf dem Niveau von mova-tts bei denselben Sprechern.
+im UTMOS auf denselben Sätzen auch unter mova-tts (3,43 gegenüber 3,63), allerdings mit etwas niedrigerer CER und Fehlerrate.
 Ukrainian TTS erreicht die höchste SIM der Tabelle (0,969) und eine CER von 1,35\,\%, nahe an den Aufnahmen
 derselben Sätze (1,30\,\%), bei einer Fehlerrate von 2,2\,\%, doch sein UTMOS (3,21 gegenüber 3,58 für die
 Aufnahmen) ist der niedrigste aller Systeme: lada erhält erneut die niedrigste Bewertung (2,83), und das Modell spricht
@@ -705,12 +705,12 @@ Höchstens 10,6~s und 18 Wörter; längere Eingaben sollten bei der Inferenz in 
 \paragraph{Domäne und Rechtschreibung.}
 Das Korpus besteht aus vorgelesener Belletristik mit viel Dialog; Nachrichten-, Fach- und Gesprächstexte liegen
 außerhalb der Domäne.
-Einige Bücher behalten die alte oder galizische Schreibweise bei (\uk{се}, \uk{иншими}, \uk{ґімназія}), und
+Einige Bücher behalten die alte oder galizische (westukrainische) Schreibweise bei (\uk{се}, \uk{иншими}, \uk{ґімназія}), und
 einige Tippfehler sind verblieben.
 
 \paragraph{Kleine Sprecheranteile.}
-kateryna (1,9~h) und oleksa (3,9~h) decken weniger Phonempaare ab und werden besser gemeinsam mit den anderen
-Sprechern trainiert.
+kateryna (1,9~h) und oleksa (3,9~h) decken weniger Phonempaare ab; ihre Aufnahmen werden besser gemeinsam mit denen der anderen
+Sprecher verwendet.
 
 \paragraph{Automatische Prüfungen.}
 Abweichungen wurden mit einem ASR-Modell gefunden; Fehler, die Modell und Text gemeinsam haben, sowie
@@ -745,7 +745,7 @@ bei 48~kHz.
 Die Textnormalisierung hat die Typografie der Quellbücher entfernt und dabei die Betonungsannotation ausgerichtet
 gehalten, und ein Betonungs-Tagger hat 273 Betonungszeichen verschoben und etwa 6\,700 in Wörtern ohne Betonungszeichen ergänzt;
 das Entfernen von Stille hat ein Drittel des ursprünglichen Audios entfernt, fast ausschließlich Stille; die
-ASR-basierte Filterung hat 245 nicht passende oder abgeschnittene Äußerungen entfernt; und satzdisjunkte Splits,
+ASR-basierte Filterung hat 243 nicht passende oder abgeschnittene Äußerungen entfernt; und satzdisjunkte Splits,
 die allen Sprechern gemeinsam sind, machen die Testmengen für Modelle mit mehreren Sprechern nutzbar.
 Jede Äußerung wird mit betontem Text, einer Schriftform, dem Originaltext, einem ASR-Transkript und dessen CER
 geliefert.
