@@ -1,0 +1,18 @@
+{
+  "_note": "Turkish needs no script switch, so the tabular wrappers are bare comment lines and labels are inserted as is. Data cells (decimal point) are left identical to the English. In the caption the two SIM values are passed through \\decimalcomma{...} (defined in main.tex), which turns 0.944 into 0,944 so that the caption follows the decimal comma of the running text; the sentence is phrased so that no case suffix follows these values. Percent precedes the number (\\%10). Speaker names, system names and metric abbreviations (MOS, CER, SIM, UTMOS) are not translated.",
+  "_wrappers": {
+    "tabular_begin": "%",
+    "tabular_end": "%",
+    "label": "%s"
+  },
+  "All": "Tümü",
+  "System": "Sistem",
+  "Fail": "Hatalı",
+  "Recordings": "Kayıtlar",
+  "\\itshape Zero-shot voice cloning from one reference recording": "\\itshape Tek bir referans kaydından sıfır atış (zero-shot) ses klonlama",
+  "\\itshape Trained on these recordings; the test sentences were seen in training": "\\itshape Bu kayıtlarla eğitilmiş modeller; test cümleleri eğitimde görülmüştür",
+  "Recordings, same sentences": "Kayıtlar, aynı cümleler",
+  "GrainSpeech voices": "GrainSpeech sesleri",
+  "Automatic evaluation on the test split. Per speaker: UTMOS (mean) and CER (\\%); All: UTMOS, pooled CER (\\%), Fail = sentences with CER $>$ 10\\% (\\%), and SIM = speaker similarity to the real recording of the same sentence. CER is measured with w2v-bert-v6. The 95\\% confidence interval of UTMOS is at most $\\pm$0.07 per speaker and $\\pm$0.04 for All. Bold: best system of each block; in the second block, per speaker only, since its systems cover different sentences. ": "Test alt kümesinde otomatik değerlendirme. Konuşmacı başına: UTMOS (ortalama) ve CER (\\%); Tümü: UTMOS, tüm ifadeler üzerinden toplu CER (\\%), Hatalı = CER'i \\%10'un üzerinde olan cümleler (\\%) ve SIM = aynı cümlenin gerçek kaydına göre konuşmacı benzerliği. CER, w2v-bert-v6 ile ölçülmüştür. UTMOS'un \\%95 güven aralığı konuşmacı başına en fazla $\\pm$0,07; Tümü için en fazla $\\pm$0,04'tür. Kalın: her bloğun en iyi sistemi; ikinci blokta sistemler farklı cümleleri kapsadığından yalnızca konuşmacı başına. ",
+  "SIM of two recordings of the same speaker is {sim_same:.3f} on average, of two different speakers {sim_other:.3f}.": "Aynı konuşmacının iki kaydı arasındaki SIM ortalama \\decimalcomma{{sim_same:.3f}}; iki farklı konuşmacının kayıtları arasındaki SIM ise ortalama \\decimalcomma{{sim_other:.3f}} düzeyindedir."
+}
