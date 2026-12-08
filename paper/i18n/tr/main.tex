@@ -259,7 +259,7 @@ yerleştirilir.
         cümle parçalarıdır).
   \item \textbf{Sözcükler}: eski yazımda bitişik yazılan parçacıklar ayrılır (\uk{Невжеж} $\rightarrow$
         \uk{Невже ж}, \uk{Алеж} $\rightarrow$ \uk{Але ж}) ve kaynak metinlerde kaybolmuş kısa çizgiler sabit bir
-        liste için geri getirilir (\uk{все таки} $\rightarrow$ \uk{все-таки}, \uk{зпоміж} $\rightarrow$
+        listedeki sözcüklerde geri getirilir (\uk{все таки} $\rightarrow$ \uk{все-таки}, \uk{зпоміж} $\rightarrow$
         \uk{з-поміж}).
   \item \textbf{Vurgu işaretleri}: ünsüzler üzerine konmuş işaretler ve yinelenen işaretler kaldırılır. Birden
         fazla işaret taşıyan sözcükler (vurgu varyantları ve eş yazımlı sözcükler, ör.\ \uk{ма́бу́ть})
@@ -492,7 +492,7 @@ alışılmadık yazımlardan kaynaklanır (\uk{троьх} yazım hatası \ipa{�
 \ipa{pː} üretir).
 
 Şekil~\ref{fig:matrix}, sözcük içinde hangi bitişik sesbirim çiftlerinin geçtiğini gösterir.
-Olası 7\,055 çiftin 1\,486'sı geçer; diğerlerinin çoğu Ukraynacada bulunamaz, ör.\ art arda iki uzun ünsüz.
+Olası 7\,055 çiftin 1\,486'sı geçer; diğerlerinin birçoğu Ukraynacada bulunamaz, ör.\ art arda iki uzun ünsüz.
 Kapsam konuşmacılar arasında büyük ölçüde farklılık gösterir (Tablo~\ref{tab:coverage}): derlemin tamamında on
 veya daha fazla kez geçen çiftlerden 238'i kateryna'da, 112'si oleksa'da üçten az kez geçer; lada'da bu sayı
 yalnızca 17'dir.
@@ -563,19 +563,19 @@ modeldir. Demosunun ön ucunu kullanıyoruz: vurgu için ukrainian-word-stress, 
 \textbf{Higgs Audio v3} \citep{higgs_audio_v3}, Qwen3 omurgası üzerinde, saniyede 25 çerçevede 8 kod kitabı
 ses belirteci üreten, 4 milyar parametreli çok dilli bir kodek dil modelidir; Ukraynaca, desteklediği 102 dil
 arasındadır. Değiştirilmemiş ağırlıkları bir transformers uyarlaması \citep{higgs_transformers} aracılığıyla,
-bfloat16 duyarlığında, sıcaklık 0,7 ve top-p 0,95 ile, düz metinden kullanıyoruz.
+bfloat16 duyarlığında, sıcaklık 0,7 ve top-p 0,95 ile, düz metinle kullanıyoruz.
 \textbf{VoXtream3} \citep{voxtream3}, 80 dil için tam akışlı (\emph{full-stream}) çok dilli bir modeldir:
 sesbirimlerden Mimi kodeği çerçevelerini tahmin eder, metnin ilk sözcüklerinden sonra konuşmaya başlar ve tek
 bir CPU çekirdeğinde gerçek zamanlı çalışır; Ukraynaca metin espeak-ng ile sesbirimlere dönüştürülür, ses ise
 bir konuşmacı gömmesi (\emph{embedding}) ve istemin kodek çerçeveleriyle verilir. voxtream~0.3.0 paketini
-varsayılan üretici yapılandırmasıyla (sıcaklık 0,9; top-k 50; top-p 0,9), bir GPU üzerinde, düz metinden
+varsayılan üretici yapılandırmasıyla (sıcaklık 0,9; top-k 50; top-p 0,9), bir GPU üzerinde, düz metinle
 kullanıyoruz.
 \textbf{FireRedTTS3} \citep{fireredtts3}, aralarında Ukraynacanın da bulunduğu 24 dil için çok dilli bir
 modeldir; RedAE otokodlayıcısının sürekli gizil temsillerini bir Qwen3 omurgası ve bir difüzyon transformer'ı
 ile üretir ve sesi bir istem ile bu istemin transkripsiyonundan klonlar. Base modelini (Apache~2.0), herkese
 açık bir demonun çıkarım kodu ve ayarlarıyla (sınıflandırıcısız yönlendirme 2,0; 10 akış eşleme adımı),
 Ukrainian dil etiketiyle ve düz metinle kullanıyoruz; modelin ön ucu, Ukraynaca için düz metni değiştirmeden
-iletir. Başvuru kodunun bf16 \emph{autocast} altında çalıştırdığı Qwen3 omurgasının ağırlıkları, paylaşılan
+iletir. Referans kodun bf16 \emph{autocast} altında çalıştırdığı Qwen3 omurgasının ağırlıkları, paylaşılan
 bir GPU'ya sığması için bf16 olarak yüklenir.
 
 Altı modelin tümü sesi tek bir referans kaydından klonlar; bu kayıt, yalnızca sese ihtiyaç duyan HolosTTS ve
@@ -630,7 +630,7 @@ Tablo~\ref{tab:tts} sonuçları vermektedir.
 Klonlama modelleri arasında en anlaşılır ve en gürbüz model, Ukraynaca LoRA ile OmniVoice'tur: CER'i
 \%0,83'tür ve cümlelerin \%0,4'ünde başarısız olur; bu değerler Higgs Audio v3 için \%1,02 ve \%1,5; HolosTTS
 için \%1,22 ve \%2,3; FireRedTTS3 için \%1,33 ve \%1,9; VoXtream3 için \%1,65 ve \%2,8; mova-tts için ise
-\%2,28 ve \%5,1'dir. Tahmini doğallığı en yüksek model, 3,96'lık UTMOS değeriyle HolosTTS'dir; onu yakından
+\%2,28 ve \%5,1'dir. Tahmini doğallığı en yüksek model, 3,96'lık UTMOS değeriyle HolosTTS'tir; onu yakından
 Higgs Audio v3 (3,94), ardından OmniVoice (3,77), VoXtream3 (3,68), FireRedTTS3 (3,49) ve mova-tts (3,33)
 izler. HolosTTS açık ara en hızlı model de olup 1\,198 cümleyi tek bir GPU'da yaklaşık üç dakikada
 sentezlemiştir. Ancak konuşmacı benzerliği en düşüktür (diğerlerinin 0,948--0,959 değerlerine karşılık 0,933);
@@ -661,7 +661,7 @@ kayıtlarının altında kalır (2,91; 2,91 ve 2,52); mova-tts en sık oleksa'da
 En az veriye sahip konuşmacı olan kateryna, OmniVoice, Higgs Audio v3, VoXtream3 ve mova-tts ile bundan zarar
 görmez; ancak HolosTTS bu konuşmacının cümlelerinin \%8'inde başarısız olur, FireRedTTS3 ise ona kayıtlarının
 UTMOS değerinin (3,66) altında kalan bir UTMOS (3,44) verir ve onu yavaş konuşturur (medyan süre, kaydın
-\%126'sı). HolosTTS erkek sesleri de konuşmacıların kendisinden daha hızlı konuşturur: sentezinin medyan
+\%126'sı). HolosTTS erkek sesleri de konuşmacıların kendilerinden daha hızlı konuşturur: sentezinin medyan
 süresi, kaydın \%84'ü (mykyta) ve \%87'sidir (oleksa).
 
 Bu kayıtlarla eğitilmiş GrainSpeech sesleri, üç konuşmacının cümlelerinde 3,43 UTMOS ve \%2,01 CER değerine
