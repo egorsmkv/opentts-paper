@@ -2,8 +2,9 @@
 
 Usage: python build.py <repo dir>
 Reads ../paper/main.pdf, ../up/assets/figures/*.png, ../up/assets/phoneme_matrix.png,
-../work/eval_mova/out/{results.json,meta.jsonl,<system>/<voice>/<id>.wav}, sample_ids.json.
-Audio samples are converted to 64 kbit/s mono MP3 with ffmpeg. Re-run to add samples of systems that finish later.
+../work/eval_mova/out/{results.json,meta.jsonl,<system>/<voice>/<id>.wav}, sample_ids.json and
+sample_text.json (the stressed text of the samples, written by make_sample_text.py).
+Audio samples are converted to 64 kbit/s mono MP3 with ffmpeg, again when the WAV is newer than the MP3.
 """
 
 import html
@@ -1883,6 +1884,10 @@ print(row["text"], row["text_stressed"])
 audio = row["audio"]  # Opus, 48 kHz"""
 
 
+# sample sentences as shown: the stressed text of the dataset, filled in main() from sample_text.json
+STRESSED: dict[str, str] = {}
+
+
 def e(x):
     return html.escape(str(x))
 
@@ -1895,7 +1900,7 @@ def build_samples(repo, ids, meta):
             src = EVAL / key / v / f'{i}.wav'
             dst = repo / 'samples' / key / f'{i}.mp3'
             if src.exists():
-                if not dst.exists():
+                if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:  # re-encode after a re-run
                     dst.parent.mkdir(parents=True, exist_ok=True)
                     subprocess.run(
                         ['ffmpeg', '-loglevel', 'error', '-y', '-i', str(src), '-ac', '1', '-b:a', '64k', str(dst)],
@@ -2198,7 +2203,7 @@ def sync_sources(repo):
         cp(f, repo / 'scripts/dataset' / f.name)
     for f in sorted((ROOT / 'work/eval_mova').glob('*.py')) + [ROOT / 'work/stress_check.py', ROOT / 'work/cer.py']:
         cp(f, repo / 'scripts/eval' / f.name)
-    for f in ('build.py', 'og.py', 'sample_ids.json', 'translations.json'):
+    for f in ('build.py', 'og.py', 'make_sample_text.py', 'sample_ids.json', 'sample_text.json', 'translations.json'):
         cp(HERE / f, repo / 'scripts/site' / f)
 
 
@@ -2306,7 +2311,7 @@ def page(t, res, ids, meta, have):
         for k, _ in names:
             if (k, i) in have:
                 dur = sample_dur(k, i, meta)
-                label = e(f'{t["play"]}: {dict(names)[k]}, {meta[i]["text"]}')
+                label = e(f'{t["play"]}: {dict(names)[k]}, {STRESSED[i]}')
                 cells.append(
                     f'<td data-l="{e(dict(names)[k])}"><span class="pl" data-src="{p}{have[(k, i)]}"><button type="button" '
                     f'aria-label="{label}"><svg class="play" viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/>'
@@ -2323,7 +2328,7 @@ def page(t, res, ids, meta, have):
             else 'en'
         )
         out.append(
-            f'<tr><td class="txt"><span lang="uk" dir="ltr" class="src">{e(meta[i]["text"])}</span><span class="tr" lang="{tl}" dir="{DIR.get(tl, "ltr")}">{e(TR[i][tl])}</span></td>'
+            f'<tr><td class="txt"><span lang="uk" dir="ltr" class="src">{e(STRESSED[i])}</span><span class="tr" lang="{tl}" dir="{DIR.get(tl, "ltr")}">{e(TR[i][tl])}</span></td>'
             + ''.join(cells)
             + '</tr>'
         )
@@ -2382,6 +2387,7 @@ def page(t, res, ids, meta, have):
 def main():
     repo = Path(sys.argv[1])
     ids = json.load(open(HERE / 'sample_ids.json'))
+    STRESSED.update(json.load(open(HERE / 'sample_text.json')))  # text_stressed of the dataset (make_sample_text.py)
     meta = {m['id']: m for m in map(json.loads, open(EVAL / 'meta.jsonl'))}
     res = json.load(open(EVAL / 'results.json'))
     global SYSTEMS, CLONING  # a system appears once it has been scored
