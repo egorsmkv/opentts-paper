@@ -114,7 +114,8 @@ dialog#lightbox::backdrop{background:rgba(0,0,0,.6)}
 .lb-view{position:absolute;inset:56px 0 0;overflow:auto;display:flex}
 .lb-view img{margin:auto;max-width:96vw;max-height:calc(100vh - 72px);background:#fff;cursor:zoom-in}
 .lb-view.big img{max-width:none;max-height:none;cursor:zoom-out}
-@media (max-width:700px){.zoomer img{height:auto;max-height:420px}.slider .nav{top:50%}
+@media (max-width:700px){.zoomer img{height:auto;max-height:420px}
+.slide:not(.cur){position:absolute;inset:0 0 auto 0}/* only the current figure sets the height */.slider .nav{top:50%}
 main{padding:16px max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 h1{font-size:25px;margin-top:20px}h2{font-size:20px;margin-top:36px}
 .langsel select{font-size:16px}

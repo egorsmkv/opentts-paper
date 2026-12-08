@@ -11,7 +11,7 @@ This repository hosts the website of the paper, with audio samples, benchmark re
 [English](https://egorsmkv.github.io/opentts-paper/), [Ukrainian](https://egorsmkv.github.io/opentts-paper/uk/),
 [German](https://egorsmkv.github.io/opentts-paper/de/), [French](https://egorsmkv.github.io/opentts-paper/fr/),
 [Spanish](https://egorsmkv.github.io/opentts-paper/es/),
-[Portuguese](https://egorsmkv.github.io/opentts-paper/pt/), [Italian](https://egorsmkv.github.io/opentts-paper/it/), [Greek](https://egorsmkv.github.io/opentts-paper/el/), [Turkish](https://egorsmkv.github.io/opentts-paper/tr/), [Arabic](https://egorsmkv.github.io/opentts-paper/ar/) and [Hebrew](https://egorsmkv.github.io/opentts-paper/he/) (right-to-left), [Chinese](https://egorsmkv.github.io/opentts-paper/zh/),
+[Portuguese](https://egorsmkv.github.io/opentts-paper/pt/), [Italian](https://egorsmkv.github.io/opentts-paper/it/), [Polish](https://egorsmkv.github.io/opentts-paper/pl/), [Greek](https://egorsmkv.github.io/opentts-paper/el/), [Turkish](https://egorsmkv.github.io/opentts-paper/tr/), [Arabic](https://egorsmkv.github.io/opentts-paper/ar/) and [Hebrew](https://egorsmkv.github.io/opentts-paper/he/) (right-to-left), [Chinese](https://egorsmkv.github.io/opentts-paper/zh/),
 [Hindi](https://egorsmkv.github.io/opentts-paper/hi/), [Japanese](https://egorsmkv.github.io/opentts-paper/ja/) and [Korean](https://egorsmkv.github.io/opentts-paper/ko/).
 
 ## About
@@ -50,8 +50,8 @@ print(row["text"], row["text_stressed"])
 
 | Path | Contents |
 |---|---|
-| `index.html`, `<lang>/index.html` | English; Ukrainian, German, French, Spanish, Portuguese, Italian, Greek, Turkish, Arabic and Hebrew (RTL), Chinese, Hindi, Japanese and Korean |
-| `opentts-uk.pdf`, `opentts-uk.<lang>.pdf` | the paper and its translations (uk, de, fr, es, pt, it, el, tr, ar, he, zh, hi, ja, ko) |
+| `index.html`, `<lang>/index.html` | English; Ukrainian, German, French, Spanish, Portuguese, Italian, Polish, Greek, Turkish, Arabic and Hebrew (RTL), Chinese, Hindi, Japanese and Korean |
+| `opentts-uk.pdf`, `opentts-uk.<lang>.pdf` | the paper and its translations (uk, de, fr, es, pt, it, pl, el, tr, ar, he, zh, hi, ja, ko) |
 | `samples/<system>/<id>.mp3` | audio samples: recordings (`gt`) and synthesis of each system |
 | `figures/`, `figures/<lang>/` | corpus statistics, with labels in each language |
 | `paper/` | LaTeX source of the paper: `main.tex`, `references.bib`, the generated results table and the figures |
@@ -69,7 +69,7 @@ xelatex main && bibtex main && xelatex main && xelatex main
 
 The translations build the same way inside `paper/i18n/<lang>/` (XeLaTeX, polyglossia). They need the Noto fonts
 (Liberation Serif/Sans with Greek, Noto Naskh Arabic, Noto Serif/Sans Hebrew, Noto Serif/Sans CJK SC/JP/KR, Noto Serif/Sans Devanagari), the `xecjk` and `bidi` packages, and
-hyphenation patterns for French, German, Spanish, Portuguese, Italian, Greek, Turkish, Ukrainian and Hindi (Italian also needs `hyph-quote-it.tex`). `ctexhook.sty` in the Chinese, Japanese and Korean folders
+hyphenation patterns for French, German, Spanish, Portuguese, Italian, Greek, Turkish, Polish, Ukrainian and Hindi (Italian also needs `hyph-quote-it.tex`). `ctexhook.sty` in the Chinese, Japanese and Korean folders
 is a minimal stand-in for the file of the same name from ctex, which xeCJK loads. `paper/i18n/translate_table.py`
 turns the English results table into a translated one with `i18n/<lang>/tab_labels.json`. The results table comes from
 `paper/make_tab_tts.py` (`scripts/eval/aggregate.py` writes the `results.json` it reads); the figures come from
