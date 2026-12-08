@@ -639,7 +639,7 @@ Sprecher des Korpus 0,657.
 \subsection{Ergebnisse}
 Tabelle~\ref{tab:tts} zeigt die Ergebnisse.
 Unter den Klonmodellen ist OmniVoice mit der ukrainischen LoRA am verständlichsten und robustesten: Seine CER
-beträgt 0,83\,\%, und es scheitert bei 0,4\,\% der Sätze, gegenüber 1,02\,\% und 1,5\,\% bei Higgs Audio v3,
+beträgt 0,82\,\%, und es scheitert bei 0,6\,\% der Sätze, gegenüber 1,02\,\% und 1,5\,\% bei Higgs Audio v3,
 1,22\,\% und 2,3\,\% bei HolosTTS, 1,33\,\% und 1,9\,\% bei FireRedTTS3, 1,65\,\% und 2,8\,\% bei VoXtream3 sowie 2,28\,\% und 5,1\,\% bei mova-tts. HolosTTS weist die höchste
 vorhergesagte Natürlichkeit auf, mit einem UTMOS von 3,96, dicht gefolgt von Higgs Audio v3 (3,94), dann
 OmniVoice (3,77), VoXtream3 (3,68), FireRedTTS3 (3,49) und mova-tts (3,33), und ist zudem bei Weitem das schnellste: Es synthetisierte die 1\,198 Sätze
@@ -683,6 +683,20 @@ auf Russisch transkribiert. Gegenüber dem Stimm-Prompt erreichen die fünf Mode
 Aufnahmebedingungen ihres Prompts. Die Reihenfolge ähnelt derjenigen gegenüber den Aufnahmen derselben Sätze,
 mit OmniVoice am höchsten und HolosTTS am niedrigsten.
 
+\paragraph{Betonung in der Eingabe.}
+OmniVoice ist das einzige Klonmodell, das die Betonung des Korpus erhält. Um zu prüfen, ob dies seine niedrigere
+CER erklärt, erhielten auch Higgs Audio v3 und FireRedTTS3 den betonten Text, für den Satz und für das
+Transkript des Prompts. Keines der beiden liest die Zeichen laut mit, und ihr UTMOS steigt leicht (von 3,94 auf
+3,97 und von 3,49 auf 3,50), ihre CER sinkt jedoch nicht. Sie bleibt bei FireRedTTS3 etwa gleich (1,33\,\% und
+1,43\,\%, nicht signifikant) und steigt bei Higgs Audio v3 (von 1,02\,\% auf 1,47\,\% mit w2v-bert-v6 und von
+0,99\,\% auf 1,81\,\% mit Parakeet, beides signifikant), das dann häufiger das Ende eines Satzes auslässt, etwa
+die Wörter nach einer Frage oder einem Ausruf, vor allem bei lada und tetiana. Betonungszeichen helfen also nur
+einem Modell, das mit ihnen trainiert wurde, und die niedrigere CER von OmniVoice geht nicht allein auf die
+Betonung des Korpus zurück. OmniVoice selbst ändert sich mit der Betonung kaum: Die Evaluation verwendet die
+Zeichen der veröffentlichten Fassung, und ein Lauf mit den Zeichen vor der Tagger-Prüfung
+(Abschnitt~\ref{sec:corpus}; 314 Testsätze unterscheiden sich) ergibt dieselben Werte für UTMOS und SIM und
+eine CER von 0,83\,\%.
+
 \begin{table*}[t]
 \centering
 \caption{Robustheit der Metriken auf den 1\,198 Testsätzen: CER und Fehlerrate (CER über 10\,\%) mit
@@ -697,7 +711,7 @@ Stimm-Prompt. mova-tts verwendet für vier der fünf Sprecher eigene Presets und
 System & w2v-bert & Parakeet & w2v-bert & Parakeet & Satz & Prompt \\
 \midrule
 Aufnahmen       & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
-OmniVoice       & 0.83 & 0.85 & 0.4 & 1.3 & 0.959 & 0.965 \\
+OmniVoice       & 0.82 & 0.82 & 0.6 & 0.9 & 0.959 & 0.965 \\
 HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
 Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
 VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
@@ -729,9 +743,10 @@ Aufnahmen) ist der niedrigste aller Systeme: lada erhält erneut die niedrigste 
 schneller als die Sprecher (mediane Dauer 90\,\% der Aufnahme).
 
 Der Vergleich der Klonmodelle unterliegt drei Vorbehalten. Die Systeme erhalten unterschiedlichen Text: OmniVoice
-erhält die Betonung des Korpus (vor der Tagger-Prüfung aus Abschnitt~\ref{sec:corpus}), HolosTTS die Betonung
-eines Wörterbuchmodells, VoXtream3 die Betonung von espeak-ng, und mova-tts, Higgs Audio v3 und FireRedTTS3 sagen die Betonung selbst vorher, sodass ein Teil des
-CER-Abstands auf die Betonungsvorhersage zurückgehen kann.
+erhält die Betonung des Korpus, HolosTTS die Betonung eines Wörterbuchmodells, VoXtream3 die Betonung von
+espeak-ng, und mova-tts, Higgs Audio v3 und FireRedTTS3 sagen die Betonung selbst vorher. Erhalten zwei von
+ihnen die Betonung des Korpus, sinkt ihre CER nicht (Absatz \emph{Betonung in der Eingabe} oben); der
+CER-Abstand ist also nicht nur eine Frage der Betonung in der Eingabe.
 Keine Modellkarte führt ihre Trainingsdaten im Detail auf, und die Stimmen dieses Korpus sind frei verfügbar,
 sodass die Testsätze im Training gesehen worden sein könnten. Schließlich ist UTMOS ein Prädiktor, der auf
 englischen Hörtests trainiert wurde; ein Hörtest mit Muttersprachlern ist erforderlich, um die Rangfolge zu

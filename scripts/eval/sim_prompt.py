@@ -20,6 +20,8 @@ from scipy.signal import resample_poly
 
 VOICES = ['kateryna', 'lada', 'mykyta', 'oleksa', 'tetiana']
 SYSTEMS = ['omnivoice', 'holos', 'higgs', 'voxtream', 'firered']
+# re-runs: OmniVoice on the pre-2026-12-07 stress; Higgs Audio v3 and FireRedTTS3 given the stressed text
+SYSTEMS += ['omnivoice_oldstress', 'higgs_st', 'firered_st']
 
 
 def find(root, v, name):

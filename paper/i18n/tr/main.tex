@@ -640,7 +640,7 @@ SIM için, aynı konuşmacının iki gerçek kaydı ortalama 0,944'e; derlemin i
 \subsection{Sonuçlar}
 Tablo~\ref{tab:tts} sonuçları vermektedir.
 Klonlama modelleri arasında en anlaşılır ve en gürbüz model, Ukraynaca LoRA ile OmniVoice'tur: CER'i
-\%0,83'tür ve cümlelerin \%0,4'ünde başarısız olur; bu değerler Higgs Audio v3 için \%1,02 ve \%1,5; HolosTTS
+\%0,82'dir ve cümlelerin \%0,6'sında başarısız olur; bu değerler Higgs Audio v3 için \%1,02 ve \%1,5; HolosTTS
 için \%1,22 ve \%2,3; FireRedTTS3 için \%1,33 ve \%1,9; VoXtream3 için \%1,65 ve \%2,8; mova-tts için ise
 \%2,28 ve \%5,1'dir. Tahmini doğallığı en yüksek model, 3,96'lık UTMOS değeriyle HolosTTS'dir; onu yakından
 Higgs Audio v3 (3,94), ardından OmniVoice (3,77), VoXtream3 (3,68), FireRedTTS3 (3,49) ve mova-tts (3,33)
@@ -686,6 +686,19 @@ test cümlelerinin gerçek kayıtlarının 0,955'lik değerinin üzerindedir: se
 Sıralama, aynı cümlelerin kayıtlarına göre elde edilen sıralamaya yakındır; en yüksek değer OmniVoice'ta, en
 düşük değer HolosTTS'de görülür.
 
+\paragraph{Vurgu girdisi.}
+OmniVoice, derlemin vurgusunu alan tek klonlama modelidir. Daha düşük CER'inin bununla açıklanıp
+açıklanamayacağını görmek için Higgs Audio v3 ve FireRedTTS3'e de hem cümle hem de istemin transkripsiyonu
+için vurgulu metin verilmiştir. İkisi de işaretleri sesli okumaz ve UTMOS değerleri biraz yükselir (3,94'ten
+3,97'ye ve 3,49'dan 3,50'ye), ancak CER'leri düşmez. CER, FireRedTTS3'te aynı düzeyde kalır (\%1,33 ve
+\%1,43; fark anlamlı değildir), Higgs Audio v3'te ise yükselir (w2v-bert-v6 ile \%1,02'den \%1,47'ye,
+Parakeet ile \%0,99'dan \%1,81'e; her iki fark da anlamlıdır). Bu durumda Higgs Audio v3, özellikle lada ve
+tetiana'da, bir soru ya da ünlemden sonraki sözcükler gibi cümle sonlarını daha sık atlar. Dolayısıyla vurgu
+işaretleri yalnızca bu işaretlerle eğitilmiş bir modele yardımcı olur ve OmniVoice'un daha düşük CER'i yalnızca
+derlemin vurgusundan kaynaklanmaz. OmniVoice'un kendisi vurguyla pek değişmez: değerlendirmede yayımlanan
+sürümün işaretleri kullanılır; etiketleyici denetiminden önceki işaretlerle (Bölüm~\ref{sec:corpus}; 314 test
+cümlesi farklıdır) yapılan bir çalıştırma aynı UTMOS ve SIM değerlerini ve \%0,83'lük bir CER verir.
+
 \begin{table*}[t]
 \centering
 \caption{1\,198 test cümlesinde ölçütlerin gürbüzlüğü: w2v-bert-v6 ve Parakeet TDT 0.6B v3 ile CER ve
@@ -700,7 +713,7 @@ mova-tts, beş konuşmacının dördü için kendi ön ayarlarını kullanır; b
 Sistem & w2v-bert & Parakeet & w2v-bert & Parakeet & cümle & istem \\
 \midrule
 Kayıtlar        & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
-OmniVoice       & 0.83 & 0.85 & 0.4 & 1.3 & 0.959 & 0.965 \\
+OmniVoice       & 0.82 & 0.82 & 0.6 & 0.9 & 0.959 & 0.965 \\
 HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
 Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
 VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
@@ -732,9 +745,10 @@ sistemler arasında en düşüktür: en düşük puanı yine lada alır (2,83) v
 konuşur (medyan süre, kaydın \%90'ı).
 
 Klonlama modellerinin karşılaştırılmasında üç çekince vardır. Sistemler farklı metinler alır: OmniVoice
-derlemin vurgusunu (Bölüm~\ref{sec:corpus}'teki etiketleyici denetiminden önceki hâliyle), HolosTTS bir sözlük
-modelinin vurgusunu, VoXtream3 espeak-ng aracının vurgusunu alır; mova-tts, Higgs Audio v3 ve FireRedTTS3
-ise vurguyu kendileri tahmin eder. Dolayısıyla CER farkının bir kısmı vurgu tahmininden kaynaklanıyor olabilir.
+derlemin vurgusunu, HolosTTS bir sözlük modelinin vurgusunu, VoXtream3 espeak-ng aracının vurgusunu alır;
+mova-tts, Higgs Audio v3 ve FireRedTTS3 ise vurguyu kendileri tahmin eder. Bunlardan ikisine derlemin vurgusunun
+verilmesi CER'lerini düşürmez (yukarıdaki \emph{Vurgu girdisi} paragrafı); dolayısıyla CER farkı yalnızca vurgu
+girdisi meselesi değildir.
 Hiçbir model kartı eğitim verilerini ayrıntılı olarak listelemez ve bu derlemin sesleri açıkça erişilebilir
 olduğundan test cümleleri eğitimde görülmüş olabilir. Son olarak UTMOS, İngilizce dinleme testleriyle
 eğitilmiş bir tahmincidir; sıralamayı doğrulamak için ana dili Ukraynaca olan dinleyicilerle bir dinleme testi

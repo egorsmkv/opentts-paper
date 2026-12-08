@@ -658,7 +658,7 @@ de deux locuteurs différents du corpus 0,657.
 \subsection{Résultats}
 Le tableau~\ref{tab:tts} présente les résultats.
 Parmi les modèles de clonage, OmniVoice avec le LoRA ukrainien est le plus intelligible et le plus robuste : son
-CER est de 0,83\,\% et il échoue sur 0,4\,\% des phrases, contre 1,02\,\% et 1,5\,\% pour Higgs Audio v3,
+CER est de 0,82\,\% et il échoue sur 0,6\,\% des phrases, contre 1,02\,\% et 1,5\,\% pour Higgs Audio v3,
 1,22\,\% et 2,3\,\% pour HolosTTS, 1,33\,\% et 1,9\,\% pour FireRedTTS3, 1,65\,\% et 2,8\,\% pour VoXtream3 et 2,28\,\% et 5,1\,\% pour mova-tts. HolosTTS obtient le naturel prédit le
 plus élevé, avec un UTMOS de 3,96, suivi de près par Higgs Audio v3 (3,94), puis par OmniVoice (3,77), VoXtream3 (3,68),
 FireRedTTS3 (3,49) et mova-tts (3,33), et c'est aussi de loin le plus rapide : il a synthétisé les 1\,198~phrases en trois minutes
@@ -703,6 +703,19 @@ transcrit quelques-unes en russe. Par rapport à l'invite vocale, les cinq modè
 reproduit les conditions d'enregistrement de son invite. L'ordre est proche de celui obtenu par rapport aux
 enregistrements des mêmes phrases, avec OmniVoice en tête et HolosTTS en dernier.
 
+\paragraph{Accentuation en entrée.}
+OmniVoice est le seul modèle de clonage à recevoir l'accentuation du corpus. Pour vérifier si cela explique son
+CER plus bas, Higgs Audio v3 et FireRedTTS3 ont eux aussi reçu le texte accentué, pour la phrase et pour la
+transcription de l'invite. Aucun des deux ne lit les marques à voix haute, et leur UTMOS augmente légèrement
+(de 3,94 à 3,97 et de 3,49 à 3,50), mais leur CER ne baisse pas. Il reste stable pour FireRedTTS3 (1,33\,\% et
+1,43\,\%, écart non significatif) et augmente pour Higgs Audio v3 (de 1,02\,\% à 1,47\,\% avec w2v-bert-v6 et de
+0,99\,\% à 1,81\,\% avec Parakeet, deux écarts significatifs), qui omet alors plus souvent la fin d'une phrase,
+comme les mots qui suivent une question ou une exclamation, surtout pour lada et tetiana. Les marques d'accent
+n'aident donc qu'un modèle entraîné avec elles, et le CER plus bas d'OmniVoice ne s'explique pas par la seule
+accentuation du corpus. OmniVoice lui-même varie peu avec l'accentuation : l'évaluation utilise les marques de
+la version publiée, et une exécution avec les marques antérieures à la vérification par l'étiqueteur
+(section~\ref{sec:corpus} ; 314~phrases de test diffèrent) donne les mêmes UTMOS et SIM et un CER de 0,83\,\%.
+
 \begin{table*}[t]
 \centering
 \caption{Robustesse des métriques sur les 1\,198~phrases de test : CER et taux d'échec (CER supérieur à
@@ -718,7 +731,7 @@ n'a donc pas de SIM par rapport à l'invite.}
 Système & w2v-bert & Parakeet & w2v-bert & Parakeet & phrase & invite \\
 \midrule
 Enregistrements & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
-OmniVoice       & 0.83 & 0.85 & 0.4 & 1.3 & 0.959 & 0.965 \\
+OmniVoice       & 0.82 & 0.82 & 0.6 & 0.9 & 0.959 & 0.965 \\
 HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
 Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
 VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
@@ -752,10 +765,10 @@ pour les enregistrements) est le plus bas de tous les systèmes : lada obtient d
 (2,83), et le modèle parle plus vite que les locuteurs (durée médiane de 90\,\% de celle de l'enregistrement).
 
 La comparaison des modèles de clonage appelle trois réserves. Les systèmes ne reçoivent pas le même texte :
-OmniVoice reçoit l'accentuation du corpus (antérieure à la vérification par l'étiqueteur décrite à la
-section~\ref{sec:corpus}), HolosTTS celle d'un modèle de dictionnaire, VoXtream3 celle d'espeak-ng, tandis que mova-tts, Higgs Audio v3
-et FireRedTTS3 prédisent eux-mêmes l'accent, de sorte qu'une partie de l'écart de CER peut provenir de la prédiction de
-l'accent.
+OmniVoice reçoit l'accentuation du corpus, HolosTTS celle d'un modèle de dictionnaire, VoXtream3 celle
+d'espeak-ng, tandis que mova-tts, Higgs Audio v3 et FireRedTTS3 prédisent eux-mêmes l'accent. Donner
+l'accentuation du corpus à deux d'entre eux ne fait pas baisser leur CER (paragraphe \emph{Accentuation en
+entrée} ci-dessus), de sorte que l'écart de CER ne tient pas seulement à l'accentuation en entrée.
 Aucune fiche de modèle ne détaille ses données d'entraînement, et les voix de ce corpus sont librement
 accessibles, si bien que les phrases de test ont pu être vues à l'entraînement. Enfin, UTMOS est un prédicteur
 entraîné sur des tests d'écoute en anglais ; un test d'écoute avec des locuteurs natifs est nécessaire pour

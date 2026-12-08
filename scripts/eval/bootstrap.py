@@ -1,13 +1,15 @@
 """Bootstrap confidence intervals for the six cloning systems on the 756 shared test sentences.
 
-Usage: python bootstrap.py <out dir>
+Usage: python bootstrap.py <out dir> [<extra system> ...]
 Two resampling schemes, 10,000 replicates each, the same replicates for every system (paired):
   sent : sentences resampled within each speaker (speaker shares fixed); the unit is the sentence,
          which is shared by all systems, so system differences are paired.
   spk  : two-level; speakers resampled with replacement, then sentences within each drawn speaker;
          shows how much a result depends on the five voices.
 Metrics: UTMOS, CER (w2v-bert-v6 and Parakeet v3, pooled), failure rate (CER > 10%), SIM against the
-recording of the same sentence. Writes out/bootstrap.json.
+recording of the same sentence. Extra systems (e.g. the re-runs omnivoice_oldstress, higgs_st, firered_st)
+are added to the six and enter the paired differences; the replicates do not depend on them. Writes
+out/bootstrap.json.
 """
 
 import json
@@ -26,6 +28,8 @@ B = 10000
 
 def main():
     out = Path(sys.argv[1])
+    global SYSTEMS
+    SYSTEMS = SYSTEMS + sys.argv[2:]
     meta = [json.loads(l) for l in open(out / 'meta.jsonl')]
     met = {m['id']: m for m in map(json.loads, open(out / 'metrics.jsonl'))}
     ids = [m['id'] for m in meta]

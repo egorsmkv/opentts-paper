@@ -595,7 +595,7 @@ speakers of the corpus 0.657.
 \subsection{Results}
 Table~\ref{tab:tts} gives the results.
 Among the cloning models, OmniVoice with the Ukrainian LoRA is the most intelligible and robust: its CER is
-0.83\% and it fails on 0.4\% of the sentences, against 1.02\% and 1.5\% for Higgs Audio v3, 1.22\% and 2.3\%
+0.82\% and it fails on 0.6\% of the sentences, against 1.02\% and 1.5\% for Higgs Audio v3, 1.22\% and 2.3\%
 for HolosTTS, 1.33\% and 1.9\% for FireRedTTS3, 1.65\% and 2.8\% for VoXtream3 and 2.28\% and 5.1\% for mova-tts. HolosTTS has the highest predicted naturalness, with a UTMOS of
 3.96, closely followed by Higgs Audio v3 (3.94), then OmniVoice (3.77), VoXtream3 (3.68), FireRedTTS3 (3.49) and mova-tts (3.33), and it is also by far the fastest: it synthesised the 1,198 sentences in about three minutes on
 one GPU. Its speaker similarity, however, is the lowest (0.933 against 0.948--0.959), which fits a voice
@@ -639,6 +639,18 @@ reach a SIM of 0.959--0.965, above the 0.955 of the real recordings of the test 
 the recording conditions of its prompt. The order is close to that against the recordings of the same
 sentences, with OmniVoice highest and HolosTTS lowest.
 
+\paragraph{Stress input.}
+OmniVoice is the only cloning model given the stress of the corpus. To see whether this explains its lower CER,
+Higgs Audio v3 and FireRedTTS3 were also given the stressed text, for the sentence and for the transcript of
+the prompt. Neither reads the marks aloud, and their UTMOS rises slightly (from 3.94 to 3.97 and from 3.49 to
+3.50), but their CER does not fall. It stays level for FireRedTTS3 (1.33\% and 1.43\%, not significant) and
+rises for Higgs Audio v3 (from 1.02\% to 1.47\% with w2v-bert-v6 and from 0.99\% to 1.81\% with Parakeet, both
+significant), which then more often drops the end of a sentence, such as the words after a question or an
+exclamation, mostly for lada and tetiana. Stress marks thus help only a model trained with them, and the lower
+CER of OmniVoice does not come from the corpus stress alone. OmniVoice itself changes little with the
+stress: the evaluation uses the marks of the release, and a run on the marks before the tagger check
+(Section~\ref{sec:corpus}; 314 test sentences differ) gives the same UTMOS and SIM and a CER of 0.83\%.
+
 \begin{table*}[t]
 \centering
 \caption{Robustness of the metrics on the 1,198 test sentences: CER and failure rate (CER above 10\%) with
@@ -653,7 +665,7 @@ voice prompt. mova-tts uses its own presets for four of the five speakers, so it
 System & w2v-bert & Parakeet & w2v-bert & Parakeet & sentence & prompt \\
 \midrule
 Recordings      & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
-OmniVoice       & 0.83 & 0.85 & 0.4 & 1.3 & 0.959 & 0.965 \\
+OmniVoice       & 0.82 & 0.82 & 0.6 & 0.9 & 0.959 & 0.965 \\
 HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
 Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
 VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
@@ -683,8 +695,9 @@ recordings) is the lowest of all systems: lada again gets the lowest score (2.83
 speakers (median duration 90\% of the recording).
 
 The comparison of the cloning models has three caveats. The systems receive different text: OmniVoice gets
-the stress of the corpus (before the tagger check of Section~\ref{sec:corpus}), HolosTTS the stress of a
-dictionary model, VoXtream3 the stress of espeak-ng, and mova-tts, Higgs Audio v3 and FireRedTTS3 predict stress themselves, so part of the CER gap may come from stress prediction.
+the stress of the corpus, HolosTTS the stress of a dictionary model, VoXtream3 the stress of espeak-ng, and
+mova-tts, Higgs Audio v3 and FireRedTTS3 predict stress themselves. Giving two of them the corpus stress does not
+lower their CER (paragraph \emph{Stress input} above), so the CER gap is not only a matter of the stress input.
 No model card lists its training data in detail, and the voices of this corpus are openly available, so the
 test sentences may have been seen in training. Finally, UTMOS is a predictor trained on English listening
 tests; a listening test with native speakers is needed to confirm the ranking.

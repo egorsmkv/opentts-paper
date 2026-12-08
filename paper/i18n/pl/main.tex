@@ -642,7 +642,7 @@ korpusu~-- 0,657.
 \subsection{Wyniki}
 Wyniki przedstawia tabela~\ref{tab:tts}.
 Spośród modeli klonujących najbardziej zrozumiały i~najbardziej niezawodny jest OmniVoice z~ukraińskim LoRA:
-jego CER wynosi 0,83\,\%, a~zawodzi on w~0,4\,\% zdań, wobec 1,02\,\% i~1,5\,\% dla Higgs Audio v3, 1,22\,\%
+jego CER wynosi 0,82\,\%, a~zawodzi on w~0,6\,\% zdań, wobec 1,02\,\% i~1,5\,\% dla Higgs Audio v3, 1,22\,\%
 i~2,3\,\% dla HolosTTS, 1,33\,\% i~1,9\,\% dla FireRedTTS3, 1,65\,\% i~2,8\,\% dla VoXtream3 oraz 2,28\,\%
 i~5,1\,\% dla mova-tts. Najwyższą przewidywaną naturalność ma HolosTTS z~UTMOS równym 3,96, tuż przed Higgs
 Audio v3 (3,94); dalej plasują się OmniVoice (3,77), VoXtream3 (3,68), FireRedTTS3 (3,49) i~mova-tts (3,33).
@@ -687,6 +687,19 @@ SIM 0,959--0,965, czyli więcej niż rzeczywiste nagrania zdań testowych (0,955
 swojego promptu. Kolejność jest zbliżona do kolejności względem nagrań tych samych zdań: najwyżej plasuje się
 OmniVoice, najniżej HolosTTS.
 
+\paragraph{Akcentuacja na wejściu.}
+OmniVoice jest jedynym modelem klonującym, który otrzymuje akcentuację z~korpusu. Aby sprawdzić, czy to
+wyjaśnia jego niższy CER, również Higgs Audio v3 i~FireRedTTS3 otrzymały tekst ze znakami akcentu, zarówno dla
+zdania, jak i~dla transkrypcji promptu. Żaden z~nich nie odczytuje znaków na głos, a~ich UTMOS nieznacznie
+rośnie (z~3,94 do 3,97 i~z~3,49 do 3,50), ale CER nie spada. Dla FireRedTTS3 pozostaje na tym samym poziomie
+(1,33\,\% i~1,43\,\%, różnica nieistotna), a~dla Higgs Audio v3 rośnie (z~1,02\,\% do 1,47\,\% z~w2v-bert-v6
+i~z~0,99\,\% do 1,81\,\% z~Parakeet, obie różnice istotne); model ten częściej pomija wtedy koniec zdania,
+np.~wyrazy po pytaniu lub wykrzyknieniu, głównie w~głosach lada i~tetiana. Znaki akcentu pomagają więc tylko
+modelowi trenowanemu z~ich użyciem, a~niższy CER OmniVoice nie wynika wyłącznie z~akcentuacji korpusu. Sam
+OmniVoice niewiele się zmienia zależnie od akcentuacji: w~ewaluacji użyto znaków z~wydania korpusu, a~przebieg
+ze znakami sprzed weryfikacji tagerem (rozdział~\ref{sec:corpus}; różni się 314 zdań testowych) daje te same
+UTMOS i~SIM oraz CER równy 0,83\,\%.
+
 \begin{table*}[t]
 \centering
 \caption{Odporność metryk na 1198 zdaniach testowych: CER i~odsetek niepowodzeń (CER powyżej 10\,\%)
@@ -701,7 +714,7 @@ referencyjnego (promptu). mova-tts korzysta z~własnych presetów dla czterech z
 System & w2v-bert & Parakeet & w2v-bert & Parakeet & zdanie & prompt \\
 \midrule
 Nagrania        & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
-OmniVoice       & 0.83 & 0.85 & 0.4 & 1.3 & 0.959 & 0.965 \\
+OmniVoice       & 0.82 & 0.82 & 0.6 & 0.9 & 0.959 & 0.965 \\
 HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
 Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
 VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
@@ -734,9 +747,10 @@ spośród wszystkich systemów: lada znów otrzymuje najniższy wynik (2,83), a~
 (mediana czasu trwania 90\,\% nagrania).
 
 Porównanie modeli klonujących obarczone jest trzema zastrzeżeniami. Systemy otrzymują różny tekst: OmniVoice
-dostaje akcentuację z~korpusu (sprzed weryfikacji tagerem opisanej w~rozdziale~\ref{sec:corpus}), HolosTTS~--
-akcentuację z~modelu słownikowego, VoXtream3~-- z~espeak-ng, a~mova-tts, Higgs Audio v3 i~FireRedTTS3 same
-przewidują akcent, więc część różnic w~CER może wynikać z~predykcji akcentu.
+dostaje akcentuację z~korpusu, HolosTTS~-- akcentuację z~modelu słownikowego, VoXtream3~-- z~espeak-ng,
+a~mova-tts, Higgs Audio v3 i~FireRedTTS3 same przewidują akcent. Podanie dwóm z~nich akcentuacji z~korpusu nie
+obniża ich CER (paragraf \emph{Akcentuacja na wejściu} powyżej), więc różnica w~CER nie sprowadza się wyłącznie
+do akcentuacji na wejściu.
 Żadna karta modelu nie opisuje szczegółowo danych treningowych, a~głosy z~tego korpusu są otwarcie dostępne,
 więc zdania testowe mogły wystąpić w~danych treningowych. Wreszcie UTMOS jest predyktorem trenowanym na
 anglojęzycznych testach odsłuchowych; do potwierdzenia rankingu potrzebny jest test odsłuchowy z~udziałem

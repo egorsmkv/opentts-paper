@@ -646,7 +646,7 @@ diferentes do corpus, 0,657.
 \subsection{Resultados}
 A tabela~\ref{tab:tts} apresenta os resultados.
 Entre os modelos de clonagem, o OmniVoice com o LoRA ucraniano é o mais inteligível e robusto: o seu CER é de
-0,83\,\% e falha em 0,4\,\% das frases, contra 1,02\,\% e 1,5\,\% do Higgs Audio v3, 1,22\,\% e 2,3\,\% do
+0,82\,\% e falha em 0,6\,\% das frases, contra 1,02\,\% e 1,5\,\% do Higgs Audio v3, 1,22\,\% e 2,3\,\% do
 HolosTTS, 1,33\,\% e 1,9\,\% do FireRedTTS3, 1,65\,\% e 2,8\,\% do VoXtream3 e 2,28\,\% e 5,1\,\% do
 mova-tts. O HolosTTS tem a naturalidade prevista mais elevada, com um UTMOS de 3,96, seguido de perto pelo
 Higgs Audio v3 (3,94) e depois pelo OmniVoice (3,77), pelo VoXtream3 (3,68), pelo FireRedTTS3 (3,49) e pelo
@@ -690,6 +690,20 @@ quais transcreve em russo. Face à gravação de referência, os cinco modelos q
 gravação da sua referência. A ordem é próxima da obtida face às gravações das mesmas frases, com o OmniVoice em
 primeiro lugar e o HolosTTS em último.
 
+\paragraph{Acentuação na entrada.}
+O OmniVoice é o único modelo de clonagem que recebe a acentuação do corpus. Para verificar se isto explica o seu
+CER mais baixo, o Higgs Audio v3 e o FireRedTTS3 receberam também o texto acentuado, tanto para a frase como
+para a transcrição da gravação de referência. Nenhum dos dois lê as marcas em voz alta, e o seu UTMOS sobe
+ligeiramente (de 3,94 para 3,97 e de 3,49 para 3,50), mas o seu CER não desce. Mantém-se estável no
+FireRedTTS3 (1,33\,\% e 1,43\,\%, diferença não significativa) e sobe no Higgs Audio v3 (de 1,02\,\% para
+1,47\,\% com o w2v-bert-v6 e de 0,99\,\% para 1,81\,\% com o Parakeet, ambas as diferenças significativas), que
+passa então a omitir com mais frequência o fim de uma frase, como as palavras a seguir a uma pergunta ou a uma
+exclamação, sobretudo para lada e tetiana. As marcas de acento só ajudam, portanto, um modelo treinado com elas,
+e o CER mais baixo do OmniVoice não se deve apenas à acentuação do corpus. O próprio OmniVoice pouco muda com a
+acentuação: a avaliação usa as marcas da versão publicada, e uma execução com as marcas anteriores à
+verificação com o etiquetador (secção~\ref{sec:corpus}; diferem 314~frases de teste) dá os mesmos UTMOS e SIM
+e um CER de 0,83\,\%.
+
 \begin{table*}[t]
 \centering
 \caption{Robustez das métricas nas 1198~frases de teste: CER e taxa de falhas (CER superior a 10\,\%) com o
@@ -705,7 +719,7 @@ que não tem SIM face à gravação de referência.}
 Sistema & w2v-bert & Parakeet & w2v-bert & Parakeet & frase & referência \\
 \midrule
 Gravações       & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
-OmniVoice       & 0.83 & 0.85 & 0.4 & 1.3 & 0.959 & 0.965 \\
+OmniVoice       & 0.82 & 0.82 & 0.6 & 0.9 & 0.959 & 0.965 \\
 HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
 Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
 VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
@@ -738,10 +752,10 @@ o mais baixo de todos os sistemas: lada volta a obter a pontuação mais baixa (
 depressa do que os locutores (duração mediana de 90\,\% da gravação).
 
 A comparação entre os modelos de clonagem tem três ressalvas. Os sistemas recebem textos diferentes: o
-OmniVoice recebe a acentuação do corpus (anterior à verificação com o etiquetador descrita na
-secção~\ref{sec:corpus}), o HolosTTS a de um modelo de dicionário, o VoXtream3 a do espeak-ng, e o mova-tts, o
-Higgs Audio v3 e o FireRedTTS3 preveem eles próprios o acento, pelo que parte da diferença de CER pode dever-se
-à previsão do acento.
+OmniVoice recebe a acentuação do corpus, o HolosTTS a de um modelo de dicionário, o VoXtream3 a do espeak-ng,
+e o mova-tts, o Higgs Audio v3 e o FireRedTTS3 preveem eles próprios o acento. Dar a acentuação do corpus a dois
+deles não reduz o seu CER (parágrafo \emph{Acentuação na entrada} acima), pelo que a diferença de CER não se
+explica apenas pela acentuação na entrada.
 Nenhuma ficha de modelo descreve em pormenor os dados de treino, e as vozes deste corpus estão disponíveis
 abertamente, pelo que as frases de teste podem ter sido vistas no treino. Por fim, o UTMOS é um preditor treinado
 com testes de audição em inglês; é necessário um teste de audição com falantes nativos para confirmar a

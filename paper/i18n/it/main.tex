@@ -651,7 +651,7 @@ parlanti diversi del corpus 0,657.
 \subsection{Risultati}
 La tabella~\ref{tab:tts} riporta i risultati.
 Tra i modelli di clonazione, OmniVoice con il LoRA ucraino è il più intelligibile e robusto: il suo CER è dello
-0,83\,\% e fallisce sullo 0,4\,\% delle frasi, contro l’1,02\,\% e l’1,5\,\% di Higgs Audio v3, l’1,22\,\% e il
+0,82\,\% e fallisce sullo 0,6\,\% delle frasi, contro l’1,02\,\% e l’1,5\,\% di Higgs Audio v3, l’1,22\,\% e il
 2,3\,\% di HolosTTS, l’1,33\,\% e l’1,9\,\% di FireRedTTS3, l’1,65\,\% e il 2,8\,\% di VoXtream3 e il 2,28\,\% e
 il 5,1\,\% di mova-tts. HolosTTS ha la naturalezza predetta più alta, con un UTMOS di 3,96, seguito da vicino da
 Higgs Audio v3 (3,94) e poi da OmniVoice (3,77), VoXtream3 (3,68), FireRedTTS3 (3,49) e mova-tts (3,33); è
@@ -695,6 +695,19 @@ trascritte in russo. Rispetto al prompt vocale, i cinque modelli che clonano a p
 le condizioni di registrazione del proprio prompt. L’ordine è vicino a quello ottenuto rispetto alle
 registrazioni delle stesse frasi, con OmniVoice al primo posto e HolosTTS all’ultimo.
 
+\paragraph{Accentazione in ingresso.}
+OmniVoice è l’unico modello di clonazione che riceve l’accentazione del corpus. Per verificare se ciò spieghi
+il suo CER più basso, anche Higgs Audio v3 e FireRedTTS3 hanno ricevuto il testo accentato, sia per la frase
+sia per la trascrizione del prompt. Nessuno dei due pronuncia i segni, e il loro UTMOS sale leggermente (da
+3,94 a 3,97 e da 3,49 a 3,50), ma il loro CER non diminuisce. Resta stabile per FireRedTTS3 (1,33\,\% e
+1,43\,\%, differenza non significativa) e sale per Higgs Audio v3 (dall’1,02\,\% all’1,47\,\% con w2v-bert-v6
+e dallo 0,99\,\% all’1,81\,\% con Parakeet, differenze entrambe significative), che in tal caso omette più
+spesso la fine di una frase, come le parole dopo una domanda o un’esclamazione, soprattutto per lada e tetiana.
+I segni d’accento aiutano quindi solo un modello addestrato con essi, e il CER più basso di OmniVoice non deriva
+soltanto dall’accentazione del corpus. OmniVoice stesso cambia poco con l’accentazione: la valutazione usa i
+segni del rilascio, e un’esecuzione con i segni precedenti alla verifica con l’etichettatore
+(sezione~\ref{sec:corpus}; 314~frasi di test differiscono) dà gli stessi UTMOS e SIM e un CER dello 0,83\,\%.
+
 \begin{table*}[t]
 \centering
 \caption{Robustezza delle metriche sulle 1198~frasi di test: CER e tasso di fallimento (CER superiore al
@@ -709,7 +722,7 @@ rispetto al prompt vocale. mova-tts usa i propri preset per quattro dei cinque p
 Sistema & w2v-bert & Parakeet & w2v-bert & Parakeet & frase & prompt \\
 \midrule
 Registrazioni   & 1.33 & 1.28 & 1.6 & 2.8 & 0.944 & 0.955 \\
-OmniVoice       & 0.83 & 0.85 & 0.4 & 1.3 & 0.959 & 0.965 \\
+OmniVoice       & 0.82 & 0.82 & 0.6 & 0.9 & 0.959 & 0.965 \\
 HolosTTS        & 1.22 & 1.20 & 2.3 & 2.7 & 0.933 & 0.945 \\
 Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
 VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
@@ -742,10 +755,10 @@ contro 3,58 delle registrazioni) è il più basso di tutti i sistemi: lada ottie
 (2,83), e il modello parla più velocemente dei parlanti (durata mediana pari al 90\,\% della registrazione).
 
 Il confronto tra i modelli di clonazione presenta tre avvertenze. I sistemi ricevono testi diversi: OmniVoice
-riceve l’accentazione del corpus (precedente alla verifica con l’etichettatore descritta nella
-sezione~\ref{sec:corpus}), HolosTTS quella di un modello a dizionario, VoXtream3 quella di espeak-ng, mentre
-mova-tts, Higgs Audio v3 e FireRedTTS3 predicono l’accento autonomamente, per cui parte del divario di CER
-potrebbe dipendere dalla predizione dell’accento.
+riceve l’accentazione del corpus, HolosTTS quella di un modello a dizionario, VoXtream3 quella di espeak-ng,
+mentre mova-tts, Higgs Audio v3 e FireRedTTS3 predicono l’accento autonomamente. Fornire a due di essi
+l’accentazione del corpus non ne abbassa il CER (paragrafo \emph{Accentazione in ingresso} più sopra), per cui
+il divario di CER non dipende soltanto dall’accentazione in ingresso.
 Nessuna model card descrive in dettaglio i dati di addestramento, e le voci di questo corpus sono liberamente
 disponibili, per cui le frasi di test potrebbero essere state viste in addestramento. Infine, UTMOS è un
 predittore addestrato su test di ascolto in inglese; per confermare la classifica è necessario un test di

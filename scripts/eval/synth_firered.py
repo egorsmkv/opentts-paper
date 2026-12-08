@@ -7,10 +7,14 @@ defaults: CFG 2.0, 10 flow-matching steps, seed 1234, prompt peak-normalised to 
 bf16 (it runs under bf16 autocast in the reference code); everything else in fp32.
 Usage: python synth_firered.py <opentts root with voices/> <out dir>
 out/firered/<voice>/<id>.wav, out/meta_firered.jsonl (resumable)
+With STRESSED=1 in the environment the model is given the stressed text instead (text_stressed of the test
+sentence, and text_stressed of the prompt row as the prompt transcript), everything else unchanged;
+the outputs then go to system firered_st: out/firered_st/<voice>/<id>.wav, out/meta_firered_st.jsonl.
 """
 
 import io
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -25,6 +29,9 @@ from huggingface_hub import snapshot_download
 VOICES = ['kateryna', 'lada', 'mykyta', 'oleksa', 'tetiana']
 REFS = {'lada': '31502.ogg', 'mykyta': '54416.ogg', 'oleksa': '75268.ogg', 'tetiana': '60071.ogg'}
 SEED = 1234
+STRESSED = os.environ.get('STRESSED') == '1'
+SYSTEM = 'firered_st' if STRESSED else 'firered'
+TEXT = 'text_stressed' if STRESSED else 'text'
 
 
 def find(root, v, name):
@@ -50,7 +57,7 @@ def main():
     tts.tts_core.backbone_llm.to(torch.bfloat16)
     torch.cuda.empty_cache()
     refs = {m['voice']: m['ref'] for m in map(json.loads, open(out / 'meta.jsonl'))}
-    meta_path = out / 'meta_firered.jsonl'
+    meta_path = out / f'meta_{SYSTEM}.jsonl'
     done = {json.loads(l)['id'] for l in open(meta_path)} if meta_path.exists() else set()
     meta = open(meta_path, 'a')
     for v in VOICES:
@@ -60,8 +67,8 @@ def main():
         x = x[:, 0]
         x = x / max(float(np.abs(x).max()), 1e-9) * 0.95
         ref = torch.from_numpy(np.ascontiguousarray(x)[None, :])
-        (out / 'firered' / v).mkdir(parents=True, exist_ok=True)
-        test = pq.read_table(root / 'voices' / v / 'test.parquet', columns=['audio', 'text']).to_pylist()
+        (out / SYSTEM / v).mkdir(parents=True, exist_ok=True)
+        test = pq.read_table(root / 'voices' / v / 'test.parquet', columns=['audio', TEXT]).to_pylist()
         t0, n = time.time(), 0
         for t in test:
             uid = f'{v}_{Path(t["audio"]["path"]).stem}'
@@ -70,9 +77,9 @@ def main():
             ts = time.time()
             with torch.inference_mode():
                 wav, sr_out = tts.generate(
-                    text=t['text'],
+                    text=t[TEXT],
                     language='Ukrainian',
-                    prompt_text=r['text'],
+                    prompt_text=r[TEXT],
                     prompt_audio=ref,
                     prompt_audio_sr=sr,
                     n_timesteps=10,
@@ -81,7 +88,7 @@ def main():
                     do_tn=True,
                 )
             wav = np.clip(wav.detach().float().cpu().numpy().reshape(-1), -1, 1)
-            sf.write(out / 'firered' / v / f'{uid}.wav', wav, sr_out)
+            sf.write(out / SYSTEM / v / f'{uid}.wav', wav, sr_out)
             meta.write(
                 json.dumps(
                     {
