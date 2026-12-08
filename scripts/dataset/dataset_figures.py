@@ -3,7 +3,7 @@
 Usage: python scripts/dataset_figures.py [repo root] [out dir]
 Writes <out>/<name>.png and <out>/<name>.pdf for every figure, plus <out>/summary.json.
 PAPER=1: one-column size (3.4 in), small fonts and no built-in title/subtitle (the caption replaces them).
-FIG_LANG=<code>: translate the labels with scripts/figure_labels.json (uk, de, fr, es, pt, it, el, ar, zh, hi, ja; default English).
+FIG_LANG=<code>: translate the labels with scripts/figure_labels.json (uk, de, fr, es, pt, it, el, tr, ar, zh, hi, ja; default English).
 Requires: pyarrow, numpy, matplotlib, soundfile, pyworld (+ setuptools<81),
           ipa-uk @ git+https://github.com/patriotyk/ipa-uk@3faf05e
 Reads voices/<voice>/<split>.parquet and metadata/processing_stats.json.

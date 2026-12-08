@@ -1,4 +1,4 @@
-"""Build the OpenTTS-UK paper site (en at /; uk, de, fr, es, pt, it, el, ar (RTL), he (RTL), zh, hi, ja, ko under /<lang>/) into the opentts-paper repo.
+"""Build the OpenTTS-UK paper site (en at /; uk, de, fr, es, pt, it, el, tr, ar (RTL), he (RTL), zh, hi, ja, ko under /<lang>/) into the opentts-paper repo.
 
 Usage: python build.py <repo dir>
 Reads ../paper/main.pdf, ../up/assets/figures/*.png, ../up/assets/phoneme_matrix.png,
@@ -23,13 +23,13 @@ SYSTEMS = [('gt', 'Recording', 'Запис'), ('omnivoice', 'OmniVoice + LoRA', 
            ('robinhad', 'Ukrainian TTS*', 'Ukrainian TTS*')]
 PV = 'https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/'
 # (name, author, en, uk, [(link text, url)]); group 'eval' = evaluated in the paper, 'built' = trained on these voices
-LANG_LABEL = {'en': 'Language', 'uk': 'Мова', 'de': 'Sprache', 'fr': 'Langue', 'es': 'Idioma', 'pt': 'Idioma', 'it': 'Lingua', 'el': 'Γλώσσα', 'ar': 'اللغة', 'he': 'שפה', 'zh': '语言', 'hi': 'भाषा',
+LANG_LABEL = {'en': 'Language', 'uk': 'Мова', 'de': 'Sprache', 'fr': 'Langue', 'es': 'Idioma', 'pt': 'Idioma', 'it': 'Lingua', 'el': 'Γλώσσα', 'tr': 'Dil', 'ar': 'اللغة', 'he': 'שפה', 'zh': '语言', 'hi': 'भाषा',
               'ja': '言語', 'ko': '언어'}
 LANGS = [('en', 'English', ''), ('uk', 'Українська', 'uk/'), ('de', 'Deutsch', 'de/'), ('fr', 'Français', 'fr/'), ('es', 'Español', 'es/'), ('pt', 'Português', 'pt/'), ('it', 'Italiano', 'it/'),
-         ('el', 'Ελληνικά', 'el/'), ('ar', 'العربية', 'ar/'), ('he', 'עברית', 'he/'), ('zh', '中文', 'zh/'), ('hi', 'हिन्दी', 'hi/'), ('ja', '日本語', 'ja/'), ('ko', '한국어', 'ko/')]
-LOCALE = {'en': 'en_US', 'uk': 'uk_UA', 'de': 'de_DE', 'fr': 'fr_FR', 'es': 'es_ES', 'pt': 'pt_PT', 'it': 'it_IT', 'el': 'el_GR', 'ar': 'ar_AR', 'he': 'he_IL', 'zh': 'zh_CN', 'hi': 'hi_IN', 'ja': 'ja_JP', 'ko': 'ko_KR'}
+         ('el', 'Ελληνικά', 'el/'), ('tr', 'Türkçe', 'tr/'), ('ar', 'العربية', 'ar/'), ('he', 'עברית', 'he/'), ('zh', '中文', 'zh/'), ('hi', 'हिन्दी', 'hi/'), ('ja', '日本語', 'ja/'), ('ko', '한국어', 'ko/')]
+LOCALE = {'en': 'en_US', 'uk': 'uk_UA', 'de': 'de_DE', 'fr': 'fr_FR', 'es': 'es_ES', 'pt': 'pt_PT', 'it': 'it_IT', 'el': 'el_GR', 'tr': 'tr_TR', 'ar': 'ar_AR', 'he': 'he_IL', 'zh': 'zh_CN', 'hi': 'hi_IN', 'ja': 'ja_JP', 'ko': 'ko_KR'}
 DIR = {'ar': 'rtl', 'he': 'rtl'}
-REC = {'en': 'Recording', 'uk': 'Запис', 'de': 'Aufnahme', 'fr': 'Enregistrement', 'es': 'Grabación', 'pt': 'Gravação', 'it': 'Registrazione', 'el': 'Ηχογράφηση', 'ar': 'التسجيل', 'he': 'הקלטה', 'zh': '原始录音', 'hi': 'रिकॉर्डिंग', 'ja': '元の録音', 'ko': '원본 녹음'}
+REC = {'en': 'Recording', 'uk': 'Запис', 'de': 'Aufnahme', 'fr': 'Enregistrement', 'es': 'Grabación', 'pt': 'Gravação', 'it': 'Registrazione', 'el': 'Ηχογράφηση', 'tr': 'Kayıt', 'ar': 'التسجيل', 'he': 'הקלטה', 'zh': '原始录音', 'hi': 'रिकॉर्डिंग', 'ja': '元の録音', 'ko': '원본 녹음'}
 MODEL_DESC = {
     'ko': {
         'VoXtream3': '80개 언어를 지원하는 스트리밍 제로샷 음성 합성. CPU 코어 하나로 실시간 동작(비상업용 라이선스).',
@@ -187,6 +187,19 @@ MODEL_DESC = {
         'Ukrainian TTS': 'Μοντέλο VITS (ESPnet) πολλών ομιλητών για lada, mykyta, oleksa και tetiana (καθώς και dmytro), με αυτόματο τονισμό· πακέτο Python εκτός σύνδεσης και bot στο Telegram.',
         'Balacoon TTS': 'Μοντέλο JETS πολλών ομιλητών για lada, mykyta και tetiana (προς το παρόν το πακέτο βγάζει μόνο σιωπή).',
     },
+    'tr': {
+        'VoXtream3': '80 dilde akış tabanlı (streaming) zero-shot TTS; tek bir CPU çekirdeğinde gerçek zamanlı çalışır (ticari olmayan lisans).',
+        'FireRedTTS3': '24 dilde çok dilli zero-shot TTS: Qwen3 omurgası + RedAE gizil temsilleri üzerinde çalışan bir difüzyon transformer; ses tasarımı ve konuşma düzenleme de destekler.',
+        'mova-tts': 'Yaklaşık 1.460 saatlik Ukraynaca veriyle ince ayar yapılmış NeuTTS Air; ses klonlama ve bu seslerin hazır ayarları.',
+        'OmniVoice + LoRA': 'Zero-shot modeli OmniVoice için Ukraynaca LoRA; vurgu işaretli metin okur.',
+        'HolosTTS': 'IPA fonemlerine dayalı hızlı Ukraynaca konuşma sentezi, ses klonlama desteğiyle; PyTorch, ONNX, MLX, Android.',
+        'Higgs Audio v3': 'Zero-shot ses klonlama özellikli, kodek tabanlı çok dilli 4B dil modeli (ticari olmayan lisans).',
+        'GrainSpeech voices': 'Doğrudan cihaz üzerinde çalışan küçücük modeller (267.000 parametreli akustik model + HiFi-GAN), her ses için bir tane.',
+        'TalkToMe': 'M5Stack Cardputer Zero ve Linux/macOS için GrainSpeech sesleriyle çalışan çevrim dışı TTS uygulaması.',
+        'Piper voices': 'Hızlı yerel VITS sesleri: lada, mykyta, oleksa, tetiana ve çok konuşmacılı bir model.',
+        'Ukrainian TTS': 'lada, mykyta, oleksa ve tetiana (ayrıca dmytro) için otomatik vurgulamalı, çok konuşmacılı VITS (ESPnet) modeli; çevrim dışı Python paketi ve Telegram botu.',
+        'Balacoon TTS': 'lada, mykyta ve tetiana için çok konuşmacılı JETS modeli (paket şu an yalnızca sessizlik üretiyor).',
+    },
 }
 
 TG_LINK = ('<a href="https://t.me/shalenamotion" rel="noopener" target="_blank" dir="ltr">'
@@ -201,6 +214,7 @@ RECV = {
     'pt': ('Nos bastidores das gravações', 'lada, uma das vozes do corpus, a ler no estúdio (da sua história no Instagram, 15\u00a0s).'),
     'it': ('Dietro le registrazioni', 'lada, una delle voci del corpus, mentre legge in studio (dalla sua storia su Instagram, 15\u00a0s).'),
     'el': ('Πίσω από τις ηχογραφήσεις', 'Η lada, μία από τις φωνές του σώματος ομιλίας, διαβάζει στο στούντιο (από το story της στο Instagram, 15\u00a0δευτ.).'),
+    'tr': ('Kayıtların perde arkası', 'Derlemin seslerinden biri olan lada stüdyoda okurken (Instagram hikâyesinden, 15\u00a0sn).'),
     'ar': ('خلف التسجيلات', 'لادا، إحدى أصوات المدوَّنة، تقرأ في الاستوديو (من قصتها على Instagram، ‏15 ثانية).'),
     'zh': ('录音幕后', '语料库的声音之一 lada 在录音室朗读（摘自她的 Instagram 快拍，15 秒）。'),
     'ja': ('録音の舞台裏', 'コーパスの声のひとり lada がスタジオで朗読している様子（本人の Instagram ストーリーより、15 秒）。'),
@@ -208,7 +222,7 @@ RECV = {
     'ko': ('녹음 현장', '코퍼스의 목소리 중 한 명인 lada가 스튜디오에서 낭독하는 모습(본인의 Instagram 스토리 중에서, 15초).'),
     'hi': ('रिकॉर्डिंग के पीछे', 'कॉर्पस की एक आवाज़ lada स्टूडियो में पढ़ते हुए (उनकी Instagram स्टोरी से, 15 सेकंड)।'),
 }
-# Web fonts per page language (Google Fonts, served with unicode-range subsets); Inter covers Latin, Cyrillic and Greek
+# Web fonts per page language (Google Fonts, served with unicode-range subsets); Inter covers Latin (incl. Turkish), Cyrillic and Greek
 FONTS = {'ar': 'family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&', 'he': 'family=Noto+Sans+Hebrew:wght@400;500;600;700&',
          'zh': 'family=Noto+Sans+SC:wght@400;500;700&',
          'ja': 'family=Noto+Sans+JP:wght@400;500;700&', 'ko': 'family=Noto+Sans+KR:wght@400;500;700&',
@@ -218,7 +232,7 @@ TRANSLATED = ['uk', 'de', 'fr', 'ar', 'zh', 'hi', 'ja', 'he', 'ko', 'es', 'pt', 
 PAPER_TR = {'uk': ('Стаття (PDF)', 'Англійський оригінал (PDF)'), 'de': ('Artikel (PDF)', 'Englisches Original (PDF)'),
             'fr': ('Article (PDF)', 'Original anglais (PDF)'), 'es': ('Artículo (PDF)', 'Original en inglés (PDF)'),
             'pt': ('Artigo (PDF)', 'Original em inglês (PDF)'), 'it': ('Articolo (PDF)', 'Originale in inglese (PDF)'),
-            'el': ('Άρθρο (PDF)', 'Αγγλικό πρωτότυπο (PDF)'),
+            'el': ('Άρθρο (PDF)', 'Αγγλικό πρωτότυπο (PDF)'), 'tr': ('Makale (PDF)', 'İngilizce orijinal (PDF)'),
             'ar': ('الورقة (PDF)', 'الأصل الإنجليزي (PDF)'),
             'he': ('מאמר (PDF)', 'המקור באנגלית (PDF)'),
             'zh': ('论文（PDF）', '英文原文（PDF）'), 'hi': ('शोधपत्र (PDF)', 'अंग्रेज़ी मूल (PDF)'),
@@ -691,6 +705,54 @@ dei rispettivi modelli.""",
         'lic': """lada, mykyta, oleksa και tetiana: Apache 2.0· kateryna: CC BY-NC (η εμπορική χρήση απαιτεί συμφωνία με
 την ομιλήτρια, {TG}). Τα δείγματα ήχου των άλλων συστημάτων παρουσιάζονται για επιστημονική σύγκριση, σύμφωνα με τις
 άδειες των αντίστοιχων μοντέλων.""",
+    },
+    'tr': {
+        'lang': 'tr', 'prefix': '../',
+        'title': 'OpenTTS-UK: konuşma sentezi için temizlenmiş ve etiketlenmiş, çok konuşmacılı bir Ukraynaca derlem',
+        'desc': ('OpenTTS-UK: beş konuşmacıdan 48 kHz’de 24,45 saatlik Ukraynaca konuşma; vurgu işaretleri, ortak cümle '
+                 'içermeyen bölümler ve bir TTS kıyaslaması. Makale, ses örnekleri ve sonuçlar.'),
+        'url': SITE + 'tr/',
+        'aff': 'Ukrayna Ulusal Bilimler Akademisi Bilgi Teknolojileri ve Sistemleri Enstitüsü',
+        'links': [('Makale (PDF, İngilizce)', '../opentts-uk.pdf'), ('Hugging Face’teki veri kümesi', HF)],
+        'h_abs': 'Özet',
+        'abs': """Ukrayna edebiyatından metinler okuyan, açık lisansla yayımlanmış beş sesten (üç kadın, iki erkek) oluşturulan
+çok konuşmacılı bir Ukraynaca metinden konuşmaya (TTS) derlemi olan OpenTTS-UK’yi sunuyoruz. Toplam 23.983 ifadeden
+oluşan 37,4 saatlik özgün kayıtlar; metin kitaplarda geçtiği hâliyle, başta ve sonda uzun sessizliklerle, dengesiz
+ses yüksekliğiyle ve değerlendirme bölümleri olmadan yayımlanmıştı. Yeniden üretilebilir bir temizleme süreci
+tanımlıyoruz: vurgu işaretlerini hizalı tutan kural tabanlı metin normalleştirme, sessizliklerin kırpılması ve ses
+yüksekliğinin normalleştirilmesi, otomatik konuşma tanıma (ASR) modeliyle metin–ses uyumsuzluklarının ayıklanması
+ve vurgu işaretlerinin bir vurgu etiketleyicisiyle denetlenmesi. Yayımlanan derlem, 48 kHz’de 23.738 ifadeden oluşan
+24,45 saatlik konuşma içerir; eğitim, doğrulama ve test bölümleri konuşmacılar arasında hiçbir cümleyi paylaşmaz.
+Her ifade için normalleştirilmiş metin, sözcük vurgusu işaretlenmiş metin, sayıların rakamla yazıldığı biçim, özgün
+metin, otomatik transkripsiyon ve bu transkripsiyonun karakter hata oranı verilir. Kıyaslama olarak açık ses klonlama
+modellerini ve konuşmacıya bağımlı modelleri test bölümünde değerlendiriyoruz.""",
+        'h_glance': 'Bir bakışta derlem',
+        'glance': [('24,45 saat', '48 kHz’de konuşma'), ('23.738', 'ifade'), ('5', 'konuşmacı (3 kadın, 2 erkek)'),
+                   ('1.198', 'test ifadesi, ortak cümle yok')],
+        'h_samples': 'Ses örnekleri',
+        'samples_note': """Her konuşmacı için iki test cümlesi (Türkçe çevirileriyle), 3–7 sn uzunluğundakiler arasından
+rastgele seçildi (kaliteye göre değil). Klonlama modelleri sesi, eğitim bölümündeki bir kayıttan kopyalar.
+*GrainSpeech sesleri ve Ukrainian TTS bu kayıtlarla eğitildi ve test cümlelerini daha önce gördü; GrainSpeech yalnızca
+mykyta, oleksa ve tetiana için, Ukrainian TTS ise kateryna dışındaki tüm konuşmacılar için mevcut.""",
+        'text': 'Metin', 'na': '—', 'pending': 'hazırlanıyor', 'play': 'Oynat', 'theme': 'Koyu temayı aç/kapat',
+        'h_models': 'Modeller', 'by': 'Geliştiren:', 'g_eval': 'Makalede değerlendirilenler', 'g_built': 'Bu seslerle geliştirilenler',
+        'h_results': 'Kıyaslama sonuçları',
+        'results_note': """Test bölümünde otomatik ölçütler. UTMOS: öngörülen doğallık (1–5). CER: w2v-bert-v6
+transkripsiyonunun karakter hata oranı. Fail: CER değeri %10’u aşan cümlelerin oranı. SIM: aynı cümlenin kaydıyla
+konuşmacı benzerliği (aynı konuşmacının iki kaydı: {same:.3f}; farklı konuşmacılar: {other:.3f}).""",
+        'sys': 'Sistem', 'b_clone': 'Zero-shot ses klonlama',
+        'b_dep': 'Bu kayıtlarla eğitilenler (test cümlelerini görmüş)',
+        'rec_same': 'Kayıtlar, aynı cümleler', 'n': 'İfade',
+        'h_figs': 'İstatistikler',
+        'figs': {'hours': 'Konuşmacı ve bölüme göre saat', 'duration': 'İfade süreleri',
+                 'speaking_rate': 'Konuşma hızı', 'f0': 'Temel frekans', 'cer': 'Metin–ses uyumu (CER)',
+                 'phonemes': 'Fonem sıklıkları', 'phoneme_matrix': 'Ardışık fonem çiftleri'},
+        'prev': 'Önceki şekil', 'next': 'Sonraki şekil', 'zoom': 'Büyüterek aç', 'close': 'Kapat',
+        'zhint': 'Büyütmek için görsele tıklayın, gezinmek için kaydırın; kapatmak için Esc.',
+        'h_use': 'Kullanım', 'h_cite': 'Atıf', 'h_lic': 'Lisans',
+        'lic': """lada, mykyta, oleksa ve tetiana: Apache 2.0; kateryna: CC BY-NC (ticari kullanım için konuşmacıyla
+anlaşma gerekir, {TG}). Diğer sistemlerin ses örnekleri bilimsel karşılaştırma amacıyla, ilgili modellerin
+lisansları kapsamında sunulmaktadır.""",
     },
     'ar': {
         'lang': 'ar', 'prefix': '../',
@@ -1389,6 +1451,12 @@ def sync_sources(repo):
         cp(HERE / f, repo / 'scripts/site' / f)
 
 
+# label of the video's fullscreen button
+FULLSCREEN = {'en': 'Fullscreen', 'uk': 'На весь екран', 'de': 'Vollbild', 'fr': 'Plein écran', 'es': 'Pantalla completa',
+              'pt': 'Ecrã inteiro', 'it': 'Schermo intero', 'el': 'Πλήρης οθόνη', 'tr': 'Tam ekran', 'ar': 'ملء الشاشة', 'he': 'מסך מלא',
+              'zh': '全屏', 'hi': 'पूर्ण स्क्रीन', 'ja': '全画面表示', 'ko': '전체 화면'}
+
+
 def page(t, res, ids, meta, have):
     p = t['prefix']
     names = [(k, REC[t['lang']] if k == 'gt' else en) for k, en, uk in SYSTEMS]
@@ -1429,7 +1497,7 @@ def page(t, res, ids, meta, have):
            f'<source src="{p}assets/IMG_4502.MP4" type="video/mp4"></video>'
            f'<button type="button" class="vplay" aria-label="{t["play"]}"><svg viewBox="0 0 16 16"><path class="i-play" d="M5 3l8 5-8 5z"/>'
            '<path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button>'
-           '<button type="button" class="vfull" aria-label="Fullscreen"><svg viewBox="0 0 16 16"><path d="M2 2h5v2H4v3H2zM9 2h5v5h-2V4H9zM2 9h2v3h3v2H2zM12 9h2v5H9v-2h3z"/></svg></button>'
+           f'<button type="button" class="vfull" aria-label="{FULLSCREEN[t["lang"]]}" title="{FULLSCREEN[t["lang"]]}"><svg viewBox="0 0 16 16"><path d="M2 2h5v2H4v3H2zM9 2h5v5h-2V4H9zM2 9h2v3h3v2H2zM12 9h2v5H9v-2h3z"/></svg></button>'
            '<div class="vbar"><i></i></div></div>'
            f'<figcaption>{e(RECV[t["lang"]][1])}<span class="vdur">0:15</span></figcaption></figure>',
            f'<h2 id="samples">{t["h_samples"]}</h2><p class="note">{e(J(t, t["samples_note"]))}</p>',
@@ -1455,7 +1523,7 @@ def page(t, res, ids, meta, have):
                 cells.append(f'<td class="note" data-l="{e(dict(names)[k])}">{t["pending"]}</td>')
             else:
                 cells.append(f'<td class="note na" data-l="{e(dict(names)[k])}">{t["na"]}</td>')
-        tl = t['lang'] if t['lang'] in ('de', 'fr', 'es', 'pt', 'it', 'el', 'ar', 'he', 'zh', 'hi', 'ja', 'ko') else 'en'
+        tl = t['lang'] if t['lang'] in ('de', 'fr', 'es', 'pt', 'it', 'el', 'tr', 'ar', 'he', 'zh', 'hi', 'ja', 'ko') else 'en'
         out.append(f'<tr><td class="txt"><span lang="uk" dir="ltr" class="src">{e(meta[i]["text"])}</span><span class="tr" lang="{tl}" dir="{DIR.get(tl, "ltr")}">{e(TR[i][tl])}</span></td>'
                    + ''.join(cells) + '</tr>')
     out.append('</tbody></table></div>')

@@ -64,7 +64,7 @@ def main():
          r'All: UTMOS, pooled CER (\%), Fail = sentences with CER $>$ 10\% (\%), and SIM = speaker similarity to '
          r'the real recording of the same sentence. CER is measured with w2v-bert-v6. The 95\% confidence '
          r'interval of UTMOS is at most $\pm$0.07 per speaker and $\pm$0.04 for All. '
-         r'Bold: best system of each block. '
+         r'Bold: best system of each block; in the second block, per speaker only, since its systems cover different sentences. '
          f'SIM of two recordings of the same speaker is {gt["all"]["sim"]:.3f} on average, of two different '
          f'speakers {res["sim_other_speaker"]:.3f}.}}',
          r'\label{tab:tts}', r'\setlength\tabcolsep{3.4pt}',

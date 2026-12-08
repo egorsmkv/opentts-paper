@@ -4,7 +4,7 @@
   "All: UTMOS, pooled CER (\\%), Fail = sentences with CER $>$ 10\\% (\\%), and SIM = speaker similarity to the real recording of the same sentence.": "Усі: UTMOS, агрегований CER (\\%), Fail = частка речень із CER $>$ 10\\% (\\%) і SIM = подібність диктора до реального запису того самого речення.",
   "CER is measured with w2v-bert-v6.": "CER виміряно за допомогою w2v-bert-v6.",
   "The 95\\% confidence interval of UTMOS is at most $\\pm$0.07 per speaker and $\\pm$0.04 for All.": "95-відсотковий довірчий інтервал UTMOS не перевищує $\\pm$0.07 для окремого диктора і $\\pm$0.04 для стовпця «Усі».",
-  "Bold: best system of each block.": "Жирним шрифтом: найкраща система в кожному блоці.",
+  "Bold: best system of each block; in the second block, per speaker only, since its systems cover different sentences.": "Жирним шрифтом: найкраща система в кожному блоці; у другому блоці~--- лише для окремих дикторів, оскільки його системи охоплюють різні речення.",
   "SIM of two recordings of the same speaker is {same:.3f} on average, of two different speakers {other:.3f}.": "SIM двох записів того самого диктора становить у середньому {same:.3f}, двох різних дикторів~--- {other:.3f}.",
   "Zero-shot voice cloning from one reference recording": "Клонування голосу без донавчання (zero-shot) за одним референсним записом",
   "Trained on these recordings; the test sentences were seen in training": "Навчені на цих записах; тестові речення траплялися під час навчання",
