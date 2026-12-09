@@ -1,6 +1,8 @@
 """Fréchet Audio Distance of each system against the real recordings, per speaker and pooled.
 
 Usage: python quality_fad.py <out dir> <embedding cache dir> [<system> ...]
+Default systems: the six cloning systems plus grainspeech, robinhad and piper (trained on the corpus); systems
+without wavs in out/ are skipped (and nothing is cached for them).
 Implementation: fadtk 1.1.0 (Gui et al., ICASSP 2024), model loader EncodecEmbModel('24k') = 'encodec-emb': the
 continuous 128-d output of the EnCodec 24 kHz encoder (encodec 0.1.1, bandwidth 12 kbit/s set but irrelevant for the
 encoder), 75 frames/s; FAD is computed on frames pooled over the utterances of a set (fadtk's convention).
@@ -19,6 +21,9 @@ the recordings of the same sentences:
             recordings would get at this sample size.
 Frames within an utterance are strongly correlated, so the effective sample size is ~240 utterances per speaker,
 not the frame count; FAD-inf corrects the frame-count bias only. Writes out/quality_fad.json.
+Incremental: if out/quality_fad.json exists (with the same embedding), its floor and the systems not named on
+this run are kept as they are, and the named systems are (re)computed; e.g. `quality_fad.py out cache piper`
+adds piper without touching the other entries. Delete the file to recompute the floor.
 """
 
 import json
@@ -32,7 +37,7 @@ import soundfile as sf
 from scipy.signal import resample_poly
 
 VOICES = ['kateryna', 'lada', 'mykyta', 'oleksa', 'tetiana']
-SYSTEMS = ['omnivoice', 'holos', 'higgs', 'voxtream', 'firered', 'mova', 'grainspeech', 'robinhad']
+SYSTEMS = ['omnivoice', 'holos', 'higgs', 'voxtream', 'firered', 'mova', 'grainspeech', 'robinhad', 'piper']
 
 
 def load24(p):
@@ -54,6 +59,10 @@ def main():
     ml = EncodecEmbModel('24k')
     fad = FrechetAudioDistance(ml, audio_load_worker=1, load_model=True)
     meta = [json.loads(l) for l in open(out / 'meta.jsonl')]
+    dst = out / 'quality_fad.json'
+    prev = json.load(open(dst)) if dst.exists() else {}
+    if prev.get('embedding') != ml.name:
+        prev = {}
 
     emb = {}
     for s in ['gt'] + systems:
@@ -66,8 +75,13 @@ def main():
             p = out / s / m['voice'] / f'{m["id"]}.wav'
             if p.exists():
                 emb[s][m['id']] = ml.get_embedding(torch.from_numpy(load24(p))[None, None])
-        np.savez(f, **emb[s])
         print(s, len(emb[s]), flush=True)
+        if not emb[s]:  # no wavs (yet): skip, and do not cache an empty set
+            assert s != 'gt', 'no recordings in out/gt'
+            del emb[s]
+            continue
+        np.savez(f, **emb[s])
+    systems = [s for s in systems if s in emb]
 
     tmp = Path(tempfile.mkdtemp(dir=cache))
 
@@ -87,9 +101,9 @@ def main():
             'n_frames': len(e),
         }
 
-    res = {'embedding': ml.name, 'floor': {}}
+    res = prev or {'embedding': ml.name, 'floor': {}}
     rng = np.random.default_rng(0)
-    for v in VOICES + ['all']:
+    for v in [] if prev else VOICES + ['all']:  # the floor is kept from the previous run
         ids = [m['id'] for m in meta if v in ('all', m['voice'])]
         if v == 'all':  # halves drawn within each speaker
             a = [i for w in VOICES for i in res['floor'][w].pop('_a')]
@@ -106,7 +120,7 @@ def main():
             if ids:
                 res[s][v] = score(ids, 'gt', ids, s)
         print(s, {v: round(r['fad_inf'], 2) for v, r in res[s].items()}, flush=True)
-    json.dump(res, open(out / 'quality_fad.json', 'w'), indent=1)
+    json.dump(res, open(dst, 'w'), indent=1)
 
 
 if __name__ == '__main__':

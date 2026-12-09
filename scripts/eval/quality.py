@@ -1,7 +1,8 @@
 """Reference-free quality predictors beyond UTMOS22 for out/{gt,<system>}/<voice>/*.wav.
 
 Usage: python quality.py <out dir> aes|utmosv2 [<system> ...]
-Default systems: the six cloning systems plus grainspeech and robinhad (which cover only some speakers or sentences).
+Default systems: the six cloning systems plus the systems trained on the corpus: grainspeech and robinhad (which cover
+only some speakers or sentences) and piper (all sentences); systems without wavs in out/ are skipped.
 Audio is read with soundfile, mixed to mono and resampled to 16 kHz with scipy resample_poly (as in metrics.py);
 both models take 16 kHz input.
 
@@ -31,7 +32,7 @@ import numpy as np
 import soundfile as sf
 from scipy.signal import resample_poly
 
-SYSTEMS = ['omnivoice', 'holos', 'higgs', 'voxtream', 'firered', 'mova', 'grainspeech', 'robinhad']
+SYSTEMS = ['omnivoice', 'holos', 'higgs', 'voxtream', 'firered', 'mova', 'grainspeech', 'robinhad', 'piper']
 
 
 def load16(p):

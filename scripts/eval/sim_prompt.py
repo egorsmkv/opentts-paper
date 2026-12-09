@@ -4,6 +4,9 @@ recordings of the test sentences and the same prompt.
 
 Usage: python sim_prompt.py <dataset root with voices/> <out dir>
 Reads out/xvectors.npz (from metrics.py) and out/meta_<system>.jsonl; writes out/sim_prompt.json.
+Only the cloning systems in SYSTEMS are scored. The systems trained on the corpus (NO_PROMPT: grainspeech,
+robinhad, piper) select the voice by speaker id and were given no prompt, so prompt SIM does not apply to them;
+their x-vectors in out/xvectors.npz are ignored and do not change any value here.
 """
 
 import io
@@ -22,6 +25,8 @@ VOICES = ['kateryna', 'lada', 'mykyta', 'oleksa', 'tetiana']
 SYSTEMS = ['omnivoice', 'holos', 'higgs', 'voxtream', 'firered']
 # re-runs: OmniVoice on the pre-2026-12-07 stress; Higgs Audio v3 and FireRedTTS3 given the stressed text
 SYSTEMS += ['omnivoice_oldstress', 'higgs_st', 'firered_st']
+NO_PROMPT = ['grainspeech', 'robinhad', 'piper']  # speaker-id models: no prompt, no prompt SIM
+assert not set(SYSTEMS) & set(NO_PROMPT)
 
 
 def find(root, v, name):

@@ -6,8 +6,10 @@ out/quality_ref.jsonl, out/quality_fad.json. Writes out/quality.jsonl (one row p
 utmos_, utmosv2_, pq_, pc_, ce_, cu_, mcd_, f0rmse_, f0bias_, vuv_<system>) and out/quality.json:
   mean  : per system and speaker (and 'all'): n, mean and normal 95 % CI (1.96 SE, as aggregate.py); the reference
           metrics are 0 for the recordings by definition and are not listed for gt. grainspeech and robinhad cover
-          only some speakers/sentences; 'all_<system>' rows give the recordings on the same subset.
-  ci, diff : paired bootstrap for the recordings and the six cloning systems on the 1198 sentences, as bootstrap.py:
+          only some speakers/sentences; 'all_<system>' rows give the recordings on the same subset. piper (trained
+          on the corpus) covers every sentence and is included once out/ has its scores.
+  ci, diff : paired bootstrap for the recordings, the six cloning systems and piper (when present) on the 1198
+          sentences, as bootstrap.py:
           B = 10,000, numpy default_rng(0), the same replicates for every system; 'sent' resamples sentences within
           each speaker, 'spk' resamples speakers, then sentences within each drawn speaker (the replicates are
           identical to bootstrap.py's). Means over the sentences with a value (a few F0 RMSE values are missing
@@ -17,6 +19,7 @@ utmos_, utmosv2_, pq_, pc_, ce_, cu_, mcd_, f0rmse_, f0bias_, vuv_<system>) and 
           reference-free metrics, the six for pairs involving a reference metric), pairwise complete; 'within' is
           the mean of the same correlation computed within each system.
   spearman_sys : Spearman correlation of the system means (gt and the six; the six for reference metrics and FAD).
+          piper is not part of either correlation, so the correlations keep their system sets.
   fad   : copied from quality_fad.json.
 """
 
@@ -30,7 +33,8 @@ from scipy.stats import spearmanr
 
 VOICES = ['kateryna', 'lada', 'mykyta', 'oleksa', 'tetiana']
 SIX = ['omnivoice', 'holos', 'higgs', 'voxtream', 'firered', 'mova']
-EXTRA = ['grainspeech', 'robinhad']
+EXTRA = ['grainspeech', 'robinhad']  # trained on the corpus, partial coverage: means only
+FULL = ['piper']  # trained on the corpus, every sentence: means and the paired bootstrap, when present
 FREE = ['utmos', 'utmosv2', 'pq', 'pc', 'ce', 'cu']  # reference-free
 REF = ['mcd', 'f0rmse', 'f0bias', 'vuv']  # against the recording of the same sentence
 CORR = ['utmos', 'utmosv2', 'pq', 'ce', 'mcd', 'f0rmse', 'vuv']
@@ -53,7 +57,10 @@ def main():
     for f in ('quality_aes.jsonl', 'quality_utmosv2.jsonl', 'quality_ref.jsonl'):
         for r in map(json.loads, open(out / f)):
             rows[r['id']].update(r)
-    systems = ['gt'] + SIX + EXTRA
+    full = [s for s in FULL if any(f'utmos_{s}' in r for r in rows.values())]
+    for s in full:
+        assert all(f'utmos_{s}' in r for r in rows.values()), f'{s} must cover every sentence'
+    systems = ['gt'] + SIX + EXTRA + full
     keep = {f'{m}_{s}' for m in FREE + REF for s in systems}
     with open(out / 'quality.jsonl', 'w') as res:
         for i in ids:
@@ -110,12 +117,12 @@ def main():
     seven = ['gt'] + SIX
     reps = {}
     for m in FREE + REF:
-        for s in seven if m in FREE else SIX:
+        for s in (seven if m in FREE else SIX) + full:
             for scheme, w in weights.items():
                 reps[s, m, scheme] = boot(col(m, s), w)
                 res['ci'][f'{s}/{m}/{scheme}'] = [float(np.percentile(reps[s, m, scheme], q)) for q in (2.5, 97.5)]
     for m in FREE + REF:
-        for a, b in combinations(seven if m in FREE else SIX, 2):
+        for a, b in combinations((seven if m in FREE else SIX) + full, 2):
             for scheme in weights:
                 d = reps[a, m, scheme] - reps[b, m, scheme]
                 res['diff'][f'{a}-{b}/{m}/{scheme}'] = [

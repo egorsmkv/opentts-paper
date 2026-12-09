@@ -1,14 +1,17 @@
 """Reference-based metrics: each synthesis against the real recording of the same sentence by the same speaker.
 
 Usage: python quality_ref.py <out dir> [<system> ...]
-Default systems: the six cloning systems plus grainspeech and robinhad; a sentence enters only where both the
-synthesis and the recording exist. The recording against itself is 0 by definition and is not computed (two
+Default systems: the six cloning systems plus grainspeech, robinhad and piper (trained on the corpus); a sentence
+enters only where both the synthesis and the recording exist. The recording against itself is 0 by definition and is not computed (two
 different real recordings of a speaker never share a sentence, so there is no real-vs-real counterpart).
 Writes out/quality_ref.jsonl: id, voice, mcd_<system>, f0rmse_<system>, f0bias_<system>, vuv_<system>.
+Incremental, as quality.py: if out/quality_ref.jsonl exists, its rows keep their values and only the (sentence,
+system) pairs without an mcd_<system> value are computed (delete the file to recompute everything); the
+recipe is deterministic, so this gives the same values as a full run.
 
 Recipe (pyworld 0.3.5, pysptk 1.0.1, librosa 1.0.1, numpy 2.5, scipy 1.18):
 - audio mixed to mono, resampled to 22.05 kHz with scipy resample_poly (recordings are 48 kHz, the cloning
-  systems 24 kHz, grainspeech and robinhad 22.05 kHz), float64;
+  systems 24 kHz, grainspeech, robinhad and piper 22.05 kHz), float64;
 - silence at the edges trimmed identically for both signals: RMS in 220-sample (10 ms) non-overlapping frames,
   keep from the first to the last frame within 40 dB of the loudest frame (the corpus trimming criterion);
 - WORLD analysis, frame period 5 ms: F0 from dio + stonemask with a per-speaker range (F0_RANGE below, chosen
@@ -24,6 +27,7 @@ Recipe (pyworld 0.3.5, pysptk 1.0.1, librosa 1.0.1, numpy 2.5, scipy 1.18):
 """
 
 import json
+import os
 import sys
 from math import gcd
 from multiprocessing import Pool
@@ -33,7 +37,7 @@ import numpy as np
 import soundfile as sf
 from scipy.signal import resample_poly
 
-SYSTEMS = ['omnivoice', 'holos', 'higgs', 'voxtream', 'firered', 'mova', 'grainspeech', 'robinhad']
+SYSTEMS = ['omnivoice', 'holos', 'higgs', 'voxtream', 'firered', 'mova', 'grainspeech', 'robinhad', 'piper']
 SR = 22050
 FP = 5.0  # WORLD frame period, ms
 ORDER, ALPHA = 24, 0.455
@@ -89,14 +93,14 @@ def compare(ref, syn):
 
 
 def job(args):
-    out, m, systems = args
+    out, m, systems, old = args
     v, i = m['voice'], m['id']
-    ref = features(out / 'gt' / v / f'{i}.wav', v)
-    row = {'id': i, 'voice': v}
-    for s in systems:
-        f = out / s / v / f'{i}.wav'
-        if f.exists():
-            row.update({f'{k}_{s}': x for k, x in compare(ref, features(f, v)).items()})
+    row = dict(old) if old else {'id': i, 'voice': v}
+    todo = [s for s in systems if f'mcd_{s}' not in row and (out / s / v / f'{i}.wav').exists()]
+    if todo:
+        ref = features(out / 'gt' / v / f'{i}.wav', v)
+        for s in todo:
+            row.update({f'{k}_{s}': x for k, x in compare(ref, features(out / s / v / f'{i}.wav', v)).items()})
     return row
 
 
@@ -104,11 +108,14 @@ def main():
     out = Path(sys.argv[1])
     systems = sys.argv[2:] or SYSTEMS
     meta = [json.loads(l) for l in open(out / 'meta.jsonl')]
-    with Pool(12) as pool, open(out / 'quality_ref.jsonl', 'w') as res:
-        for k, row in enumerate(pool.imap(job, [(out, m, systems) for m in meta], chunksize=4)):
+    dst = out / 'quality_ref.jsonl'
+    old = {r['id']: r for r in map(json.loads, open(dst))} if dst.exists() else {}
+    with Pool(12) as pool, open(f'{dst}.tmp', 'w') as res:
+        for k, row in enumerate(pool.imap(job, [(out, m, systems, old.get(m['id'])) for m in meta], chunksize=4)):
             res.write(json.dumps(row) + '\n')
             if k % 100 == 0:
                 print(k, row, flush=True)
+    os.replace(f'{dst}.tmp', dst)  # an interrupted run leaves the previous file intact
 
 
 if __name__ == '__main__':

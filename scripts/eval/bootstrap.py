@@ -7,9 +7,10 @@ Two resampling schemes, 10,000 replicates each, the same replicates for every sy
   spk  : two-level; speakers resampled with replacement, then sentences within each drawn speaker;
          shows how much a result depends on the five voices.
 Metrics: UTMOS, CER (w2v-bert-v6 and Parakeet v3, pooled), failure rate (CER > 10%), SIM against the
-recording of the same sentence. Extra systems (e.g. the re-runs omnivoice_oldstress, higgs_st, firered_st)
-are added to the six and enter the paired differences; the replicates do not depend on them. Writes
-out/bootstrap.json.
+recording of the same sentence. Extra systems (e.g. the re-runs omnivoice_oldstress, higgs_st, firered_st,
+and piper, trained on the corpus) are added to the six and enter the paired differences; they must cover every
+sentence (grainspeech and robinhad do not). The replicates do not depend on them. Writes out/bootstrap.json.
+The published run: python bootstrap.py out omnivoice_oldstress higgs_st firered_st [piper].
 """
 
 import json

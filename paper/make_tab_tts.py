@@ -2,6 +2,8 @@
 
 Usage: python make_tab_tts.py [results.json] [tab_tts.tex]
 Systems missing from results.json are skipped, so the table can be regenerated as evaluations finish.
+The second block holds the systems trained on the corpus: GrainSpeech voices and Ukrainian TTS (which saw the
+test sentences in training) and, once evaluated, Piper (ours; trained on the train split only, so it did not).
 """
 
 import json
@@ -20,7 +22,7 @@ CLONING = [
     ('voxtream', 'VoXtream3'),
     ('firered', 'FireRedTTS3'),
 ]
-DEPENDENT = [('grainspeech', 'GrainSpeech voices'), ('robinhad', 'Ukrainian TTS')]
+DEPENDENT = [('grainspeech', 'GrainSpeech voices'), ('robinhad', 'Ukrainian TTS'), ('piper', 'Piper (ours)')]
 # (key, format, better is higher)
 SPK = [('utmos', '{:.2f}', True), ('cer', '{:.1f}', False)]
 ALL = [('utmos', '{:.2f}', True), ('cer', '{:.2f}', False), ('bad', '{:.1f}', False), ('sim', '{:.3f}', True)]
@@ -111,7 +113,10 @@ def main():
             sub = dict(gt, all=gt[f'all_{k}'])
             sub = {v: sub[v] for v in VOICES + ['all'] if v in res[k]}
             refs[k] = r'\qquad Recordings, same sentences & ' + ' & '.join(cells(sub, {}, sim=False)) + r' \\'
-    block('Trained on these recordings; the test sentences were seen in training', DEPENDENT, refs)
+    title = 'Trained on these recordings; the test sentences were seen in training'
+    if 'piper' in res:  # Piper is trained on the train split only
+        title += ' (except by Piper)'
+    block(title, DEPENDENT, refs)
     L += [r'\bottomrule', r'\end{tabular}', r'\end{table*}']
     OUT.write_text('\n'.join(L) + '\n')
     print('wrote', OUT)
