@@ -94,7 +94,7 @@ tetiana \citep{balacoon_uk}) ve daha sonra Hugging Face üzerinde tek bir veri k
 \citep{opentts_uk}.
 Ne var ki bu koleksiyon, eğitim ve değerlendirme derlemi olarak kullanılmaya hazır değildi:
 \begin{itemize}\setlength\itemsep{0pt}
-  \item metinler kitapların tipografisini izler: \%45'i diyalog tiresiyle başlar ve yazar açıklamaları,
+  \item metinler kitapların tipografisini izler: \%46'sı diyalog tiresiyle başlar ve yazar açıklamaları,
         okunmayan tirelerle ayrılır;
   \item dört sesteki ses verisinin \%32--45'i dosyaların başındaki ve sonundaki sessizliktir;
   \item seslerin medyan ses yüksekliği $-37$ ile $-20$~LUFS arasında değişir;
@@ -361,7 +361,7 @@ Toplam   & 191 & 52 & 2 & 245 \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/cleaning.pdf}
-\caption{Özgün yayında (toplam 37,4~saat), sessizlik kırpmadan sonra (24,6~saat) ve ASR tabanlı ayıklamadan
+\caption{Özgün yayında (toplam 37,4~saat), sessizlik kırpmadan sonra (24,6~saat) ve ayıklamadan
 sonra (24,5~saat) konuşmacı başına saat.}
 \label{fig:cleaning}
 \end{figure}
@@ -370,7 +370,7 @@ sonra (24,5~saat) konuşmacı başına saat.}
 
 Beş konuşmacı büyük ölçüde aynı cümleleri okur: derlem 9\,413 farklı cümle içerir; bunların 1\,633'ü tek bir
 konuşmacı, 3\,322'si iki, 3\,117'si üç, 1\,183'ü dört konuşmacı ve 158'i beş konuşmacının tamamı tarafından
-okunmuştur; 565 cümle aynı konuşmacı tarafından birden fazla kez okunmuştur.
+okunmuştur; 550 cümle aynı konuşmacı tarafından birden fazla kez okunmuştur.
 Bu nedenle her konuşmacıyı bağımsız olarak bölmek, bir konuşmacının test kümesindeki cümleleri başka bir
 konuşmacının eğitim kümesine yerleştirirdi.
 Küçük harfe çevrilmiş harfleriyle tanımlanan her cümleyi bir özet (\emph{hash}) değeriyle bir alt kümeye
@@ -589,7 +589,7 @@ Altı modelin tümü sesi tek bir referans kaydından klonlar; bu kayıt, yalnı
 VoXtream3 dışındaki tüm modellere transkripsiyonuyla birlikte verilir. Konuşmacılardan lada, mykyta, oleksa ve
 tetiana için mova-tts ile birlikte gelen ön ayarların referans kayıtlarını kullanıyoruz; bu kayıtlar derlemin
 eğitim ve doğrulama alt kümelerinden gelir. Ön ayarı olmayan kateryna için ise CER'i 0 olan, 4--8~s
-uzunluğundaki ilk eğitim ifadesini kullanıyoruz. Tüm sistemler konuşmacı başına aynı referansı alır. Her test
+uzunluğundaki ilk eğitim ifadesini kullanıyoruz. Altı modelin tümü konuşmacı başına aynı referansı alır. Her test
 cümlesi, mova-tts'nin filigranı kapatılmış olarak, sabit bir tohumla bir kez sentezlenir.
 
 \paragraph{Konuşmacıya bağımlı modeller.}
@@ -673,7 +673,7 @@ kaydın \%95--110'u); ancak cümle başına yaklaşık 3,5~s ile
 FireRedTTS3'ten sonra en yavaş ikinci modeldir.
 VoXtream3 aynı SIM değerine (0,953) ve genel olarak konuşmacıların temposuna (\%98) ulaşır, ancak erkek sesleri
 hızlandırır (mykyta için \%90, oleksa için \%85); UTMOS'ta dördüncü
-(3,68), CER (\%1,65) ve başarısızlık oranında (\%2,8) ise yalnızca mova-tts'nin önünde, beşinci sıradadır;
+(3,68), CER (\%1,65) ve başarısızlık oranında (\%2,8) ise altı klonlama modeli arasında, yalnızca mova-tts'nin önünde, beşinci sıradadır;
 paylaşılan bir GPU'da cümle başına yaklaşık 1~s sürmüştür.
 FireRedTTS3, 0,954'lük bir SIM değerine ve genel olarak sürenin \%101'ine ulaşır, ancak kateryna'yı yavaşlatır
 (\%126) ve oleksa'yı hızlandırır (\%87); başarısızlık oranı (\%1,9) ve CER'i (\%1,33) alanın ortasındadır ve
@@ -688,7 +688,7 @@ SIM, aynı cümlenin gerçek kaydına göre ölçüldüğü için ortak içerik 
 konuşmacının iki kaydı düzeyindeki (0,944) değerler yalnızca bir sistemin konuşmacıyı koruduğunu gösterir,
 hangi sistemin konuşmacıya daha yakın olduğunu değil. Komşu sistemler arasında SIM'de binde birkaçlık farklar
 (Higgs Audio v3, VoXtream3 ve FireRedTTS3) ve HolosTTS ile FireRedTTS3 arasındaki CER farkı (0,11 yüzde puan),
-eşleştirilmiş bootstrap'in \%95'lik güven aralığı içinde kalır ve bir sıralama ortaya koymaz. Komşu sistemler
+eşleştirilmiş bootstrap'in \%95'lik güven aralığı içinde kalır ve bir sıralama ortaya koymaz. Komşu klonlama modelleri
 arasında UTMOS, CER ve SIM'deki diğer tüm farklar cümleler üzerinden anlamlıdır. Konuşmacılar da yeniden
 örneklendiğinde aralıklar genişler: UTMOS'ta HolosTTS artık Higgs Audio v3'ün önünde değildir (fark 0,02);
 OmniVoice da VoXtream3'ün, FireRedTTS3 mova-tts'nin, VoXtream3 de gerçek kayıtların önünde değildir; dolayısıyla
@@ -741,7 +741,7 @@ HolosTTS        & \textbf{3.96} & 3.03 & 7.65 & 5.76 & \textbf{6.65} & 7.2 \\
 Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 4.4 \\
 VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
 FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
-mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
+mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.3 \\
 \midrule
 Piper (bizim)   & 3.42 & 2.54 & 7.49 & 5.53 & 6.45 & 7.4 \\
 \bottomrule
@@ -752,11 +752,11 @@ Piper (bizim)   & 3.42 & 2.54 & 7.49 & 5.53 & 6.45 & 7.4 \\
 Tablo~\ref{tab:robust}, anlaşılırlık ve benzerlik ölçümlerini ikinci bir ASR modeliyle ve ses istemine göre
 yineler. Parakeet TDT 0.6B v3, altı klonlama modelini CER'e göre w2v-bert-v6 ile aynı sırada dizer; değerleri
 w2v-bert-v6 ile elde edilenlerden en fazla 0,11 yüzde puan farklıdır, dolayısıyla sıralama ASR modeline bağlı
-değildir. Ancak OmniVoice, Higgs Audio v3 ve HolosTTS arasındaki farklar küçülür ve artık anlamlı değildir.
+değildir. Ancak OmniVoice, Higgs Audio v3 ve HolosTTS içinde komşu modeller arasındaki farklar artık anlamlı değildir.
 Parakeet daha fazla kaydı başarısız sayar (\%1,6'ya karşılık \%2,8); başarısızlıkları kısa cümlelerde
 yoğunlaşır (ortalama yaklaşık beş sözcük) ve bu cümlelerin birkaçını Rusça olarak yazıya döker. Ses istemine göre, sesi bu istemden klonlayan beş modelden HolosTTS (0,945) dışındakiler 0,959--0,965 aralığında bir SIM değerine ulaşır; bu değer,
 test cümlelerinin gerçek kayıtlarının 0,955'lik değerinin üzerindedir: sentez, isteminin kayıt koşullarını kopyalar.
-Sıralama, aynı cümlelerin kayıtlarına göre elde edilen sıralamaya yakındır; en yüksek değer OmniVoice'ta, en
+Sıralama, aynı cümlelerin kayıtlarına göre elde edilen sıralamaya yakındır; klonlama modelleri arasında en yüksek değer OmniVoice'ta, en
 düşük değer HolosTTS'de görülür.
 
 \paragraph{Vurgu girdisi.}
@@ -781,20 +781,20 @@ warping}) sonra WORLD \citep{morise2016world} spektral zarfının enerji terimi 
 üzerinde hesaplanan mel-kepstral bozulma (MCD) \citep{kubichek1993mcd} ve EnCodec \citep{defossez2023encodec}
 gömmelerinde tüm sentezler ile tüm kayıtlar arasındaki, sonsuz bir örnekleme ekstrapole edilmiş Fréchet ses
 uzaklığı \citep{kilgour2019fad} (FAD$_\infty$) \citep{gui2024fadtk}.
-Üç tahminci birbiriyle uyumludur: yedi sistem genelinde UTMOS22'nin sıra korelasyonu UTMOSv2 ile 0,93, hem PQ
+Üç tahminci birbiriyle uyumludur: kayıtlar ve altı klonlama modeli genelinde UTMOS22'nin sıra korelasyonu UTMOSv2 ile 0,93, hem PQ
 hem de CE ile 0,86'dır. Üçü de HolosTTS, Higgs Audio v3 ve OmniVoice'u kayıtların üzerine (her iki bootstrap
 şemasında da anlamlı; HolosTTS'nin PQ'daki farkı ise yalnızca cümleler üzerinden anlamlıdır), mova-tts'yi
-ise en alta yerleştirir ve üçü de kayıtlar arasında en düşük puanı lada'ya verir. Yalnızca HolosTTS ile Higgs
+ise klonlama modellerinin en altına yerleştirir ve üçü de kayıtlar arasında en düşük puanı lada'ya verir. En üstte HolosTTS ile Higgs
 Audio v3 yer değiştirir: UTMOSv2, PQ ve CE'de Higgs Audio v3 öndedir ve ikisi arasındaki fark yalnızca
 cümleler üzerinden anlamlıdır. Bu tahminciler de çoğunlukla başka dillerde eğitilmiştir ve kayıtlara sentezden
 düşük puan verir; dolayısıyla uyumları bir dinleme testinin yerini tutmaz.
-Kayıtlara göre ölçüler tahmincilerle kısmen çelişir. MCD'ye göre kayıtlara en yakın sistem HolosTTS, en uzak
-sistem FireRedTTS3'tür (altı klonlama modeli üzerinden UTMOS22 ile sıra korelasyonu $-0{,}89$). FAD, OmniVoice
+Kayıtlara göre ölçüler tahmincilerle kısmen çelişir. Klonlama modelleri arasında MCD'ye göre kayıtlara en yakın sistem HolosTTS, en uzak
+sistem FireRedTTS3'tür (altı klonlama modeli üzerinden UTMOS22 ile sıra korelasyonu $-0{,}89$), FAD ise OmniVoice
 ve Higgs Audio v3'ü en yakına, VoXtream3 ve mova-tts'yi en uzağa koyar ve konuşmacılar arasında büyük farklar
 gösterir; kayıtların iki yarısı arasında 0,1'e ulaşır. Ekstrapolasyon cümleler üzerinden değil çerçeveler
 üzerinden yapıldığından FAD'nin belirsizliği, değerlerinin düşündürdüğünden daha büyüktür. Konuşmacıya bağımlı
 modellerden oluşan iki set MCD'ye göre en yakın olanlardır (GrainSpeech için 5,83~dB, Ukrainian TTS için 5,68~dB), ancak her
-tahmincide en düşük, FAD'ye göre de en uzak olanlardır (39,5 ve 80,4): bir cümlenin tek bir okunuşuna yakınlık,
+tahmincide aynı cümlelerin kayıtlarının altında kalır, FAD'ye göre de en uzak olanlardır (39,5 ve 80,4): bir cümlenin tek bir okunuşuna yakınlık,
 kaliteyle aynı şey değildir. Aynı nedenle sistemleri perde eğrisine göre sıralamıyoruz: hizalamadan sonra her
 klonlama modelinin F0'ı kaydınkinden 355--428 sentlik bir RMSE ile sapar (en düşük mova-tts'de); bu da
 hatalardan çok, bir cümlenin tonlanabileceği pek çok farklı yolu yansıtır.

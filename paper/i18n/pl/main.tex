@@ -92,7 +92,7 @@ w~Balacoon \citep{balacoon_uk}),
 a~później zebrano je w~jeden zbiór danych w~serwisie Hugging Face \citep{opentts_uk}.
 Kolekcja ta nie nadawała się jednak do użycia jako korpus treningowy i~ewaluacyjny:
 \begin{itemize}\setlength\itemsep{0pt}
-  \item teksty zachowują typografię książek: 45\,\% z~nich zaczyna się od myślnika dialogowego, a~wtrącenia
+  \item teksty zachowują typografię książek: 46\,\% z~nich zaczyna się od myślnika dialogowego, a~wtrącenia
         narratora są wydzielone myślnikami, których się nie odczytuje;
   \item 32--45\,\% materiału dźwiękowego czterech głosów stanowi cisza na początku i~końcu plików;
   \item mediana głośności poszczególnych głosów waha się od $-37$ do $-20$~LUFS;
@@ -359,14 +359,14 @@ Razem    & 191 & 52 & 2 & 245 \\
 \centering
 \includegraphics[width=\columnwidth]{figures/cleaning.pdf}
 \caption{Liczba godzin nagrań poszczególnych mówców w~oryginalnym wydaniu (łącznie 37,4~h), po przycięciu
-ciszy (24,6~h) i~po filtrowaniu opartym na ASR (24,5~h).}
+ciszy (24,6~h) i~po filtrowaniu (24,5~h).}
 \label{fig:cleaning}
 \end{figure}
 
 \subsection{Podział na zbiory}
 
 Mówcy czytają w~dużej mierze te same zdania: korpus zawiera 9413 różnych zdań, z~których 1633 czyta jeden
-mówca, 3322~-- dwóch, 3117~-- trzech, 1183~-- czterech, a~158~-- wszystkich pięciu; 565 zdań ten sam mówca
+mówca, 3322~-- dwóch, 3117~-- trzech, 1183~-- czterech, a~158~-- wszystkich pięciu; 550 zdań ten sam mówca
 czyta więcej niż raz.
 Niezależny podział danych każdego mówcy umieściłby zatem zdania ze zbioru testowego jednego mówcy w~zbiorze
 treningowym innego.
@@ -589,8 +589,8 @@ Wszystkie sześć modeli klonuje głos na podstawie jednego nagrania referencyjn
 z~transkrypcją wszystkim modelom z~wyjątkiem HolosTTS i~VoXtream3, które potrzebują tylko nagrania. Dla głosów
 lada, mykyta, oleksa i~tetiana używamy nagrań referencyjnych z~predefiniowanych głosów (\emph{presetów})
 dostarczanych z~mova-tts, pochodzących ze zbiorów treningowego i~walidacyjnego korpusu; dla głosu kateryna,
-który nie ma presetu,~-- pierwszej wypowiedzi treningowej o~długości 4--8~s z~CER~0. Wszystkie systemy
-otrzymują to samo nagranie referencyjne dla danego mówcy. Każde zdanie testowe jest syntetyzowane jednokrotnie
+który nie ma presetu,~-- pierwszej wypowiedzi treningowej o~długości 4--8~s z~CER~0. Wszystkie sześć modeli
+otrzymuje to samo nagranie referencyjne dla danego mówcy. Każde zdanie testowe jest syntetyzowane jednokrotnie
 ze stałym ziarnem generatora losowego, przy wyłączonym znaku wodnym mova-tts.
 
 \paragraph{Modele zależne od mówcy.}
@@ -674,7 +674,7 @@ niepowodzeń, ma SIM (0,953) na poziomie VoXtream3 i~FireRedTTS3 i~jako jedyny m
 zachowuje tempo każdego mówcy (mediana czasu trwania 95--110\,\%
 nagrania), ale przy ok.~3,5~s na zdanie jest drugim najwolniejszym systemem, po FireRedTTS3.
 VoXtream3 osiąga taką samą wartość SIM (0,953) i~ogółem zachowuje tempo mówców (98\,\%), ale przyspiesza głosy
-męskie (90\,\% dla mykyta, 85\,\% dla oleksa); zajmuje czwarte miejsce pod względem UTMOS (3,68) i~piąte, wyprzedzając jedynie mova-tts, pod względem CER (1,65\,\%)
+męskie (90\,\% dla mykyta, 85\,\% dla oleksa); zajmuje czwarte miejsce pod względem UTMOS (3,68) i~piąte wśród sześciu modeli klonujących, wyprzedzając jedynie mova-tts, pod względem CER (1,65\,\%)
 i~odsetka niepowodzeń (2,8\,\%); potrzebował ok.~1~s na zdanie na współdzielonym GPU.
 FireRedTTS3 osiąga SIM 0,954 i~ogółem 101\,\% czasu trwania, ale spowalnia głos kateryna (126\,\%)
 i~przyspiesza głos oleksa (87\,\%); jego odsetek niepowodzeń (1,9\,\%) i~CER (1,33\,\%) plasują się w~środku
@@ -689,7 +689,7 @@ wartości na poziomie dwóch nagrań tego samego mówcy (0,944) pokazują jedyni
 mówcy, a~nie to, który system jest bliższy oryginałowi. Różnice rzędu kilku tysięcznych w~SIM (Higgs Audio v3,
 VoXtream3 i~FireRedTTS3) oraz różnica CER między HolosTTS a~FireRedTTS3 (0,11 punktu procentowego) mieszczą
 się w~95-procentowym przedziale ufności sparowanego bootstrapu i~nie wyznaczają kolejności. Wszystkie pozostałe
-różnice między sąsiednimi systemami w~UTMOS, CER i~SIM są istotne względem zdań. Gdy losuje się także mówców,
+różnice między sąsiednimi modelami klonującymi w~UTMOS, CER i~SIM są istotne względem zdań. Gdy losuje się także mówców,
 przedziały się poszerzają: w~UTMOS HolosTTS nie wyprzedza już Higgs Audio v3 (różnica wynosi 0,02), podobnie
 jak OmniVoice~-- VoXtream3, FireRedTTS3~-- mova-tts, a~VoXtream3~-- rzeczywistych nagrań, więc ta kolejność
 może zależeć od pięciu głosów. To, że CER OmniVoice jest niższy, a~CER mova-tts wyższy niż CER nagrań,
@@ -742,7 +742,7 @@ HolosTTS        & \textbf{3.96} & 3.03 & 7.65 & 5.76 & \textbf{6.65} & 7.2 \\
 Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 4.4 \\
 VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
 FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
-mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
+mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.3 \\
 \midrule
 Piper (nasz)    & 3.42 & 2.54 & 7.49 & 5.53 & 6.45 & 7.4 \\
 \bottomrule
@@ -753,13 +753,13 @@ Piper (nasz)    & 3.42 & 2.54 & 7.49 & 5.53 & 6.45 & 7.4 \\
 Tabela~\ref{tab:robust} powtarza pomiary zrozumiałości i~podobieństwa z~drugim modelem ASR oraz względem
 nagrania referencyjnego. Parakeet TDT 0.6B v3 szereguje sześć modeli klonujących według CER w~tej samej
 kolejności co w2v-bert-v6, a~jego wartości różnią się od wartości w2v-bert-v6 o~co najwyżej 0,11 punktu
-procentowego, zatem kolejność nie zależy od modelu ASR. Odstępy między OmniVoice, Higgs Audio v3 i~HolosTTS
-jednak maleją i~przestają być istotne. Parakeet uznaje za nieudane więcej nagrań (2,8\,\% wobec 1,6\,\%);
+procentowego, zatem kolejność nie zależy od modelu ASR. Różnice między sąsiadującymi modelami spośród OmniVoice, Higgs Audio v3 i~HolosTTS
+nie są już jednak istotne. Parakeet uznaje za nieudane więcej nagrań (2,8\,\% wobec 1,6\,\%);
 jego niepowodzenia skupiają się na krótkich zdaniach (liczących średnio ok.~pięć wyrazów), z~których kilka
 transkrybuje po rosyjsku. Względem nagrania referencyjnego pięć modeli, które z~niego klonują głos, oprócz HolosTTS (0,945) osiąga
 SIM 0,959--0,965, czyli więcej niż rzeczywiste nagrania zdań testowych (0,955): synteza kopiuje warunki nagrania
-swojego promptu. Kolejność jest zbliżona do kolejności względem nagrań tych samych zdań: najwyżej plasuje się
-OmniVoice, najniżej HolosTTS.
+swojego promptu. Kolejność jest zbliżona do kolejności względem nagrań tych samych zdań: OmniVoice plasuje się
+najwyżej, a~HolosTTS najniżej spośród modeli klonujących.
 
 \paragraph{Akcentuacja na wejściu.}
 OmniVoice jest jedynym modelem klonującym, który otrzymuje akcentuację z~korpusu. Aby sprawdzić, czy to
@@ -784,19 +784,19 @@ nagrania tego samego zdania po dynamicznym dopasowaniu czasowym (\emph{dynamic t
 oraz odległość Frécheta dla audio (FAD) \citep{kilgour2019fad} między wszystkimi syntezami a~wszystkimi
 nagraniami w~przestrzeni wektorów osadzeń EnCodec \citep{defossez2023encodec}, ekstrapolowaną do nieskończonej
 próby (FAD$_\infty$) \citep{gui2024fadtk}.
-Trzy predyktory są zgodne: w~siedmiu systemach korelacja rang UTMOS22 wynosi 0,93 z~UTMOSv2 i~0,86 zarówno
+Trzy predyktory są zgodne: dla nagrań i~sześciu modeli klonujących korelacja rang UTMOS22 wynosi 0,93 z~UTMOSv2 i~0,86 zarówno
 z~PQ, jak i~z~CE. Wszystkie trzy plasują HolosTTS, Higgs Audio v3 i~OmniVoice powyżej nagrań (istotnie
 w~obu schematach bootstrapu, z~wyjątkiem HolosTTS w~PQ, gdzie różnica jest istotna tylko względem zdań),
-a~mova-tts na samym dole, i~wszystkie trzy spośród nagrań najniżej oceniają głos lada. Miejscami zamieniają się
-tylko HolosTTS i~Higgs Audio v3: Higgs Audio v3 prowadzi w~UTMOSv2, PQ i~CE, a~różnica między nimi jest
+a~mova-tts na samym dole wśród modeli klonujących, i~wszystkie trzy spośród nagrań najniżej oceniają głos lada. Na szczycie miejscami zamieniają się
+HolosTTS i~Higgs Audio v3: Higgs Audio v3 prowadzi w~UTMOSv2, PQ i~CE, a~różnica między nimi jest
 istotna tylko względem zdań. Również te predyktory są trenowane głównie na innych językach i~oceniają nagrania
 niżej niż syntezę, więc ich zgodność nie zastępuje testu odsłuchowego.
-Miary względem nagrań są częściowo niezgodne z~predyktorami. Według MCD najbliżej nagrań jest HolosTTS,
-a~najdalej FireRedTTS3 (korelacja rang z~UTMOS22 wynosi $-0{,}89$ w~sześciu modelach klonujących). FAD
+Miary względem nagrań są częściowo niezgodne z~predyktorami. Wśród modeli klonujących według MCD najbliżej nagrań jest HolosTTS,
+a~najdalej FireRedTTS3 (korelacja rang z~UTMOS22 wynosi $-0{,}89$ w~sześciu modelach klonujących), a~FAD
 umieszcza najbliżej OmniVoice i~Higgs Audio v3, a~najdalej VoXtream3 i~mova-tts, przy dużych różnicach między
 mówcami; dwie połowy nagrań osiągają 0,1. Ekstrapolacja przebiega po ramkach, a~nie po zdaniach, więc
 niepewność FAD jest większa, niż sugerują jej wartości. Oba zestawy modeli zależnych od mówcy są najbliżej według MCD
-(5,83~dB dla GrainSpeech, 5,68~dB dla Ukrainian TTS), ale najniżej w~każdym predyktorze i~najdalej według FAD
+(5,83~dB dla GrainSpeech, 5,68~dB dla Ukrainian TTS), ale w~każdym predyktorze poniżej nagrań tych samych zdań i~najdalej według FAD
 (39,5 i~80,4): bliskość do jednego odczytania zdania to nie to samo co jakość. Z~tego samego powodu nie
 szeregujemy systemów według przebiegu wysokości tonu: po wyrównaniu F0 każdego modelu klonującego odbiega od F0
 nagrania o~RMSE wynoszące 355--428 centów (najmniej mova-tts), co odzwierciedla głównie wiele sposobów

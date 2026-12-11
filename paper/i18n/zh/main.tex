@@ -72,7 +72,7 @@ Tacotron~2 \citep{shen2018tacotron2}、FastSpeech~2 \citep{ren2021fastspeech2}�
 这些音色被用于开源TTS系统（Piper \citep{piper}中的lada；Balacoon \citep{balacoon_uk}中的lada、mykyta和tetiana），后来又被汇集为Hugging Face上的一个数据集\citep{opentts_uk}。
 然而，该数据集尚不能直接用作训练和评测语料库：
 \begin{itemize}\setlength\itemsep{0pt}
-  \item 文本沿用书籍的排版：其中45\%以对话破折号开头，作者的旁白由不被朗读的破折号隔开；
+  \item 文本沿用书籍的排版：其中46\%以对话破折号开头，作者的旁白由不被朗读的破折号隔开；
   \item 四个音色中有32--45\%的音频是文件首尾的静音；
   \item 各音色的响度中位数在$-37$到$-20$~LUFS之间；
   \item 部分录音被截断或与其文本不匹配；
@@ -240,13 +240,13 @@ tetiana  & 17 & 5 & -- & 22 \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/cleaning.pdf}
-\caption{各说话人在原始发布版本中（共37.4~h）、静音裁剪后（24.6~h）以及基于ASR的过滤后（24.5~h）的小时数。}
+\caption{各说话人在原始发布版本中（共37.4~h）、静音裁剪后（24.6~h）以及过滤后（24.5~h）的小时数。}
 \label{fig:cleaning}
 \end{figure}
 
 \subsection{数据划分}
 
-五位说话人朗读的句子大部分相同：语料库包含9,413个不同的句子，其中1,633个由一位说话人朗读，3,322个由两位朗读，3,117个由三位朗读，1,183个由四位朗读，158个由全部五位朗读；另有565个句子被同一说话人朗读了不止一次。
+五位说话人朗读的句子大部分相同：语料库包含9,413个不同的句子，其中1,633个由一位说话人朗读，3,322个由两位朗读，3,117个由三位朗读，1,183个由四位朗读，158个由全部五位朗读；另有550个句子被同一说话人朗读了不止一次。
 因此，若对每位说话人单独划分，就会把一位说话人测试集中的句子放入另一位说话人的训练集。
 每个句子以其转为小写的字母序列作为标识，我们通过哈希将其分配到某个划分：5\%分配给测试集，5\%分配给验证集，90\%分配给训练集。
 该分配对所有说话人都相同，因此测试集或验证集中的任何句子都不会出现在任何训练集中，并且每位说话人各有4.8--5.7\%的语句分别落入两个留出集。
@@ -399,7 +399,7 @@ tetiana  & 1,404 & 877 & 49 \\
 \textbf{VoXtream3} \citep{voxtream3}是一个支持80种语言的全流式多语言模型，它根据音素预测Mimi编解码器帧，在读到文本的前几个词后即开始发声，并可在单个CPU核心上实时运行；乌克兰语文本由espeak-ng转换为音素，音色由说话人嵌入和提示音频的编解码器帧给出。我们使用voxtream~0.3.0软件包及其默认生成器配置（温度0.9，top-k为50，top-p为0.9），在GPU上运行，输入为普通文本。
 \textbf{FireRedTTS3} \citep{fireredtts3}是一个支持24种语言（包括乌克兰语）的多语言模型，它以Qwen3为骨干、借助扩散Transformer生成其RedAE自编码器的连续潜变量，并根据提示音频及其转写克隆声音。我们使用Base模型（Apache~2.0），采用一个公开演示的推理代码和设置（无分类器引导系数为2.0，流匹配步数为10），语言标签为Ukrainian，输入为普通文本，其前端对乌克兰语文本不作改动直接传递；参考代码在bf16 autocast下运行Qwen3骨干，我们以bf16加载其权重，以便装入一块共享GPU。
 
-六个模型都从一条参考录音中克隆声音；除只需要音频的HolosTTS和VoXtream3外，其余模型还同时获得参考录音的转写。对于lada、mykyta、oleksa和tetiana，我们使用mova-tts自带预设的参考录音，它们来自本语料库的训练集和验证集；对于没有预设的kateryna，则使用第一条时长为4--8~s且CER为0的训练语句。所有系统对每位说话人使用相同的参考录音。每个测试句子使用固定随机种子合成一次，并关闭mova-tts的水印。
+六个模型都从一条参考录音中克隆声音；除只需要音频的HolosTTS和VoXtream3外，其余模型还同时获得参考录音的转写。对于lada、mykyta、oleksa和tetiana，我们使用mova-tts自带预设的参考录音，它们来自本语料库的训练集和验证集；对于没有预设的kateryna，则使用第一条时长为4--8~s且CER为0的训练语句。六个模型对每位说话人均使用相同的参考录音。每个测试句子使用固定随机种子合成一次，并关闭mova-tts的水印。
 
 \paragraph{说话人相关模型。}
 有些系统是在本语料库的录音上训练的，训练时本文的数据划分尚不存在，因此其训练数据包含测试句子。所以，它们的得分只能作为对已见句子进行说话人相关合成的参考，而不是留出集评测。
@@ -424,11 +424,11 @@ tetiana  & 1,404 & 877 & 49 \\
 表\ref{tab:tts}给出了结果。
 在克隆模型中，配备乌克兰语LoRA的OmniVoice可懂度最高、鲁棒性最强：其CER为0.82\%，在0.6\%的句子上失败，相比之下Higgs Audio v3为1.02\%和1.5\%，HolosTTS为1.22\%和2.3\%，FireRedTTS3为1.33\%和1.9\%，VoXtream3为1.65\%和2.8\%，mova-tts为2.28\%和5.1\%。HolosTTS的预测自然度最高，UTMOS为3.96，紧随其后的是Higgs Audio v3（3.94），然后是OmniVoice（3.77）、VoXtream3（3.68）、FireRedTTS3（3.49）和mova-tts（3.33）；HolosTTS的速度也远超其他模型：在一块GPU上约三分钟即合成了1,198个句子。然而，它的说话人相似度最低（0.933，其他模型为0.948--0.959），这与其仅用单个256维向量表示音色相符。
 Higgs Audio v3是最均衡的：它在UTMOS、CER和失败率上排名第二，其SIM（0.953）与VoXtream3和FireRedTTS3持平，并且是唯一保持了每位说话人语速的克隆模型（时长中位数为录音的95--110\%），但每句约需3.5~s，是第二慢的模型，仅快于FireRedTTS3。
-VoXtream3达到了相同的SIM（0.953），总体上也保持了说话人的语速（98\%），但加快了男声（mykyta为90\%，oleksa为85\%）；它在UTMOS（3.68）上排名第四，在CER（1.65\%）和失败率（2.8\%）上排名第五，仅领先于mova-tts；它在一块共享GPU上每句约需1~s。
+VoXtream3达到了相同的SIM（0.953），总体上也保持了说话人的语速（98\%），但加快了男声（mykyta为90\%，oleksa为85\%）；它在UTMOS（3.68）上排名第四，在CER（1.65\%）和失败率（2.8\%）上在六个克隆模型中排名第五，仅领先于mova-tts；它在一块共享GPU上每句约需1~s。
 FireRedTTS3的SIM为0.954，总体时长为录音的101\%，但它让kateryna说得更慢（126\%），让oleksa说得更快（87\%）；其失败率（1.9\%）和CER（1.33\%）处于中游，UTMOS排名第五（3.49）；它在一块共享GPU上每句约需4.9~s。
 OmniVoice、HolosTTS和Higgs Audio v3的UTMOS在每位说话人上都高于真实录音（总体为3.59），VoXtream3的UTMOS总体上也高于真实录音（3.68），但在lada上并非如此。这样的得分在合成语音中很常见，因为合成语音比人类录音更干净、更均匀。
 OmniVoice、HolosTTS和Higgs Audio v3的CER也接近或低于录音的CER：合成语音严格遵循文本且易于识别，而朗读者偶尔会偏离文本。因此，低于录音的CER表明的是可懂度，而不是比人类朗读更忠实的朗读。
-SIM是相对于同一句子的真实录音测量的，因此会因共享内容而偏高；达到同一说话人两条录音水平（0.944）的值只能说明系统保持了说话人特征，而不能说明哪个系统更接近。相邻系统之间SIM上几千分之一的差异（Higgs Audio v3、VoXtream3和FireRedTTS3）以及HolosTTS与FireRedTTS3之间的CER差异（0.11个百分点）都落在配对自助法的95\%置信区间之内，不足以确定排名。相邻系统之间在UTMOS、CER和SIM上的其他差异在句子层面上均显著。若同时对说话人进行重采样，置信区间会变宽：此时在UTMOS上，HolosTTS不再领先于Higgs Audio v3（领先0.02），OmniVoice不再领先于VoXtream3，FireRedTTS3不再领先于mova-tts，VoXtream3也不再领先于真实录音，因此这些排序可能取决于这五个音色。OmniVoice的CER低于录音、mova-tts的CER高于录音，这两点在两种方案下均成立。
+SIM是相对于同一句子的真实录音测量的，因此会因共享内容而偏高；达到同一说话人两条录音水平（0.944）的值只能说明系统保持了说话人特征，而不能说明哪个系统更接近。相邻系统之间SIM上几千分之一的差异（Higgs Audio v3、VoXtream3和FireRedTTS3）以及HolosTTS与FireRedTTS3之间的CER差异（0.11个百分点）都落在配对自助法的95\%置信区间之内，不足以确定排名。相邻克隆模型之间在UTMOS、CER和SIM上的其他差异在句子层面上均显著。若同时对说话人进行重采样，置信区间会变宽：此时在UTMOS上，HolosTTS不再领先于Higgs Audio v3（领先0.02），OmniVoice不再领先于VoXtream3，FireRedTTS3不再领先于mova-tts，VoXtream3也不再领先于真实录音，因此这些排序可能取决于这五个音色。OmniVoice的CER低于录音、mova-tts的CER高于录音，这两点在两种方案下均成立。
 
 \begin{table*}[t]
 \centering
@@ -469,7 +469,7 @@ HolosTTS        & \textbf{3.96} & 3.03 & 7.65 & 5.76 & \textbf{6.65} & 7.2 \\
 Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 4.4 \\
 VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
 FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
-mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
+mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.3 \\
 \midrule
 Piper（本文）   & 3.42 & 2.54 & 7.49 & 5.53 & 6.45 & 7.4 \\
 \bottomrule
@@ -477,15 +477,15 @@ Piper（本文）   & 3.42 & 2.54 & 7.49 & 5.53 & 6.45 & 7.4 \\
 \end{table*}
 
 \paragraph{指标的稳健性。}
-表\ref{tab:robust}使用第二个ASR模型并以参考录音为基准，重复了可懂度和相似度的测量。Parakeet TDT 0.6B v3按CER对六个克隆模型给出的排序与w2v-bert-v6相同，数值与后者相差至多0.11个百分点，因此排名不依赖于ASR模型。不过，OmniVoice、Higgs Audio v3和HolosTTS之间的差距缩小，不再显著。Parakeet将更多录音判为失败（2.8\%对1.6\%）；它的失败集中在短句上（平均约五个词），其中少数句子被它转写成了俄语。相对于参考录音，在从参考录音克隆声音的五个模型中，除HolosTTS（0.945）外，SIM均达到0.959--0.965，高于测试句子真实录音的0.955：合成语音复制了其参考录音的录音条件。这一排序与相对于相同句子录音的排序接近，OmniVoice最高，HolosTTS最低。
+表\ref{tab:robust}使用第二个ASR模型并以参考录音为基准，重复了可懂度和相似度的测量。Parakeet TDT 0.6B v3按CER对六个克隆模型给出的排序与w2v-bert-v6相同，数值与后者相差至多0.11个百分点，因此排名不依赖于ASR模型。不过，OmniVoice、Higgs Audio v3和HolosTTS中相邻模型之间的差异不再显著。Parakeet将更多录音判为失败（2.8\%对1.6\%）；它的失败集中在短句上（平均约五个词），其中少数句子被它转写成了俄语。相对于参考录音，在从参考录音克隆声音的五个模型中，除HolosTTS（0.945）外，SIM均达到0.959--0.965，高于测试句子真实录音的0.955：合成语音复制了其参考录音的录音条件。这一排序与相对于相同句子录音的排序接近，OmniVoice最高，HolosTTS在克隆模型中最低。
 
 \paragraph{重音输入。}
 OmniVoice是唯一获得语料库重音的克隆模型。为检验这能否解释其较低的CER，我们也为Higgs Audio v3和FireRedTTS3提供了带重音的文本，包括待合成的句子和参考录音的转写。两者都没有把重音标记读出来，UTMOS略有上升（分别从3.94升至3.97、从3.49升至3.50），但CER并未下降。FireRedTTS3的CER基本持平（1.33\%和1.43\%，差异不显著），Higgs Audio v3的CER则上升（w2v-bert-v6下从1.02\%升至1.47\%，Parakeet下从0.99\%升至1.81\%，均显著）；此时Higgs Audio v3更常丢掉句子的结尾，例如问句或感叹句之后的词，主要出现在lada和tetiana上。可见，重音标记只对用它训练过的模型有帮助，OmniVoice较低的CER并不只是来自语料库的重音。OmniVoice本身受重音的影响不大：评测使用的是发布版本中的重音标记，而使用标注器检查之前的标记（第\ref{sec:corpus}节；有314个测试句子不同）运行得到的UTMOS和SIM相同，CER为0.83\%。
 
 \paragraph{其他质量指标。}
 为检验UTMOS的排名是否依赖于单一预测器，表\ref{tab:quality}增加了另外两个无需参考的预测器，即UTMOSv2 \citep{baba2024utmosv2}和Audiobox Aesthetics \citep{tjandra2025aesthetics}（制作质量PQ和内容愉悦度CE，1--10分制），以及两个以真实录音为基准的度量：一是经动态时间规整对齐后与同一句子录音之间的梅尔倒谱失真（MCD）\citep{kubichek1993mcd}，基于WORLD频谱包络 \citep{morise2016world}的24个梅尔倒谱系数计算，不含能量项；二是在EnCodec嵌入 \citep{defossez2023encodec}中全部合成语音与全部录音之间的Fréchet音频距离 \citep{kilgour2019fad}，并外推至无限样本（FAD$_\infty$）\citep{gui2024fadtk}。
-三个预测器的结论一致：在七个系统上，UTMOS22与UTMOSv2的秩相关为0.93，与PQ和CE的秩相关均为0.86。三者都将HolosTTS、Higgs Audio v3和OmniVoice排在真实录音之上（在两种自助法方案下均显著，唯有HolosTTS在PQ上仅在句子层面上显著），将mova-tts排在最后，并且在真实录音中都给lada最低的分数。只有HolosTTS和Higgs Audio v3互换了位置：Higgs Audio v3在UTMOSv2、PQ和CE上领先，两者之间的差异仅在句子层面上显著。这些预测器同样主要在其他语言上训练，而且给真实录音的评分低于合成语音，因此它们之间的一致并不能代替听力测试。
-以真实录音为基准的度量与预测器部分不一致。按MCD，HolosTTS最接近录音，FireRedTTS3最远（在六个克隆模型上与UTMOS22的秩相关为$-0.89$）。按FAD，OmniVoice和Higgs Audio v3最接近，VoXtream3和mova-tts最远，且不同说话人之间差异很大；录音的两半之间的FAD为0.1。外推是在帧上而不是在句子上进行的，因此FAD的不确定性比其数值所显示的更大。两组说话人相关模型按MCD最接近（GrainSpeech为5.83~dB，Ukrainian TTS为5.68~dB），但在每个预测器上得分都最低，按FAD也最远（39.5和80.4）：接近某个句子的一次朗读并不等同于质量。出于同样的原因，我们不按音高曲线对系统排序：对齐后，每个克隆模型的F0与录音F0之间偏差的RMSE为355--428音分（mova-tts最低），这主要反映的是一个句子有多种语调读法，而不是错误。
+三个预测器的结论一致：在真实录音和六个克隆模型上，UTMOS22与UTMOSv2的秩相关为0.93，与PQ和CE的秩相关均为0.86。三者都将HolosTTS、Higgs Audio v3和OmniVoice排在真实录音之上（在两种自助法方案下均显著，唯有HolosTTS在PQ上仅在句子层面上显著），将mova-tts排在克隆模型的最后，并且在真实录音中都给lada最低的分数。在最前面，HolosTTS和Higgs Audio v3互换了位置：Higgs Audio v3在UTMOSv2、PQ和CE上领先，两者之间的差异仅在句子层面上显著。这些预测器同样主要在其他语言上训练，而且给真实录音的评分低于合成语音，因此它们之间的一致并不能代替听力测试。
+以真实录音为基准的度量与预测器部分不一致。在克隆模型中，按MCD，HolosTTS最接近录音，FireRedTTS3最远（在六个克隆模型上与UTMOS22的秩相关为$-0.89$），而按FAD，OmniVoice和Higgs Audio v3最接近，VoXtream3和mova-tts最远，且不同说话人之间差异很大；录音的两半之间的FAD为0.1。外推是在帧上而不是在句子上进行的，因此FAD的不确定性比其数值所显示的更大。两组说话人相关模型按MCD最接近（GrainSpeech为5.83~dB，Ukrainian TTS为5.68~dB），但在每个预测器上得分都低于相同句子的录音，按FAD也最远（39.5和80.4）：接近某个句子的一次朗读并不等同于质量。出于同样的原因，我们不按音高曲线对系统排序：对齐后，每个克隆模型的F0与录音F0之间偏差的RMSE为355--428音分（mova-tts最低），这主要反映的是一个句子有多种语调读法，而不是错误。
 
 lada在每个克隆模型上的UTMOS都最低，在真实录音中也是如此（2.98）；她的音色也是语速最快、音调最高的（第\ref{sec:stats}节）；她的录音未经降噪或压缩。VoXtream3、FireRedTTS3和mova-tts的得分仍低于她的录音（分别为2.91、2.91和2.52），mova-tts在oleksa上失败最多（7.7\%的句子），VoXtream3也是如此（5.4\%）。
 kateryna是数据量最少的说话人，OmniVoice、Higgs Audio v3、VoXtream3和mova-tts合成她的语音都没有问题，但HolosTTS在她8\%的句子上失败，FireRedTTS3给出的UTMOS则低于她的录音（3.44对3.66），且让她说得较慢（时长中位数为录音的126\%）。HolosTTS与VoXtream3一样，合成男声时的语速也比说话人本人更快：其合成语音的时长中位数为录音的84\%（mykyta）和87\%（oleksa）。

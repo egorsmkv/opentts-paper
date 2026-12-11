@@ -79,7 +79,7 @@ The voices are used in open TTS systems (lada in Piper \citep{piper}; lada, myky
 and they were later collected into one dataset on Hugging Face \citep{opentts_uk}.
 The collection, however, was not ready for use as a training and evaluation corpus:
 \begin{itemize}\setlength\itemsep{0pt}
-  \item the texts follow the typography of the books: 45\% of them start with a dialogue dash, and author's
+  \item the texts follow the typography of the books: 46\% of them start with a dialogue dash, and author's
         remarks are set off by dashes that are not read;
   \item 32--45\% of the audio of four voices is silence at the edges of the files;
   \item the median loudness of the voices ranges from $-37$ to $-20$~LUFS;
@@ -330,14 +330,14 @@ Total    & 191 & 52 & 2 & 245 \\
 \centering
 \includegraphics[width=\columnwidth]{figures/cleaning.pdf}
 \caption{Hours per speaker in the original release (37.4~h in total), after silence trimming (24.6~h), and after
-ASR-based filtering (24.5~h).}
+filtering (24.5~h).}
 \label{fig:cleaning}
 \end{figure}
 
 \subsection{Splits}
 
 The five speakers read largely the same sentences: the corpus contains 9,413 distinct sentences, of which 1,633
-are read by one speaker, 3,322 by two, 3,117 by three, 1,183 by four and 158 by all five; 565 sentences are read
+are read by one speaker, 3,322 by two, 3,117 by three, 1,183 by four and 158 by all five; 550 sentences are read
 more than once by the same speaker.
 Splitting each speaker independently would therefore put sentences of one speaker's test set into another
 speaker's training set.
@@ -547,7 +547,7 @@ the reference code runs under bf16 autocast, are loaded in bf16 to fit a shared 
 All six models clone the voice from one reference recording, given with its transcript to all but HolosTTS
 and VoXtream3, which need the audio only. For lada, mykyta, oleksa and tetiana we use the reference recordings of the presets shipped with mova-tts, which come from the training
 and validation splits of the corpus; for kateryna, who has no preset, the first training utterance of
-4--8~s with CER~0. All systems receive the same reference per speaker. Every test sentence is synthesised
+4--8~s with CER~0. All six models receive the same reference per speaker. Every test sentence is synthesised
 once with a fixed seed, with the watermark of mova-tts turned off.
 
 \paragraph{Speaker-dependent models.}
@@ -623,7 +623,7 @@ with that of VoXtream3 and FireRedTTS3, and it is the only cloning model that ke
 (median duration 95--110\% of the recording), but at about 3.5~s per sentence it is the second slowest, after FireRedTTS3.
 VoXtream3 reaches the same SIM (0.953) and the tempo of the speakers overall (98\%), but speeds up the male
 voices (90\% for mykyta, 85\% for oleksa); it ranks fourth in UTMOS
-(3.68) and fifth, ahead of mova-tts only, in CER (1.65\%) and failure rate (2.8\%); it took about 1~s per sentence on a
+(3.68) and fifth of the six cloning models, ahead of mova-tts only, in CER (1.65\%) and failure rate (2.8\%); it took about 1~s per sentence on a
 shared GPU.
 FireRedTTS3 reaches a SIM of 0.954 and 101\% of the duration overall, but slows kateryna down (126\%) and speeds
 oleksa up (87\%); its failure rate (1.9\%) and CER (1.33\%) are in the middle of the field, and it ranks fifth
@@ -640,7 +640,7 @@ content; values at the level of two recordings of the same speaker (0.944) only 
 speaker, not which system is closer. Differences of a few thousandths in SIM (Higgs Audio v3, VoXtream3 and
 FireRedTTS3) and the CER difference between HolosTTS and FireRedTTS3 (0.11 percentage points) lie within the
 95\% confidence interval of the paired bootstrap and do not establish a ranking. All other differences between
-neighbouring systems in UTMOS, CER and SIM are significant over sentences. Once the speakers are also
+neighbouring cloning models in UTMOS, CER and SIM are significant over sentences. Once the speakers are also
 resampled, the intervals widen: in UTMOS, HolosTTS is then no longer ahead of Higgs Audio v3 (by 0.02), nor
 OmniVoice of VoXtream3, FireRedTTS3 of mova-tts or VoXtream3 of the real recordings, so these orders may
 depend on the five voices. The CER of OmniVoice below, and that of mova-tts above, the recordings holds under
@@ -692,7 +692,7 @@ HolosTTS        & \textbf{3.96} & 3.03 & 7.65 & 5.76 & \textbf{6.65} & 7.2 \\
 Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 4.4 \\
 VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
 FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
-mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
+mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.3 \\
 \midrule
 Piper (ours)    & 3.42 & 2.54 & 7.49 & 5.53 & 6.45 & 7.4 \\
 \bottomrule
@@ -702,13 +702,13 @@ Piper (ours)    & 3.42 & 2.54 & 7.49 & 5.53 & 6.45 & 7.4 \\
 \paragraph{Robustness of the metrics.}
 Table~\ref{tab:robust} repeats the intelligibility and similarity measures with a second ASR model and against
 the voice prompt. Parakeet TDT 0.6B v3 ranks the six cloning models by CER in the same order as w2v-bert-v6,
-with values that differ from it by at most 0.11 percentage points, so the ranking does not depend on the ASR model. The gaps between
-OmniVoice, Higgs Audio v3 and HolosTTS shrink, however, and are no longer significant. Parakeet marks more
+with values that differ from it by at most 0.11 percentage points, so the ranking does not depend on the ASR model. The differences between
+neighbours among OmniVoice, Higgs Audio v3 and HolosTTS are, however, no longer significant. Parakeet marks more
 recordings as failed (2.8\% against 1.6\%); its failures concentrate on short sentences (about five words on
 average), a few of which it transcribes in Russian. Against the voice prompt, the five models that clone from it, except HolosTTS (0.945),
 reach a SIM of 0.959--0.965, above the 0.955 of the real recordings of the test sentences: a synthesis copies
 the recording conditions of its prompt. The order is close to that against the recordings of the same
-sentences, with OmniVoice highest and HolosTTS lowest.
+sentences, with OmniVoice highest and HolosTTS lowest among the cloning models.
 
 \paragraph{Stress input.}
 OmniVoice is the only cloning model given the stress of the corpus. To see whether this explains its lower CER,
@@ -731,20 +731,20 @@ after dynamic time warping, on 24 mel-cepstral coefficients of the WORLD spectra
 \citep{morise2016world} without the energy term, and the Fréchet audio distance \citep{kilgour2019fad} between
 all syntheses and all recordings in EnCodec embeddings \citep{defossez2023encodec}, extrapolated to an infinite
 sample (FAD$_\infty$) \citep{gui2024fadtk}.
-The three predictors agree: across the seven systems, the rank correlation of UTMOS22 is 0.93 with UTMOSv2 and
+The three predictors agree: across the recordings and the six cloning models, the rank correlation of UTMOS22 is 0.93 with UTMOSv2 and
 0.86 with PQ and with CE. All three place HolosTTS, Higgs Audio v3 and OmniVoice above the recordings
 (significant under both bootstrap schemes, except HolosTTS in PQ, which is significant over sentences only)
-and mova-tts at the bottom, and all three give lada the lowest score
-among the recordings. Only HolosTTS and Higgs Audio v3 swap places: Higgs Audio v3 leads in UTMOSv2, PQ and CE,
+and mova-tts at the bottom of the cloning models, and all three give lada the lowest score
+among the recordings. At the top, HolosTTS and Higgs Audio v3 swap places: Higgs Audio v3 leads in UTMOSv2, PQ and CE,
 and the difference between the two is significant over sentences only. These predictors, too, are trained
 mostly on other languages and rate the recordings below the synthesis, so their agreement does not replace a
 listening test.
-The measures against the recordings partly disagree with the predictors. By MCD, HolosTTS is closest to the
-recordings and FireRedTTS3 farthest (rank correlation with UTMOS22 $-0.89$ over the six cloning models). FAD
+The measures against the recordings partly disagree with the predictors. Among the cloning models, HolosTTS is closest by MCD to the
+recordings and FireRedTTS3 farthest (rank correlation with UTMOS22 $-0.89$ over the six cloning models), and FAD
 puts OmniVoice and Higgs Audio v3 closest and VoXtream3 and mova-tts farthest, with large differences between
 the speakers; the FAD between two halves of the recordings is 0.1. The extrapolation runs over frames, not sentences, so the
 uncertainty of FAD is larger than its values suggest. The two sets of speaker-dependent models are the closest by MCD (5.83 dB for
-GrainSpeech, 5.68 dB for Ukrainian TTS) but the lowest in every predictor and the farthest by FAD (39.5 and
+GrainSpeech, 5.68 dB for Ukrainian TTS) but below the recordings of the same sentences in every predictor and the farthest by FAD (39.5 and
 80.4): closeness to one reading of a sentence is not the same as quality. For the same reason we do not rank
 the systems by the pitch contour: after alignment, the F0 of every cloning model deviates from that of the
 recording by an RMSE of 355--428 cents (mova-tts lowest), which mostly reflects the many ways to intonate a
