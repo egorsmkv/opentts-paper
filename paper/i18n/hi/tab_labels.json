@@ -14,5 +14,7 @@
     "interval of UTMOS is at most $\\pm$0.07 per speaker and $\\pm$0.04 for All. ": "अंतराल प्रति वक्ता अधिकतम $\\pm$0.07 और ‘सभी’ के लिए $\\pm$0.04 है। ",
     "Bold: best system of each block; in the second block, per speaker only, since its systems cover different sentences. ": "मोटे अक्षर: प्रत्येक खंड की सर्वश्रेष्ठ प्रणाली; दूसरे खंड में केवल प्रति वक्ता, क्योंकि उसकी प्रणालियाँ अलग-अलग वाक्यों को कवर करती हैं। ",
     "SIM of two recordings of the same speaker is {sim:.3f} on average, of two different speakers {other:.3f}.": "एक ही वक्ता की दो रिकॉर्डिंग का SIM औसतन {sim:.3f} है, और दो भिन्न वक्ताओं का {other:.3f}।"
-  }
+  },
+  "Trained on these recordings; the test sentences were seen in training (except by Piper)": "इन रिकॉर्डिंग पर प्रशिक्षित; परीक्षण वाक्य प्रशिक्षण में देखे गए थे (Piper को छोड़कर)",
+  "Piper (ours)": "Piper (हमारा)"
 }

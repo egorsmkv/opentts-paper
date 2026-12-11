@@ -14,5 +14,9 @@
   "Recordings, same sentences": "실제 녹음(같은 문장)",
   "GrainSpeech voices": "GrainSpeech voices",
   "Automatic evaluation on the test split. Per speaker: UTMOS (mean) and CER (\\%); All: UTMOS, pooled CER (\\%), Fail = sentences with CER $>$ 10\\% (\\%), and SIM = speaker similarity to the real recording of the same sentence. CER is measured with w2v-bert-v6. The 95\\% confidence interval of UTMOS is at most $\\pm$0.07 per speaker and $\\pm$0.04 for All. Bold: best system of each block; in the second block, per speaker only, since its systems cover different sentences. ": "테스트 분할에 대한 자동 평가. 화자별: UTMOS(평균)와 CER(\\%). 전체: UTMOS, 합산 CER(\\%), 실패 = CER이 10\\%를 넘는 문장의 비율(\\%), SIM = 같은 문장의 실제 녹음에 대한 화자 유사도. CER은 w2v-bert-v6로 측정하였다. UTMOS의 95\\% 신뢰 구간은 화자별로 최대 $\\pm$0.07, 전체 기준 최대 $\\pm$0.04이다. 굵은 글씨: 각 블록에서 가장 우수한 시스템(두 번째 블록은 시스템마다 다루는 문장이 달라 화자별로만 표시). ",
-  "SIM of two recordings of the same speaker is {sim_same:.3f} on average, of two different speakers {sim_other:.3f}.": "같은 화자의 두 녹음 간 SIM은 평균 {sim_same:.3f}, 서로 다른 두 화자 간에는 {sim_other:.3f}이다."
+  "SIM of two recordings of the same speaker is {sim_same:.3f} on average, of two different speakers {sim_other:.3f}.": "같은 화자의 두 녹음 간 SIM은 평균 {sim_same:.3f}, 서로 다른 두 화자 간에는 {sim_other:.3f}이다.",
+  "\\itshape Trained on these recordings; the test sentences were seen in training (except by Piper)": "\\sffamily 본 코퍼스의 녹음으로 학습(테스트 문장이 학습에 포함됨, Piper 제외)",
+  "_raw_labels": {
+    "Piper (ours)": "Piper(본 연구)"
+  }
 }

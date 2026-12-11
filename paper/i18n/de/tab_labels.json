@@ -29,5 +29,7 @@
     "HolosTTS": "HolosTTS",
     "Higgs Audio v3": "Higgs Audio v3",
     "VoXtream3": "VoXtream3"
-  }
+  },
+  "Trained on these recordings; the test sentences were seen in training (except by Piper)": "Auf diesen Aufnahmen trainiert; die Testsätze wurden im Training gesehen (außer von Piper)",
+  "Piper (ours)": "Piper (unser)"
 }

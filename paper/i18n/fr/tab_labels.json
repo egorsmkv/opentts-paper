@@ -11,5 +11,7 @@
   "Zero-shot voice cloning from one reference recording": "Clonage de voix zero-shot à partir d'un seul enregistrement de référence",
   "Trained on these recordings; the test sentences were seen in training": "Entraînés sur ces enregistrements ; les phrases de test ont été vues à l'entraînement",
   "Recordings, same sentences": "Enreg., mêmes phrases",
-  "GrainSpeech voices": "Voix GrainSpeech"
+  "GrainSpeech voices": "Voix GrainSpeech",
+  "Trained on these recordings; the test sentences were seen in training (except by Piper)": "Entraînés sur ces enregistrements ; les phrases de test ont été vues à l'entraînement (sauf par Piper)",
+  "Piper (ours)": "Piper (le nôtre)"
 }

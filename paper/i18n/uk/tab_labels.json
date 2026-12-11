@@ -17,5 +17,7 @@
   "CER": "CER",
   "Fail": "Fail",
   "SIM": "SIM",
-  "_note": "Caption sentence with SIM values is a template: {same} = gt['all']['sim'], {other} = sim_other_speaker (as in make_tab_tts.py). Decimal points are kept in the table. MOS/CER/Fail/SIM and system names (mova-tts, OmniVoice + LoRA, HolosTTS, Higgs Audio v3, VoXtream3, ...) are not translated."
+  "_note": "Caption sentence with SIM values is a template: {same} = gt['all']['sim'], {other} = sim_other_speaker (as in make_tab_tts.py). Decimal points are kept in the table. MOS/CER/Fail/SIM and system names (mova-tts, OmniVoice + LoRA, HolosTTS, Higgs Audio v3, VoXtream3, ...) are not translated.",
+  "Trained on these recordings; the test sentences were seen in training (except by Piper)": "Навчені на цих записах; тестові речення траплялися під час навчання (окрім Piper)",
+  "Piper (ours)": "Piper (наша)"
 }

@@ -13,5 +13,7 @@
   "Zero-shot voice cloning from one reference recording": "基于单条参考录音的零样本声音克隆",
   "Trained on these recordings; the test sentences were seen in training": "在这些录音上训练；测试句子在训练中出现过",
   "Recordings, same sentences": "真实录音（相同句子）",
-  "GrainSpeech voices": "GrainSpeech音色"
+  "GrainSpeech voices": "GrainSpeech音色",
+  "Trained on these recordings; the test sentences were seen in training (except by Piper)": "在这些录音上训练；测试句子在训练中出现过（Piper除外）",
+  "Piper (ours)": "Piper（本文）"
 }

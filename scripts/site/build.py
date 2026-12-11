@@ -2170,7 +2170,10 @@ def head_tags(t):
                 'name': 'OpenTTS-UK',
                 'url': HF,
                 'inLanguage': 'uk',
-                'license': 'https://www.apache.org/licenses/LICENSE-2.0',
+                'license': [
+                    'https://www.apache.org/licenses/LICENSE-2.0',  # lada, mykyta, oleksa, tetiana
+                    'CC BY-NC',  # kateryna (the voice card states no version)
+                ],
                 'description': 'Multi-speaker Ukrainian text-to-speech corpus, 24.45 h at 48 kHz, five speakers.',
                 'creator': {'@type': 'Person', 'name': 'Yehor Smoliakov'},
             },

@@ -14,5 +14,9 @@
   "Recordings, same sentences": "Nagr., te same zdania",
   "GrainSpeech voices": "Głosy GrainSpeech",
   "Automatic evaluation on the test split. Per speaker: UTMOS (mean) and CER (\\%); All: UTMOS, pooled CER (\\%), Fail = sentences with CER $>$ 10\\% (\\%), and SIM = speaker similarity to the real recording of the same sentence. CER is measured with w2v-bert-v6. The 95\\% confidence interval of UTMOS is at most $\\pm$0.07 per speaker and $\\pm$0.04 for All. Bold: best system of each block; in the second block, per speaker only, since its systems cover different sentences. ": "Ewaluacja automatyczna na zbiorze testowym. Dla poszczególnych mówców: UTMOS (średnia) i~CER (\\%); Ogółem: UTMOS, łączny CER (\\%), Niepow. = odsetek zdań z~CER powyżej 10\\,\\% (\\%) oraz SIM = podobieństwo mówcy do rzeczywistego nagrania tego samego zdania. CER mierzono za pomocą w2v-bert-v6. Przedział ufności 95\\,\\% dla UTMOS wynosi co najwyżej $\\pm$0,07 dla pojedynczego mówcy i~$\\pm$0,04 dla kolumny Ogółem. Pogrubienie: najlepszy system w~każdym bloku; w~drugim bloku tylko dla poszczególnych mówców, ponieważ jego systemy obejmują różne zdania. ",
-  "SIM of two recordings of the same speaker is {sim_same:.3f} on average, of two different speakers {sim_other:.3f}.": "Średnia wartość SIM dla dwóch nagrań tego samego mówcy wynosi \\decimalcomma{{sim_same:.3f}}, a~dla dwóch różnych mówców \\decimalcomma{{sim_other:.3f}}."
+  "SIM of two recordings of the same speaker is {sim_same:.3f} on average, of two different speakers {sim_other:.3f}.": "Średnia wartość SIM dla dwóch nagrań tego samego mówcy wynosi \\decimalcomma{{sim_same:.3f}}, a~dla dwóch różnych mówców \\decimalcomma{{sim_other:.3f}}.",
+  "\\itshape Trained on these recordings; the test sentences were seen in training (except by Piper)": "\\itshape Modele trenowane na tych nagraniach; zdania testowe wystąpiły w~danych treningowych (z~wyjątkiem modelu Piper)",
+  "_raw_labels": {
+    "Piper (ours)": "Piper (nasz)"
+  }
 }

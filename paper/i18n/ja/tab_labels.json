@@ -7,5 +7,7 @@
   "Recordings": "実録音",
   "Zero-shot voice cloning from one reference recording": "1つの参照録音からのゼロショット音声クローン",
   "Trained on these recordings; the test sentences were seen in training": "本コーパスの録音で学習（テスト文は学習時に既出）",
-  "Recordings, same sentences": "実録音（同一文）"
+  "Recordings, same sentences": "実録音（同一文）",
+  "Trained on these recordings; the test sentences were seen in training (except by Piper)": "本コーパスの録音で学習（テスト文は学習時に既出。Piperを除く）",
+  "Piper (ours)": "Piper（本稿）"
 }

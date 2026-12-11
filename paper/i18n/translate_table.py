@@ -7,6 +7,7 @@ src, lab, out = sys.argv[1:4]
 L = json.load(open(lab))
 s = open(src).read()
 W = L['_wrappers']
+RAW = L.get('_raw_labels', {})
 found = re.search(r'\\caption\{(.*)\}\n', s)
 if found is None:
     sys.exit(f'{src}: no \\caption{{...}} line')
@@ -37,14 +38,18 @@ for ln in lines:
         outl += [ln, W['tabular_end']]
         continue
     if '\\itshape' in ln:
-        for k in L:
+        for k in sorted(L, key=len, reverse=True):  # longest first: one heading key is a prefix of another
             if k.startswith('\\itshape') and k in ln:
                 ln = ln.replace(k, L[k])
+                break
     elif ln.startswith('System &'):
         ln = lab_f('System') + ln[len('System') :]
         ln = ln.replace('& Fail &', '& ' + lab_f('Fail') + ' &')
     elif '{All}' in ln:
         ln = ln.replace('{All}', '{' + lab_f('All') + '}')
+    elif any(ln.startswith('\\quad ' + k + ' &') for k in RAW):  # labels inserted as they are, without the wrapper
+        k = next(k for k in RAW if ln.startswith('\\quad ' + k + ' &'))
+        ln = '\\quad ' + RAW[k] + ln[len('\\quad ' + k) :]
     else:
         for k in ('Recordings, same sentences', 'GrainSpeech voices', 'Recordings'):
             mm = re.match(r'^(\\q*uad )?' + re.escape(k) + ' &', ln)

@@ -3,7 +3,7 @@
 Usage: python make_tab_tts.py [results.json] [tab_tts.tex]
 Systems missing from results.json are skipped, so the table can be regenerated as evaluations finish.
 The second block holds the systems trained on the corpus: GrainSpeech voices and Ukrainian TTS (which saw the
-test sentences in training) and, once evaluated, Piper (ours; trained on the train split only, so it did not).
+test sentences in training) and Piper (ours; trained on the train split only, so it did not).
 """
 
 import json
