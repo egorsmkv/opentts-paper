@@ -62,11 +62,13 @@ pour chaque énoncé le texte normalisé, le texte avec l'accent lexical, une fo
 d'origine, une transcription automatique et son taux d'erreur sur les caractères.
 Nous décrivons les propriétés acoustiques, prosodiques et phonétiques du corpus, y compris une analyse de la
 couverture des paires de phonèmes, et discutons de ses limites pour la TTS.
-À titre de référence, nous évaluons six modèles ouverts de clonage de voix et deux ensembles de modèles
-dépendants du locuteur sur la partition de test : les meilleurs modèles de clonage atteignent un MOS prédit
-(UTMOS) de 3,96 (HolosTTS) et un CER de 0,8\,\% (OmniVoice), et quatre d'entre eux dépassent les enregistrements
-réels en UTMOS (3,59), dont trois (HolosTTS, Higgs Audio v3 et OmniVoice) pour chaque locuteur.
-Le corpus, le code de traitement et les figures sont librement accessibles sur Hugging Face, et des exemples
+À titre de référence, nous évaluons six modèles ouverts de clonage de voix, deux ensembles de modèles
+dépendants du locuteur et un modèle de base Piper (VITS) multilocuteur que nous entraînons sur la partition
+d'entraînement : les meilleurs modèles de clonage atteignent un MOS prédit (UTMOS) de 3,96 (HolosTTS) et un CER
+de 0,8\,\% (OmniVoice), et quatre d'entre eux dépassent les enregistrements réels en UTMOS (3,59), dont trois
+(HolosTTS, Higgs Audio v3 et OmniVoice) pour chaque locuteur ; le modèle de base atteint 3,42 et 2,0\,\% sur
+des phrases inédites.
+Le corpus, le code de traitement, les figures et le modèle de base sont librement accessibles sur Hugging Face, et des exemples
 audio des systèmes évalués sont disponibles à l'adresse \url{https://egorsmkv.github.io/opentts-paper/}.
 \end{abstract}
 
@@ -108,8 +110,9 @@ suivantes :
         texte d'origine, transcription automatique et son taux d'erreur sur les caractères (CER) ;
   \item une analyse du corpus : durée, débit de parole, fréquence fondamentale, concordance entre texte et
         audio, et couverture des phonèmes et des paires de phonèmes ;
-  \item une évaluation comparative de six modèles de TTS ouverts à clonage de voix et de deux ensembles de
-        modèles dépendants du locuteur sur la partition de test, à l'aide de métriques automatiques
+  \item une évaluation comparative de six modèles de TTS ouverts à clonage de voix, de deux ensembles de
+        modèles dépendants du locuteur et d'un modèle de base multilocuteur entraîné sur la partition
+        d'entraînement, à l'aide de métriques automatiques
         (section~\ref{sec:experiments}).
 \end{enumerate}
 
@@ -557,9 +560,9 @@ ipa-uk sur le texte accentué.}
 \input{tab_tts}
 
 La partition de test sert de banc d'essai pour la TTS ukrainienne. Nous l'utilisons pour évaluer huit systèmes
-diffusés sous licence ouverte qui prennent en charge l'ukrainien : six modèles de clonage de voix
-\emph{zero-shot} et deux ensembles de modèles dépendants du locuteur entraînés sur les enregistrements du corpus.
-Aucun modèle n'a été entraîné pour cet article. Des exemples audio de chaque système, accompagnés des
+diffusés sous licence ouverte qui prennent en charge l'ukrainien (six modèles de clonage de voix
+\emph{zero-shot} et deux ensembles de modèles dépendants du locuteur entraînés sur les enregistrements du
+corpus), ainsi qu'un modèle que nous entraînons sur la partition d'entraînement de cet article. Des exemples audio de chaque système, accompagnés des
 enregistrements des mêmes phrases, sont disponibles à l'adresse
 \url{https://egorsmkv.github.io/opentts-paper/}.
 
@@ -631,8 +634,27 @@ paquet avec l'accentuation par dictionnaire (ukrainian-word-stress), réglage pa
 fonctionne sur CPU avec un facteur temps réel d'environ 0,6. Il couvre les 1\,098~énoncés de test de ses quatre
 locuteurs.
 
+\paragraph{Modèle de base entraîné sur les partitions.}
+Pour montrer que le corpus et ses partitions se prêtent à l'entraînement, nous entraînons un seul modèle
+multilocuteur sur la seule partition d'entraînement (21\,266~énoncés, 21,9~h ; de 1,7 à 6,9~h par
+locuteur) : Piper \citep{piper1gpl} dans sa configuration \emph{medium}, un modèle VITS \citep{kim2021vits} dont
+le générateur compte 30,2~millions de paramètres (dont 19,2~millions utilisés à l'inférence), à 22,05~kHz,
+avec un plongement appris par locuteur. Son entrée est la transcription en API du texte accentué produite par
+ipa-uk \citep{ipa_uk}, à raison d'un symbole par point de code, la marque d'accent constituant elle-même un
+symbole, au lieu du module de prétraitement espeak-ng de Piper, de sorte que le modèle apprend l'accentuation
+du corpus. Nous partons du point de contrôle anglais de Piper en\_US hifi\_tts\_92 medium, entraîné sur
+Hi-Fi TTS \citep{bakhturina2021hifitts} (CC BY 4.0), qui ne contient pas d'ukrainien ; le point de
+contrôle fondé sur Lessac, souvent utilisé à cette fin, est réservé à un usage de recherche. L'entraînement
+utilise les réglages d'optimisation par défaut de Piper (AdamW, taux d'apprentissage de $2\cdot10^{-4}$ pour le
+générateur et de $10^{-4}$ pour les discriminateurs, à décroissance exponentielle par époque) et des lots de 56
+sur deux GPU RTX A4000. Il était prévu sur 750~époques et a été arrêté à 500 (189\,500~itérations, environ
+57~h), lorsque la perte mel de validation s'était stabilisée ; le taux d'apprentissage était alors tombé à
+11\,\% de sa valeur initiale. La partition de validation (1\,274~énoncés) sert uniquement à choisir le point de
+contrôle dont la perte mel est la plus faible, qui est celui de la dernière époque. Les phrases de test ne sont
+pas vues à l'entraînement. Comme OmniVoice, le modèle de base reçoit l'accentuation du corpus lors du test.
+
 \subsection{Évaluation}
-Chaque modèle de clonage synthétise les 1\,198~énoncés de test. Les modèles dépendants du locuteur ne couvrent que
+Chaque modèle de clonage et le modèle de base synthétisent les 1\,198~énoncés de test. Les modèles dépendants du locuteur ne couvrent que
 leurs propres locuteurs : les voix GrainSpeech synthétisent les 753~énoncés de test disponibles de leurs trois
 locuteurs, et Ukrainian TTS les 1\,098~énoncés de test de ses quatre locuteurs. Chaque synthèse est comparée à
 l'enregistrement réel de la même phrase. Nous ne présentons que des métriques automatiques :
@@ -697,7 +719,8 @@ soit inférieur à celui des enregistrements, et celui de mova-tts supérieur, s
 \caption{Robustesse des métriques sur les 1\,198~phrases de test : CER et taux d'échec (CER supérieur à
 10\,\%) avec w2v-bert-v6 et avec Parakeet TDT 0.6B v3, et SIM par rapport à l'enregistrement de la même phrase
 et par rapport à l'invite vocale. mova-tts utilise ses propres préréglages pour quatre des cinq locuteurs et
-n'a donc pas de SIM par rapport à l'invite.}
+n'a donc pas de SIM par rapport à l'invite, et Piper choisit la voix par un plongement de locuteur, sans
+invite.}
 \label{tab:robust}
 \small
 \begin{tabular}{lrrrrrr}
@@ -713,6 +736,8 @@ Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
 VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
 FireRedTTS3     & 1.33 & 1.32 & 1.9 & 2.1 & 0.954 & 0.963 \\
 mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
+\midrule
+Piper (le nôtre) & 2.00 & 1.89 & 3.6 & 4.1 & 0.967 & ---   \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -724,7 +749,8 @@ et UTMOSv2 sur une échelle de 1 à 5, qualité de production PQ et plaisir du c
 sur une échelle de 1 à 10), MCD par rapport à l'enregistrement de la même phrase et FAD$_\infty$ par rapport à
 l'ensemble des enregistrements (plongements EnCodec ; entre deux moitiés des enregistrements, elle est de
 0,1). Les intervalles de confiance à 95\,\% sur les phrases sont d'au plus $\pm$0,02 pour les prédicteurs et
-$\pm$0,03~dB pour la MCD. Meilleur modèle de clonage en gras.}
+$\pm$0,03~dB pour la MCD. Meilleur modèle de clonage en gras ; Piper est le modèle de base entraîné sur la
+partition d'entraînement.}
 \label{tab:quality}
 \small
 \begin{tabular}{lrrrrrr}
@@ -738,6 +764,8 @@ Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 
 VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
 FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
 mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
+\midrule
+Piper (le nôtre) & 3.42 & 2.54 & 7.49 & 5.53 & 6.45 & 7.4 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -789,7 +817,7 @@ plus proche des enregistrements et FireRedTTS3 le plus éloigné (corrélation d
 sur les six modèles de clonage). La FAD place OmniVoice et Higgs Audio v3 au plus près, VoXtream3 et mova-tts
 au plus loin, avec de grandes différences entre locuteurs ; entre deux moitiés des enregistrements, la FAD est
 de 0,1. L'extrapolation porte sur les trames et non sur les phrases, si bien que l'incertitude de la FAD
-est plus grande que ne le laissent penser ses valeurs. Les modèles dépendants du locuteur sont les plus proches
+est plus grande que ne le laissent penser ses valeurs. Les deux ensembles de modèles dépendants du locuteur sont les plus proches
 selon la MCD (5,83~dB pour GrainSpeech, 5,68~dB pour Ukrainian TTS), mais les plus bas pour chaque prédicteur et
 les plus éloignés selon la FAD (39,5 et 80,4) : la proximité avec une lecture particulière d'une phrase n'est
 pas la même chose que la qualité. Pour la même raison, nous ne classons pas les systèmes selon le contour mélodique : après
@@ -819,6 +847,30 @@ Ukrainian TTS atteint la SIM la plus élevée du tableau (0,969) et un CER de 1,
 enregistrements des mêmes phrases (1,30\,\%), avec un taux d'échec de 2,2\,\%, mais son UTMOS (3,21, contre 3,58
 pour les enregistrements) est le plus bas de tous les systèmes : lada obtient de nouveau le score le plus bas
 (2,83), et le modèle parle plus vite que les locuteurs (durée médiane de 90\,\% de celle de l'enregistrement).
+
+Le modèle de base Piper, entraîné sur 21,9~h sans les phrases de test, atteint un UTMOS de 3,42 et un CER de
+2,00\,\% (taux d'échec de 3,6\,\%), contre 3,59 et 1,33\,\% (1,6\,\%) pour les enregistrements, et une SIM de
+0,967 ; les deux écarts par rapport aux enregistrements se maintiennent dans les deux schémas de bootstrap.
+Parmi les modèles entraînés sur le corpus, il a le naturel prédit le plus élevé, bien qu'il soit le seul à ne
+pas avoir vu les phrases de test : son UTMOS est de 3,64 contre 3,43 sur les phrases des voix GrainSpeech et
+de 3,39 contre 3,21 sur celles d'Ukrainian TTS (deux écarts significatifs dans les deux schémas). Son CER est
+au niveau de celui des voix GrainSpeech (1,85\,\% contre 2,01\,\%, écart non significatif) et supérieur à celui
+d'Ukrainian TTS (2,03\,\% contre 1,35\,\%), et sa SIM s'écarte de la leur d'au plus 0,003, au-dessus de celle
+de chaque modèle de clonage. Par rapport aux modèles de clonage, il reste en dessous d'OmniVoice, de HolosTTS,
+de Higgs Audio v3 et de VoXtream3 en UTMOS et en CER ; il est en dessous de FireRedTTS3 (3,49) et au-dessus de
+mova-tts (3,33) en UTMOS sur les phrases, mais aucun de ces deux ordres ne se maintient une fois les locuteurs
+rééchantillonnés, et son CER ne diffère pas significativement de celui de mova-tts (2,28\,\%).
+Le modèle de base suit les enregistrements de chaque locuteur. lada obtient de nouveau l'UTMOS le plus bas
+(2,85, contre 2,98 pour ses enregistrements) et le taux d'échec le plus élevé (5,0\,\%). kateryna, avec 1,7~h
+de données d'entraînement, atteint un UTMOS de 3,71 et un CER de 1,71\,\%, au niveau de ses enregistrements
+(3,66 et 1,71\,\%) : dans un modèle partagé, la voix la moins représentée est synthétisée aussi bien que les
+autres. Les voix masculines perdent le plus (3,59 et 3,56, contre 3,82 et 3,84 pour les enregistrements). Le
+modèle parle légèrement plus vite que les locuteurs (durée médiane de 92\,\% de celle de l'enregistrement, de
+88 à 95\,\% selon le locuteur).
+Pour les autres mesures de qualité (tableau~\ref{tab:quality}), le modèle de base est en dessous des
+enregistrements en UTMOSv2 (2,54 contre 2,81) et proche d'eux en PQ et en CE ; sa MCD (6,45~dB) est inférieure
+à celle de chaque modèle de clonage, et sa FAD (7,4) est au niveau de celle de HolosTTS, bien en dessous de
+celle des deux autres modèles entraînés sur le corpus (39,5 et 80,4).
 
 La comparaison des modèles de clonage appelle trois réserves. Les systèmes ne reçoivent pas le même texte :
 OmniVoice reçoit l'accentuation du corpus, HolosTTS celle d'un modèle de dictionnaire, VoXtream3 celle
@@ -880,6 +932,9 @@ comédienne.
 Le code de traitement s'appuie sur des outils sous licence ouverte : w2v-bert-v6 (Apache~2.0), ipa-uk (MIT),
 ukrainian-itn (MIT) et l'étiqueteur naholos (Apache~2.0, code sous MIT) ; l'évaluation utilise en outre
 Parakeet TDT 0.6B v3 (CC BY 4.0).
+Le modèle de base Piper est publié à l'adresse \url{https://huggingface.co/Yehor/opentts-uk-piper} sous
+CC BY-NC 4.0, ce qui correspond à la licence la plus restrictive parmi celles de ses voix (kateryna) ; il est
+dérivé du point de contrôle en\_US hifi\_tts\_92 medium \citep{bakhturina2021hifitts}, sous CC BY 4.0.
 
 \section{Conclusion}
 \label{sec:conclusion}
@@ -899,7 +954,9 @@ Sur sa partition de test, OmniVoice avec un LoRA ukrainien est le plus intelligi
 modèles de clonage évalués, HolosTTS le plus naturel selon UTMOS, et Higgs Audio v3 deuxième en
 UTMOS, en CER et en taux d'échec ; tous trois dépassent les enregistrements réels en UTMOS pour chaque locuteur (VoXtream3
 seulement au total), tandis que les modèles
-dépendants du locuteur entraînés sur le corpus restent en deçà en UTMOS mais reproduisent le plus fidèlement les voix ; un test d'écoute avec des locuteurs natifs
+dépendants du locuteur entraînés sur le corpus restent en deçà en UTMOS mais reproduisent le plus fidèlement les voix,
+et qu'un modèle Piper entraîné sur la seule partition d'entraînement atteint un UTMOS de 3,42 et un CER de
+2,00\,\% sur des phrases inédites ; un test d'écoute avec des locuteurs natifs
 reste à mener.
 
 \section*{Remerciements}

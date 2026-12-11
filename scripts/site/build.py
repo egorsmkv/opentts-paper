@@ -28,6 +28,7 @@ SYSTEMS = [
     ('firered', 'FireRedTTS3', 'FireRedTTS3'),
     ('grainspeech', 'GrainSpeech*', 'GrainSpeech*'),
     ('robinhad', 'Ukrainian TTS*', 'Ukrainian TTS*'),
+    ('piper', 'OpenTTS-UK Piper', 'OpenTTS-UK Piper'),
 ]
 PV = 'https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/'
 # (name, author, en, uk, [(link text, url)]); group 'eval' = evaluated in the paper, 'built' = trained on these voices
@@ -103,6 +104,41 @@ REC = {
     'hi': 'रिकॉर्डिंग',
     'ja': '元の録音',
     'ko': '원본 녹음',
+}
+# block heading of the results table for the baseline trained for the paper (it did not see the test sentences)
+B_BASE = {
+    'en': 'Trained on the training split (test sentences not seen)',
+    'uk': 'Навчена на навчальній вибірці (тестових речень не бачила)',
+    'de': 'Auf dem Trainingssplit trainiert (Testsätze nicht gesehen)',
+    'fr': 'Entraîné sur la partition d’entraînement (phrases de test non vues)',
+    'es': 'Entrenado con la partición de entrenamiento (oraciones de prueba no vistas)',
+    'pt': 'Treinado com a partição de treino (frases de teste não vistas)',
+    'it': 'Addestrato sulla partizione di addestramento (frasi di test non viste)',
+    'pl': 'Wytrenowany na zbiorze treningowym (zdania testowe nieznane)',
+    'el': 'Εκπαιδευμένο στο υποσύνολο εκπαίδευσης (δεν έχει δει τις προτάσεις ελέγχου)',
+    'tr': 'Eğitim bölümüyle eğitilen (test cümlelerini görmemiş)',
+    'ar': 'مدرَّب على قسم التدريب (لم يرَ جمل الاختبار)',
+    'he': 'אומן על חלוקת האימון (לא ראה את משפטי המבחן)',
+    'zh': '在训练集上训练（未见过测试句）',
+    'hi': 'प्रशिक्षण विभाजन पर प्रशिक्षित (टेस्ट वाक्य नहीं देखे)',
+    'ja': '学習用分割で学習（テスト文は未学習）',
+    'ko': '학습 분할로 학습 (테스트 문장 미학습)',
+}
+PIPER_DESC = {
+    'de': 'Baseline des Artikels: ein Mehrsprechermodell Piper (VITS) mit allen fünf Stimmen, nur auf dem Trainingssplit trainiert; läuft auf der CPU (CC BY-NC 4.0).',
+    'fr': 'Modèle de référence de l’article : un modèle Piper (VITS) multi-locuteurs avec les cinq voix, entraîné uniquement sur la partition d’entraînement ; fonctionne sur CPU (CC BY-NC 4.0).',
+    'es': 'Modelo de referencia del artículo: un modelo Piper (VITS) multilocutor con las cinco voces, entrenado solo con la partición de entrenamiento; funciona en CPU (CC BY-NC 4.0).',
+    'pt': 'Modelo de referência do artigo: um modelo Piper (VITS) multilocutor com as cinco vozes, treinado apenas com a partição de treino; funciona em CPU (CC BY-NC 4.0).',
+    'it': 'Modello di riferimento dell’articolo: un modello Piper (VITS) multi-speaker con tutte e cinque le voci, addestrato solo sulla partizione di addestramento; funziona su CPU (CC BY-NC 4.0).',
+    'pl': 'Model bazowy z artykułu: jeden model Piper (VITS) z wieloma mówcami, ze wszystkimi pięcioma głosami, wytrenowany wyłącznie na zbiorze treningowym; działa na CPU (CC BY-NC 4.0).',
+    'el': 'Το μοντέλο αναφοράς του άρθρου: ένα μοντέλο Piper (VITS) πολλών ομιλητών με τις πέντε φωνές, εκπαιδευμένο μόνο στο υποσύνολο εκπαίδευσης· τρέχει σε CPU (CC BY-NC 4.0).',
+    'tr': 'Makalenin temel modeli: beş sesin tümünü içeren çok konuşmacılı tek bir Piper (VITS) modeli, yalnızca eğitim bölümüyle eğitildi; CPU üzerinde çalışır (CC BY-NC 4.0).',
+    'ar': 'النموذج المرجعي للورقة: نموذج Piper (VITS) واحد متعدد المتحدثين يضم الأصوات الخمسة، مدرَّب على قسم التدريب فقط؛ يعمل على CPU (CC BY-NC 4.0).',
+    'he': 'מודל הבסיס של המאמר: מודל Piper (VITS) מרובה דוברים אחד עם כל חמשת הקולות, שאומן על חלוקת האימון בלבד; רץ על CPU (CC BY-NC 4.0).',
+    'zh': '论文的基线模型：一个包含全部五个声音的多说话人 Piper（VITS）模型，仅在训练集上训练；可在 CPU 上运行（CC BY-NC 4.0）。',
+    'hi': 'शोधपत्र का बेसलाइन मॉडल: पाँचों आवाज़ों वाला एक बहु-वक्ता Piper (VITS) मॉडल, केवल प्रशिक्षण विभाजन पर प्रशिक्षित; CPU पर चलता है (CC BY-NC 4.0)।',
+    'ja': '本論文のベースライン：5 つの音声すべてを含む多話者 Piper（VITS）モデル。学習用分割のみで学習し、CPU で動作（CC BY-NC 4.0）。',
+    'ko': '논문의 기준 모델: 다섯 목소리를 모두 담은 다화자 Piper(VITS) 모델 하나. 학습 분할만으로 학습했으며 CPU에서 동작(CC BY-NC 4.0).',
 }
 MODEL_DESC = {
     'ko': {
@@ -387,6 +423,7 @@ AUTHOR_URL = {
     'Clement Ruhm': 'https://huggingface.co/clementruhm',
     'Yurii Paniv': 'https://huggingface.co/robinhad',
     'FireRed Team': 'https://huggingface.co/FireRedTeam',
+    'Yehor Smoliakov': 'https://huggingface.co/Yehor',
 }
 MODELS = {
     'eval': [
@@ -447,6 +484,17 @@ MODELS = {
         ),
     ],
     'built': [
+        (
+            'OpenTTS-UK Piper',
+            'Yehor Smoliakov',
+            'Baseline of the paper: one multi-speaker Piper (VITS) model with all five voices, trained on the training split only; runs on a CPU (CC BY-NC 4.0).',
+            'Базова модель статті: одна багатодикторська модель Piper (VITS) з усіма п’ятьма голосами, навчена лише на навчальній вибірці; працює на CPU (CC BY-NC 4.0).',
+            [
+                ('Hugging Face', 'https://huggingface.co/Yehor/opentts-uk-piper'),
+                ('Demo', 'https://huggingface.co/spaces/Yehor/opentts-uk-piper-demo'),
+                ('Demo (Pyodide)', 'https://huggingface.co/spaces/Yehor/opentts-uk-piper-numpy'),
+            ],
+        ),
         (
             'GrainSpeech voices',
             'Dmytro Makovieiev',
@@ -1910,6 +1958,10 @@ def build_samples(repo, ids, meta):
     return have
 
 
+def model_desc(lang, name):
+    return PIPER_DESC[lang] if name == 'OpenTTS-UK Piper' else MODEL_DESC[lang][name]
+
+
 def results_table(t, res):
     cols = ['UTMOS', 'CER, %', 'Fail, %', 'SIM']
 
@@ -1951,6 +2003,9 @@ def results_table(t, res):
                 '<tr><td>', '<tr class="sub"><td>', 1
             )
         )
+    if 'piper' in res:
+        L.append(f'<tr class="block"><td colspan="6">{B_BASE[t["lang"]]}</td></tr>')
+        L.append(row(names['piper'], res['piper']['all']))
     L.append('</tbody></table></div>')
     return '\n'.join(L)
 
@@ -2345,7 +2400,7 @@ def page(t, res, ids, meta, have):
         for name, author, den, duk, links in MODELS[g]:
             out.append(
                 f'<div class="card"><h3>{e(name)}</h3><div class="by">{t["by"]} <a href="{AUTHOR_URL[author]}">{e(author)}</a></div>'
-                f'<p>{e({"en": den, "uk": duk}.get(t["lang"]) or MODEL_DESC[t["lang"]][name])}</p><div class="links">'
+                f'<p>{e({"en": den, "uk": duk}.get(t["lang"]) or model_desc(t["lang"], name))}</p><div class="links">'
                 + ''.join(f'<a href="{u}">{e(n)}</a>' for n, u in links)
                 + '</div></div>'
             )

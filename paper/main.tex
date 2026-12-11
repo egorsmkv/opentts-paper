@@ -54,10 +54,12 @@ the text with lexical stress, a written form with digits, the original text, an 
 error rate.
 We report the acoustic, prosodic and phonetic properties of the corpus, including a phoneme-pair coverage
 analysis, and discuss its limitations for TTS.
-As a benchmark, we evaluate six open voice-cloning models and two sets of speaker-dependent models on the test
-split: the best cloning models reach a predicted MOS (UTMOS) of 3.96 (HolosTTS) and a CER of 0.8\% (OmniVoice), and
-four of them score above the real recordings in UTMOS (3.59), three (HolosTTS, Higgs Audio v3 and OmniVoice) for every speaker.
-The corpus, the processing code and the figures are freely available on Hugging Face, and audio samples of the
+As a benchmark, we evaluate six open voice-cloning models, two sets of speaker-dependent models and a
+multi-speaker Piper (VITS) baseline that we train on the training split: the best cloning models reach a
+predicted MOS (UTMOS) of 3.96 (HolosTTS) and a CER of 0.8\% (OmniVoice), and four of them score above the real
+recordings in UTMOS (3.59), three (HolosTTS, Higgs Audio v3 and OmniVoice) for every speaker; the baseline
+reaches 3.42 and 2.0\% on unseen sentences.
+The corpus, the processing code, the figures and the baseline model are freely available on Hugging Face, and audio samples of the
 evaluated systems at \url{https://egorsmkv.github.io/opentts-paper/}.
 \end{abstract}
 
@@ -95,8 +97,8 @@ This paper describes OpenTTS-UK, the cleaned and annotated version of this colle
         the original text, an ASR transcript and its character error rate (CER);
   \item an analysis of the corpus: duration, speaking rate, fundamental frequency, text--audio agreement and
         phoneme and phoneme-pair coverage;
-  \item a benchmark of six open voice-cloning TTS models and two sets of speaker-dependent models on the test
-        split with automatic metrics
+  \item a benchmark of six open voice-cloning TTS models, two sets of speaker-dependent models and a
+        multi-speaker baseline trained on the training split, with automatic metrics
         (Section~\ref{sec:experiments}).
 \end{enumerate}
 
@@ -509,8 +511,8 @@ consonants; grey cells do not occur. Phonemes from ipa-uk on the stressed text.}
 \input{tab_tts}
 
 The test split serves as a benchmark for Ukrainian TTS. We use it to evaluate eight openly released systems
-that support Ukrainian: six zero-shot voice-cloning models and two sets of speaker-dependent models trained on
-the recordings of the corpus. No model was trained for this paper. Audio samples of every system, next to the
+that support Ukrainian (six zero-shot voice-cloning models and two sets of speaker-dependent models trained on
+the recordings of the corpus) and one model that we train on the training split of this paper. Audio samples of every system, next to the
 recordings of the same sentences, are available at \url{https://egorsmkv.github.io/opentts-paper/}.
 
 \subsection{Systems}
@@ -569,8 +571,24 @@ our splits, so the test sentences are most likely in its training data. We give 
 the front end of its package with dictionary stress (ukrainian-word-stress), the default of its demo; it runs on
 CPU at a real-time factor of about 0.6. It covers the 1,098 test utterances of its four speakers.
 
+\paragraph{Baseline trained on the splits.}
+To show that the corpus and its splits support training, we train one multi-speaker model on the training
+split only (21,266 utterances, 21.9~h; 1.7--6.9~h per speaker): Piper \citep{piper1gpl} in its \emph{medium}
+configuration, a VITS model \citep{kim2021vits} with 30.2M generator parameters (19.2M used at inference) at
+22.05~kHz with a learned embedding per speaker. Its input is the IPA of the stressed text from ipa-uk
+\citep{ipa_uk}, one symbol per code point with the stress mark as a symbol, instead of Piper's espeak-ng front
+end, so the model learns the stress of the corpus. We start from the English Piper checkpoint en\_US
+hifi\_tts\_92 medium, trained on Hi-Fi TTS \citep{bakhturina2021hifitts} (CC BY 4.0), which contains no
+Ukrainian; the Lessac-based checkpoint often used for this is restricted to research use. Training uses the
+default optimiser settings of Piper (AdamW, learning rate $2\cdot10^{-4}$ for the generator and $10^{-4}$ for
+the discriminators, decayed exponentially per epoch) and batch 56 on two RTX A4000 GPUs. It was planned for 750
+epochs and stopped at 500 (189,500 iterations, about 57~h), when the validation mel loss had levelled off; the
+learning rate had then fallen to 11\% of its initial value. The validation split (1,274 utterances) is used
+only to select the checkpoint with the lowest mel loss, which is the last epoch. The test sentences are not
+seen in training. Like OmniVoice, the baseline receives the stress of the corpus at test time.
+
 \subsection{Evaluation}
-Each cloning model synthesises all 1,198 test utterances. The speaker-dependent models cover only their own
+Each cloning model and the baseline synthesise all 1,198 test utterances. The speaker-dependent models cover only their own
 speakers: the GrainSpeech voices synthesise the 753 available test utterances of their three speakers, and
 Ukrainian TTS the 1,098 test utterances of its four speakers. Every synthesis is compared with the real recording
 of the same sentence. We report automatic metrics only:
@@ -632,7 +650,8 @@ both schemes.
 \centering
 \caption{Robustness of the metrics on the 1,198 test sentences: CER and failure rate (CER above 10\%) with
 w2v-bert-v6 and with Parakeet TDT 0.6B v3, and SIM against the recording of the same sentence and against the
-voice prompt. mova-tts uses its own presets for four of the five speakers, so it has no prompt SIM.}
+voice prompt. mova-tts uses its own presets for four of the five speakers, so it has no prompt SIM, and Piper selects the
+voice by a speaker embedding, without a prompt.}
 \label{tab:robust}
 \small
 \begin{tabular}{lrrrrrr}
@@ -648,6 +667,8 @@ Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
 VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
 FireRedTTS3     & 1.33 & 1.32 & 1.9 & 2.1 & 0.954 & 0.963 \\
 mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
+\midrule
+Piper (ours)    & 2.00 & 1.89 & 3.6 & 4.1 & 0.967 & ---   \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -658,7 +679,7 @@ mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
 UTMOSv2 on a 1--5 scale, Audiobox Aesthetics production quality PQ and content enjoyment CE on a 1--10 scale),
 MCD to the recording of the same sentence and FAD$_\infty$ to all recordings (EnCodec embeddings; the FAD
 between two halves of the recordings is 0.1). The 95\% confidence intervals over sentences are at most $\pm$0.02 for the predictors and
-$\pm$0.03~dB for MCD. Best cloning model in bold.}
+$\pm$0.03~dB for MCD. Best cloning model in bold; Piper is the baseline trained on the training split.}
 \label{tab:quality}
 \small
 \begin{tabular}{lrrrrrr}
@@ -672,6 +693,8 @@ Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 
 VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
 FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
 mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
+\midrule
+Piper (ours)    & 3.42 & 2.54 & 7.49 & 5.53 & 6.45 & 7.4 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -720,7 +743,7 @@ The measures against the recordings partly disagree with the predictors. By MCD,
 recordings and FireRedTTS3 farthest (rank correlation with UTMOS22 $-0.89$ over the six cloning models). FAD
 puts OmniVoice and Higgs Audio v3 closest and VoXtream3 and mova-tts farthest, with large differences between
 the speakers; the FAD between two halves of the recordings is 0.1. The extrapolation runs over frames, not sentences, so the
-uncertainty of FAD is larger than its values suggest. The speaker-dependent models are the closest by MCD (5.83 dB for
+uncertainty of FAD is larger than its values suggest. The two sets of speaker-dependent models are the closest by MCD (5.83 dB for
 GrainSpeech, 5.68 dB for Ukrainian TTS) but the lowest in every predictor and the farthest by FAD (39.5 and
 80.4): closeness to one reading of a sentence is not the same as quality. For the same reason we do not rank
 the systems by the pitch contour: after alignment, the F0 of every cloning model deviates from that of the
@@ -745,6 +768,28 @@ Ukrainian TTS reaches the highest SIM in the table (0.969) and a CER of 1.35\%, 
 the same sentences (1.30\%), with a failure rate of 2.2\%, but its UTMOS (3.21, against 3.58 for the
 recordings) is the lowest of all systems: lada again gets the lowest score (2.83), and the model speaks faster than the real
 speakers (median duration 90\% of the recording).
+
+The Piper baseline, trained on 21.9~h without the test sentences, reaches a UTMOS of 3.42 and a CER of
+2.00\% (failure rate 3.6\%), against 3.59 and 1.33\% (1.6\%) for the recordings, and a SIM of 0.967; both
+differences from the recordings hold under both bootstrap schemes. Among the models trained on the corpus it
+has the highest predicted naturalness, although it alone did not see the test sentences: its UTMOS is 3.64
+against 3.43 on the sentences of the GrainSpeech voices and 3.39 against 3.21 on those of Ukrainian TTS (both
+significant under both schemes). Its CER is level with that of the GrainSpeech voices (1.85\% against 2.01\%,
+not significant) and above that of Ukrainian TTS (2.03\% against 1.35\%), and its SIM is within 0.003 of
+theirs, above that of every cloning model. Compared with the cloning models, it stays below OmniVoice,
+HolosTTS, Higgs Audio v3 and VoXtream3 in UTMOS and CER; it is below FireRedTTS3 (3.49) and above mova-tts
+(3.33) in UTMOS over sentences, but neither order holds once the speakers are resampled, and its CER does not
+differ significantly from that of mova-tts (2.28\%).
+The baseline follows the recordings of each speaker. lada again gets the lowest UTMOS (2.85, against 2.98 for
+her recordings) and the highest failure rate (5.0\%). kateryna, with 1.7~h of training data, reaches a UTMOS of
+3.71 and a CER of 1.71\%, level with her recordings (3.66 and 1.71\%): in a shared model, the smallest voice
+is synthesised as well as the others. The male voices lose most (3.59 and 3.56, against 3.82 and 3.84 for the
+recordings). The model speaks slightly faster than the speakers (median duration 92\% of the recording, 88--95\%
+per speaker).
+In the other quality measures (Table~\ref{tab:quality}), the baseline is below the recordings in UTMOSv2 (2.54
+against 2.81) and close to them in PQ and CE; its MCD (6.45~dB) is lower than that of every cloning model, and
+its FAD (7.4) is at the level of HolosTTS, far below that of the two other models trained on the corpus (39.5
+and 80.4).
 
 The comparison of the cloning models has three caveats. The systems receive different text: OmniVoice gets
 the stress of the corpus, HolosTTS the stress of a dictionary model, VoXtream3 the stress of espeak-ng, and
@@ -797,6 +842,9 @@ The licence follows the source voices (Table~\ref{tab:speakers}): lada, mykyta, 
 under Apache~2.0; kateryna under CC BY-NC, with commercial use to be agreed with the voice talent.
 The processing code relies on openly licensed tools: w2v-bert-v6 (Apache~2.0), ipa-uk (MIT), ukrainian-itn (MIT)
 and the naholos tagger (Apache~2.0, code MIT); the evaluation also uses Parakeet TDT 0.6B v3 (CC BY 4.0).
+The Piper baseline is released at \url{https://huggingface.co/Yehor/opentts-uk-piper} under CC BY-NC 4.0, which
+follows the most restrictive licence among its voices (kateryna); it is derived from the CC BY 4.0 checkpoint
+en\_US hifi\_tts\_92 medium \citep{bakhturina2021hifitts}.
 
 \section{Conclusion}
 \label{sec:conclusion}
@@ -811,7 +859,9 @@ Each utterance comes with stressed text, a written form, the original text, an A
 On its test split, OmniVoice with a Ukrainian LoRA is the most intelligible and robust of the evaluated
 cloning models, HolosTTS the most natural by UTMOS and Higgs Audio v3 second in UTMOS, CER and failure rate,
 all three above the real recordings in UTMOS for every speaker (VoXtream3 overall only), while the
-speaker-dependent models trained on the corpus stay below them in UTMOS but match the voices most closely; a listening test with native speakers remains
+speaker-dependent models trained on the corpus stay below them in UTMOS but match the voices most closely,
+and a Piper model trained on the training split alone reaches a UTMOS of 3.42 and a CER of 2.00\% on unseen
+sentences; a listening test with native speakers remains
 future work.
 
 \section*{Acknowledgements}

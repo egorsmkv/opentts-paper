@@ -67,11 +67,13 @@ sözcük vurgusu işaretlenmiş metin, rakamlarla yazılmış biçim, özgün me
 transkripsiyonun karakter hata oranı sağlanır.
 Derlemin akustik, prozodik ve fonetik özelliklerini, sesbirim çifti kapsamı analizi de dahil olmak üzere
 raporluyor ve derlemin TTS açısından sınırlılıklarını tartışıyoruz.
-Bir kıyaslama olarak, test alt kümesinde altı açık ses klonlama modelini ve konuşmacıya bağımlı modellerden
-oluşan iki seti değerlendiriyoruz: en iyi klonlama modelleri 3,96'lık bir tahmini MOS (UTMOS) değerine
+Bir kıyaslama olarak, test alt kümesinde altı açık ses klonlama modelini, konuşmacıya bağımlı modellerden
+oluşan iki seti ve eğitim alt kümesiyle eğittiğimiz çok konuşmacılı bir Piper (VITS) temel modelini
+(\emph{baseline}) değerlendiriyoruz: en iyi klonlama modelleri 3,96'lık bir tahmini MOS (UTMOS) değerine
 (HolosTTS) ve \%0,8'lik bir CER'e (OmniVoice) ulaşmaktadır; bunlardan dördü UTMOS'ta gerçek
-kayıtların (3,59) üzerine çıkmakta, üçü (HolosTTS, Higgs Audio v3 ve OmniVoice) ise her konuşmacı için bunu başarmaktadır.
-Derlem, işleme kodu ve şekiller Hugging Face'te serbestçe erişilebilir; değerlendirilen sistemlerin ses
+kayıtların (3,59) üzerine çıkmakta, üçü (HolosTTS, Higgs Audio v3 ve OmniVoice) ise her konuşmacı için bunu başarmaktadır;
+temel model ise görülmemiş cümlelerde 3,42 ve \%2,0 değerlerine ulaşmaktadır.
+Derlem, işleme kodu, şekiller ve temel model Hugging Face'te serbestçe erişilebilir; değerlendirilen sistemlerin ses
 örnekleri ise \url{https://egorsmkv.github.io/opentts-paper/} adresinde yer almaktadır.
 \end{abstract}
 
@@ -111,9 +113,9 @@ Katkılarımız şunlardır:
         yazılmış biçim, özgün metin, bir ASR transkripsiyonu ve bu transkripsiyonun karakter hata oranı (CER);
   \item derlemin analizi: süre, konuşma hızı, temel frekans, metin--ses uyumu ile sesbirim ve sesbirim çifti
         kapsamı;
-  \item altı açık ses klonlamalı TTS modelinin ve konuşmacıya bağımlı modellerden oluşan iki setin test alt
-        kümesinde otomatik ölçütlerle karşılaştırmalı değerlendirmesi
-        (Bölüm~\ref{sec:experiments}).
+  \item altı açık ses klonlamalı TTS modelinin, konuşmacıya bağımlı modellerden oluşan iki setin ve eğitim
+        alt kümesiyle eğitilmiş çok konuşmacılı bir temel modelin otomatik ölçütlerle karşılaştırmalı
+        değerlendirmesi (Bölüm~\ref{sec:experiments}).
 \end{enumerate}
 
 Makalenin geri kalanı şöyle düzenlenmiştir. Bölüm~\ref{sec:related} ilgili kaynakları gözden geçirir.
@@ -546,9 +548,9 @@ ipa-uk ile elde edilmiştir.}
 \input{tab_tts}
 
 Test alt kümesi, Ukraynaca TTS için bir kıyaslama kümesi işlevi görür. Bu kümeyi, Ukraynacayı destekleyen ve
-açık olarak yayımlanmış sekiz sistemi değerlendirmek için kullanıyoruz: altı sıfır atış (\emph{zero-shot}) ses
-klonlama modeli ve derlemin kayıtlarıyla eğitilmiş, konuşmacıya bağımlı modellerden oluşan iki set. Bu makale
-için hiçbir model eğitilmemiştir. Her sistemin ses örnekleri, aynı cümlelerin kayıtlarıyla yan yana,
+açık olarak yayımlanmış sekiz sistemi ve bu makalenin eğitim alt kümesiyle eğittiğimiz bir modeli
+değerlendirmek için kullanıyoruz; bu sekiz sistem, altı sıfır atış (\emph{zero-shot}) ses klonlama modeli ile
+derlemin kayıtlarıyla eğitilmiş, konuşmacıya bağımlı modellerden oluşan iki settir. Her sistemin ses örnekleri, aynı cümlelerin kayıtlarıyla yan yana,
 \url{https://egorsmkv.github.io/opentts-paper/} adresinde sunulmaktadır.
 
 \subsection{Sistemler}
@@ -614,8 +616,26 @@ muhtemeldir. Modele düz test metnini veriyor ve paketinin ön ucunu, demosunun 
 vurguyla (ukrainian-word-stress) kullanıyoruz; model CPU üzerinde yaklaşık 0,6 gerçek zaman faktörüyle
 çalışır. Dört konuşmacısının 1\,098 test ifadesini kapsar.
 
+\paragraph{Alt kümelerle eğitilmiş temel model.}
+Derlemin ve alt kümelerinin eğitime elverişli olduğunu göstermek için yalnızca eğitim alt kümesiyle
+(21\,266 ifade, 21,9~saat; konuşmacı başına 1,7--6,9~saat) çok konuşmacılı tek bir model eğitiyoruz:
+\emph{medium} yapılandırmasındaki Piper \citep{piper1gpl}; bu, üreticisinde 30,2 milyon parametre bulunan
+(çıkarımda bunların 19,2 milyonu kullanılır), 22,05~kHz'de çalışan ve her konuşmacı için öğrenilmiş bir gömme
+içeren bir VITS modelidir \citep{kim2021vits}. Girdisi, Piper'ın espeak-ng ön ucu yerine, ipa-uk
+\citep{ipa_uk} ile vurgulu metinden elde edilen IPA'dır; her kod noktası bir simgedir ve vurgu işareti de ayrı
+bir simgedir; böylece model derlemin vurgusunu öğrenir. Eğitime, Ukraynaca içermeyen Hi-Fi TTS derlemiyle
+\citep{bakhturina2021hifitts} (CC BY 4.0) eğitilmiş İngilizce Piper kontrol noktası (\emph{checkpoint})
+en\_US hifi\_tts\_92 medium'dan başlıyoruz; bu amaçla sıkça kullanılan Lessac tabanlı kontrol noktası yalnızca
+araştırma amaçlı kullanımla sınırlıdır. Eğitimde Piper'ın varsayılan eniyileyici ayarları (AdamW; öğrenme
+oranı üretici için $2\cdot10^{-4}$, ayırt ediciler için $10^{-4}$ olup her epokta üstel olarak azaltılır) ve
+iki RTX A4000 GPU üzerinde 56'lık yığın boyutu kullanılır. Eğitim 750 epok olarak planlanmış, doğrulama mel
+kaybının düzleştiği 500.~epokta (189\,500 iterasyon, yaklaşık 57~saat) durdurulmuştur; o sırada öğrenme oranı
+başlangıç değerinin \%11'ine düşmüştü. Doğrulama alt kümesi (1\,274 ifade) yalnızca mel kaybı en düşük olan
+kontrol noktasını seçmek için kullanılır; bu da son epoktur. Test cümleleri eğitimde görülmez. OmniVoice gibi
+temel model de test sırasında derlemin vurgusunu alır.
+
 \subsection{Değerlendirme}
-Her klonlama modeli 1\,198 test ifadesinin tamamını sentezler. Konuşmacıya bağımlı modeller yalnızca kendi
+Her klonlama modeli ve temel model 1\,198 test ifadesinin tamamını sentezler. Konuşmacıya bağımlı modeller yalnızca kendi
 konuşmacılarını kapsar: GrainSpeech sesleri üç konuşmacısının mevcut 753 test ifadesini, Ukrainian TTS ise dört
 konuşmacısının 1\,098 test ifadesini sentezler. Her sentez, aynı cümlenin gerçek kaydıyla karşılaştırılır. Yalnızca otomatik ölçütleri raporluyoruz:
 \begin{itemize}\setlength\itemsep{0pt}
@@ -679,7 +699,8 @@ bu sıralamalar beş sese bağlı olabilir. OmniVoice'un CER'inin kayıtlarınki
 \centering
 \caption{1\,198 test cümlesinde ölçütlerin gürbüzlüğü: w2v-bert-v6 ve Parakeet TDT 0.6B v3 ile CER ve
 başarısızlık oranı (CER'i \%10'un üzerinde olan cümleler); aynı cümlenin kaydına ve ses istemine göre SIM.
-mova-tts, beş konuşmacının dördü için kendi ön ayarlarını kullanır; bu nedenle isteme göre SIM değeri yoktur.}
+mova-tts, beş konuşmacının dördü için kendi ön ayarlarını kullanır; bu nedenle isteme göre SIM değeri yoktur;
+Piper ise sesi istem olmadan, bir konuşmacı gömmesiyle seçer.}
 \label{tab:robust}
 \small
 \begin{tabular}{lrrrrrr}
@@ -695,6 +716,8 @@ Higgs Audio v3  & 1.02 & 0.99 & 1.5 & 1.1 & 0.953 & 0.959 \\
 VoXtream3       & 1.65 & 1.54 & 2.8 & 3.3 & 0.953 & 0.961 \\
 FireRedTTS3     & 1.33 & 1.32 & 1.9 & 2.1 & 0.954 & 0.963 \\
 mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
+\midrule
+Piper (bizim)   & 2.00 & 1.89 & 3.6 & 4.1 & 0.967 & ---   \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -705,7 +728,7 @@ mova-tts        & 2.28 & 2.17 & 5.1 & 5.3 & 0.948 & ---   \\
 UTMOSv2; 1--10 ölçeğinde Audiobox Aesthetics üretim kalitesi PQ ve içerikten alınan keyif CE), aynı cümlenin
 kaydına göre MCD ve tüm kayıtlara göre FAD$_\infty$ (EnCodec gömmeleri; kayıtların iki yarısı arasında 0,1'e
 ulaşır). Cümleler üzerinden \%95 güven aralıkları tahminciler için en fazla $\pm$0,02, MCD için en fazla
-$\pm$0,03~dB'dir. En iyi klonlama modeli kalın yazılmıştır.}
+$\pm$0,03~dB'dir. En iyi klonlama modeli kalın yazılmıştır; Piper, eğitim alt kümesiyle eğitilmiş temel modeldir.}
 \label{tab:quality}
 \small
 \begin{tabular}{lrrrrrr}
@@ -719,6 +742,8 @@ Higgs Audio v3  & 3.94 & \textbf{3.11} & \textbf{7.71} & \textbf{5.78} & 6.92 & 
 VoXtream3       & 3.68 & 2.91 & 7.58 & 5.61 & 7.00 & 27.3 \\
 FireRedTTS3     & 3.49 & 2.88 & 7.58 & 5.64 & 7.34 & 14.8 \\
 mova-tts        & 3.33 & 2.81 & 7.48 & 5.42 & 7.06 & 26.2 \\
+\midrule
+Piper (bizim)   & 3.42 & 2.54 & 7.49 & 5.53 & 6.45 & 7.4 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -768,7 +793,7 @@ sistem FireRedTTS3'tür (altı klonlama modeli üzerinden UTMOS22 ile sıra kore
 ve Higgs Audio v3'ü en yakına, VoXtream3 ve mova-tts'yi en uzağa koyar ve konuşmacılar arasında büyük farklar
 gösterir; kayıtların iki yarısı arasında 0,1'e ulaşır. Ekstrapolasyon cümleler üzerinden değil çerçeveler
 üzerinden yapıldığından FAD'nin belirsizliği, değerlerinin düşündürdüğünden daha büyüktür. Konuşmacıya bağımlı
-modeller MCD'ye göre en yakın olanlardır (GrainSpeech için 5,83~dB, Ukrainian TTS için 5,68~dB), ancak her
+modellerden oluşan iki set MCD'ye göre en yakın olanlardır (GrainSpeech için 5,83~dB, Ukrainian TTS için 5,68~dB), ancak her
 tahmincide en düşük, FAD'ye göre de en uzak olanlardır (39,5 ve 80,4): bir cümlenin tek bir okunuşuna yakınlık,
 kaliteyle aynı şey değildir. Aynı nedenle sistemleri perde eğrisine göre sıralamıyoruz: hizalamadan sonra her
 klonlama modelinin F0'ı kaydınkinden 355--428 sentlik bir RMSE ile sapar (en düşük mova-tts'de); bu da
@@ -794,6 +819,29 @@ Ukrainian TTS, tablodaki en yüksek SIM değerine (0,969) ve aynı cümlelerin k
 \%1,35'lik bir CER'e ulaşır; başarısızlık oranı \%2,2'dir. Ancak UTMOS değeri (3,21; kayıtlarda 3,58) tüm
 sistemler arasında en düşüktür: en düşük puanı yine lada alır (2,83) ve model konuşmacılardan daha hızlı
 konuşur (medyan süre, kaydın \%90'ı).
+
+Test cümleleri olmadan 21,9~saatle eğitilmiş Piper temel modeli 3,42'lik bir UTMOS ve \%2,00'lik bir CER
+değerine (başarısızlık oranı \%3,6) ulaşır; kayıtlarda bu değerler 3,59 ve \%1,33'tür (\%1,6); SIM değeri ise
+0,967'dir. Kayıtlara göre her iki fark da her iki bootstrap şemasında geçerlidir. Derlemle eğitilmiş modeller
+arasında, test cümlelerini görmemiş tek model olmasına karşın tahmini doğallığı en yüksek olan odur: UTMOS
+değeri GrainSpeech seslerinin cümlelerinde 3,43'e karşılık 3,64, Ukrainian TTS'in cümlelerinde ise 3,21'e
+karşılık 3,39'dur (ikisi de her iki şemada anlamlıdır). CER'i GrainSpeech seslerininkiyle aynı düzeydedir
+(\%2,01'e karşılık \%1,85; anlamlı değildir) ve Ukrainian TTS'inkinin üzerindedir (\%1,35'e karşılık \%2,03);
+SIM değeri onlarınkinden en fazla 0,003 farklıdır ve her klonlama modelininkinin üzerindedir. Klonlama
+modelleriyle karşılaştırıldığında UTMOS ve CER'de OmniVoice, HolosTTS, Higgs Audio v3 ve VoXtream3'ün
+gerisinde kalır; cümleler üzerinden UTMOS'ta FireRedTTS3'ün (3,49) altında ve mova-tts'nin (3,33)
+üzerindedir, ancak konuşmacılar da yeniden örneklendiğinde bu iki sıralamanın hiçbiri geçerli kalmaz; CER'i
+de mova-tts'ninkinden (\%2,28) anlamlı biçimde farklı değildir.
+Temel model her konuşmacının kayıtlarını izler. En düşük UTMOS değerini (2,85; kayıtlarında 2,98) ve en
+yüksek başarısızlık oranını (\%5,0) yine lada alır. 1,7~saatlik eğitim verisi olan kateryna, 3,71'lik bir
+UTMOS ve \%1,71'lik bir CER değerine ulaşır; bu değerler kayıtlarınınkiyle (3,66 ve \%1,71) aynı düzeydedir:
+ortak bir modelde en küçük ses de diğerleri kadar iyi sentezlenir. En büyük kayıp erkek seslerdedir (3,59 ve
+3,56; kayıtlarda 3,82 ve 3,84). Model konuşmacılardan biraz daha hızlı konuşur (medyan süre, kaydın \%92'si;
+konuşmacı başına \%88--95).
+Diğer kalite ölçülerinde (Tablo~\ref{tab:quality}) temel model UTMOSv2'de kayıtların altındadır (2,81'e
+karşılık 2,54), PQ ve CE'de ise onlara yakındır; MCD'si (6,45~dB) her klonlama modelininkinden düşüktür,
+FAD'si (7,4) ise HolosTTS düzeyinde olup derlemle eğitilmiş diğer iki modelinkinin (39,5 ve 80,4) çok
+altındadır.
 
 Klonlama modellerinin karşılaştırılmasında üç çekince vardır. Sistemler farklı metinler alır: OmniVoice
 derlemin vurgusunu, HolosTTS bir sözlük modelinin vurgusunu, VoXtream3 espeak-ng aracının vurgusunu alır;
@@ -853,6 +901,9 @@ anlaşılması gerekir.
 İşleme kodu açık lisanslı araçlara dayanır: w2v-bert-v6 (Apache~2.0), ipa-uk (MIT), ukrainian-itn (MIT) ve
 naholos etiketleyicisi (Apache~2.0, kod MIT); değerlendirmede ayrıca Parakeet TDT 0.6B v3 (CC BY 4.0)
 kullanılır.
+Piper temel modeli, \url{https://huggingface.co/Yehor/opentts-uk-piper} adresinde, seslerinin lisansları
+arasında en kısıtlayıcı olanı (kateryna) izleyen CC BY-NC 4.0 lisansıyla yayımlanmıştır; model, CC BY 4.0
+lisanslı en\_US hifi\_tts\_92 medium kontrol noktasından \citep{bakhturina2021hifitts} türetilmiştir.
 
 \section{Sonuç}
 \label{sec:conclusion}
@@ -869,7 +920,9 @@ değeriyle birlikte sunulur.
 Derlemin test alt kümesinde, değerlendirilen klonlama modelleri arasında Ukraynaca LoRA'lı OmniVoice en
 anlaşılır ve en gürbüz, HolosTTS UTMOS'a göre en doğal model olmuş, Higgs Audio v3 ise UTMOS, CER ve
 başarısızlık oranında ikinci sırada yer almıştır; üçü de UTMOS'ta her konuşmacı için gerçek kayıtların üzerindedir (VoXtream3 yalnızca genel olarak). Derlemle
-eğitilmiş konuşmacıya bağımlı modeller ise UTMOS'ta kayıtların altında kalsa da seslere en yakın sonucu verir.
+eğitilmiş konuşmacıya bağımlı modeller ise UTMOS'ta kayıtların altında kalsa da seslere en yakın sonucu verir;
+yalnızca eğitim alt kümesiyle eğitilmiş bir Piper modeli de görülmemiş cümlelerde 3,42'lik bir UTMOS ve
+\%2,00'lik bir CER değerine ulaşır.
 Ana dili Ukraynaca olan dinleyicilerle bir dinleme testi gelecek çalışmalara bırakılmıştır.
 
 \section*{Teşekkür}
